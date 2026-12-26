@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.8.1",
+    "version": "0.9.0",
     "news": {
+      "0.9.0": {
+        "en": "Omlet tab shows all read values and exposes writable fields (mirror states omlet.* / omletFeeder.*)",
+        "de": "Omlet-Tab zeigt alle ausgelesenen Werte und macht schreibbare Felder bedienbar (Spiegel-States omlet.* / omletFeeder.*)"
+      },
       "0.8.1": {
         "en": "Default thresholds tuned to model v2 (conf 0.25, IoU 0.30)",
         "de": "Standard-Schwellen an Modell v2 angepasst (conf 0,25, IoU 0,30)"

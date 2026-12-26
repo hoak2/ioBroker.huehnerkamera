@@ -354,8 +354,9 @@ class Huehnerkamera extends utils.Adapter {
   async onReady() {
     this._instanceDir = utils.getAbsoluteInstanceDataDir(this);
     await this.ensureStates();
+    this._omlet = new OmletController(this);
+    await this._omlet.ensureMirrorStates().catch(() => {});
     if (this.config.omletEnabled) {
-      this._omlet = new OmletController(this);
       try {
         await this._omlet.start();
       } catch (err) {
@@ -544,6 +545,15 @@ class Huehnerkamera extends utils.Adapter {
    */
   onStateChange(id, state) {
     if (!state) {
+      return;
+    }
+
+    if (this._omlet && this._omlet.isMirrorState(id)) {
+      if (!state.ack) {
+        this._omlet
+          .forwardMirrorWrite(id, state)
+          .catch(err => this.log.warn(`Omlet-Steuerung ${id}: ${err.message}`));
+      }
       return;
     }
 

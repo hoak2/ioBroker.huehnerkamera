@@ -308,6 +308,746 @@
           "md": 6,
           "lg": 4,
           "xl": 4
+        },
+        "omletAutodoorStatusHead": {
+          "type": "staticText",
+          "label": {
+            "en": "Autodoor – status (read-only)",
+            "de": "Autodoor – Status (nur lesend)"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "omlet_doorstate": {
+          "type": "state",
+          "oid": "omlet.doorstate",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Door state",
+            "de": "Türstatus"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_doorfault": {
+          "type": "state",
+          "oid": "omlet.doorfault",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Door fault",
+            "de": "Türfehler"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_currentlightlevel": {
+          "type": "state",
+          "oid": "omlet.currentlightlevel",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Current light level",
+            "de": "Aktueller Lichtwert"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_battery": {
+          "type": "state",
+          "oid": "omlet.battery",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Battery",
+            "de": "Batterie"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_connected": {
+          "type": "state",
+          "oid": "omlet.connected",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "WiFi connected",
+            "de": "WLAN verbunden"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "trueText": "✓",
+          "falseText": "✗"
+        },
+        "omlet_ssid": {
+          "type": "state",
+          "oid": "omlet.ssid",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "WiFi SSID",
+            "de": "WLAN SSID"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_wifi": {
+          "type": "state",
+          "oid": "omlet.wifi",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "WiFi signal %",
+            "de": "WLAN Signal %"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_firmware": {
+          "type": "state",
+          "oid": "omlet.firmware",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Firmware",
+            "de": "Firmware"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_uptime": {
+          "type": "state",
+          "oid": "omlet.uptime",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Uptime",
+            "de": "Betriebszeit"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_lastconnected": {
+          "type": "state",
+          "oid": "omlet.lastconnected",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Last connected",
+            "de": "Zuletzt verbunden"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_lastopentime": {
+          "type": "state",
+          "oid": "omlet.lastopentime",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Last opened",
+            "de": "Letzte Öffnung"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_lastclosetime": {
+          "type": "state",
+          "oid": "omlet.lastclosetime",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Last closed",
+            "de": "Letzte Schließung"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_powersource": {
+          "type": "state",
+          "oid": "omlet.powersource",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Power source",
+            "de": "Stromversorgung"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_deviceid": {
+          "type": "state",
+          "oid": "omlet.deviceid",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Device ID",
+            "de": "Geräte-ID"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omletAutodoorControlHead": {
+          "type": "staticText",
+          "label": {
+            "en": "Autodoor – control",
+            "de": "Autodoor – Steuerung"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "omlet_door": {
+          "type": "state",
+          "oid": "omlet.door",
+          "control": "switch",
+          "readOnly": false,
+          "label": {
+            "en": "Door open",
+            "de": "Tür geöffnet"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_light": {
+          "type": "state",
+          "oid": "omlet.light",
+          "control": "switch",
+          "readOnly": false,
+          "label": {
+            "en": "Light on",
+            "de": "Licht an"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_doorstop": {
+          "type": "state",
+          "oid": "omlet.doorstop",
+          "control": "button",
+          "readOnly": false,
+          "label": {
+            "en": "Stop door",
+            "de": "Tür stoppen"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "buttonValue": true
+        },
+        "omlet_refresh": {
+          "type": "state",
+          "oid": "omlet.refresh",
+          "control": "button",
+          "readOnly": false,
+          "label": {
+            "en": "Refresh device",
+            "de": "Gerät aktualisieren"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "buttonValue": true
+        },
+        "omletAutodoorConfigHead": {
+          "type": "staticText",
+          "label": {
+            "en": "Autodoor – configuration (writable)",
+            "de": "Autodoor – Konfiguration (schreibbar)"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "omlet_doortimeopen": {
+          "type": "state",
+          "oid": "omlet.doortimeopen",
+          "control": "input",
+          "readOnly": false,
+          "label": {
+            "en": "Open time (HH:MM)",
+            "de": "Öffnungszeit (HH:MM)"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "showEnterButton": true,
+          "setOnEnterKey": true
+        },
+        "omlet_doortimeclose": {
+          "type": "state",
+          "oid": "omlet.doortimeclose",
+          "control": "input",
+          "readOnly": false,
+          "label": {
+            "en": "Close time (HH:MM)",
+            "de": "Schließzeit (HH:MM)"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "showEnterButton": true,
+          "setOnEnterKey": true
+        },
+        "omlet_doormodeopen": {
+          "type": "state",
+          "oid": "omlet.doormodeopen",
+          "control": "input",
+          "readOnly": false,
+          "label": {
+            "en": "Open mode",
+            "de": "Öffnungsmodus"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "showEnterButton": true,
+          "setOnEnterKey": true
+        },
+        "omlet_doormodeclose": {
+          "type": "state",
+          "oid": "omlet.doormodeclose",
+          "control": "input",
+          "readOnly": false,
+          "label": {
+            "en": "Close mode",
+            "de": "Schließmodus"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "showEnterButton": true,
+          "setOnEnterKey": true
+        },
+        "omlet_LightLevelopen": {
+          "type": "state",
+          "oid": "omlet.LightLevelopen",
+          "control": "number",
+          "readOnly": false,
+          "label": {
+            "en": "Open light level",
+            "de": "Öffnen Lichtwert"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_LightLevelclose": {
+          "type": "state",
+          "oid": "omlet.LightLevelclose",
+          "control": "number",
+          "readOnly": false,
+          "label": {
+            "en": "Close light level",
+            "de": "Schließen Lichtwert"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_Delayopen": {
+          "type": "state",
+          "oid": "omlet.Delayopen",
+          "control": "number",
+          "readOnly": false,
+          "label": {
+            "en": "Open delay",
+            "de": "Öffnungsverzögerung"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omlet_Delayclose": {
+          "type": "state",
+          "oid": "omlet.Delayclose",
+          "control": "number",
+          "readOnly": false,
+          "label": {
+            "en": "Close delay",
+            "de": "Schließverzögerung"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omletFeederHead": {
+          "type": "staticText",
+          "label": {
+            "en": "Feeder – status & configuration",
+            "de": "Feeder – Status & Konfiguration"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "omletFeeder_feederstate": {
+          "type": "state",
+          "oid": "omletFeeder.feederstate",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Feeder state",
+            "de": "Feeder Status"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omletFeeder_feedstatus": {
+          "type": "state",
+          "oid": "omletFeeder.feedstatus",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Feed status",
+            "de": "Futter Status"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omletFeeder_feedlevel": {
+          "type": "state",
+          "oid": "omletFeeder.feedlevel",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Feed level %",
+            "de": "Füllstand %"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omletFeeder_remainingdays": {
+          "type": "state",
+          "oid": "omletFeeder.remainingdays",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Remaining days",
+            "de": "Verbleibende Tage"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omletFeeder_needsrefill": {
+          "type": "state",
+          "oid": "omletFeeder.needsrefill",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Needs refill",
+            "de": "Nachfüllen erforderlich"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "trueText": "✓",
+          "falseText": "✗"
+        },
+        "omletFeeder_lastopentime": {
+          "type": "state",
+          "oid": "omletFeeder.lastopentime",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Last opened",
+            "de": "Letzte Öffnung"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omletFeeder_lastclosetime": {
+          "type": "state",
+          "oid": "omletFeeder.lastclosetime",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Last closed",
+            "de": "Letzte Schließung"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omletFeeder_mode": {
+          "type": "state",
+          "oid": "omletFeeder.mode",
+          "control": "input",
+          "readOnly": false,
+          "label": {
+            "en": "Mode",
+            "de": "Betriebsmodus"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "showEnterButton": true,
+          "setOnEnterKey": true
+        },
+        "omletFeeder_opentime1": {
+          "type": "state",
+          "oid": "omletFeeder.opentime1",
+          "control": "input",
+          "readOnly": false,
+          "label": {
+            "en": "Open time 1",
+            "de": "Öffnen Zeit 1"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "showEnterButton": true,
+          "setOnEnterKey": true
+        },
+        "omletFeeder_closetime1": {
+          "type": "state",
+          "oid": "omletFeeder.closetime1",
+          "control": "input",
+          "readOnly": false,
+          "label": {
+            "en": "Close time 1",
+            "de": "Schließen Zeit 1"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "showEnterButton": true,
+          "setOnEnterKey": true
+        },
+        "omletFeeder_opentime2": {
+          "type": "state",
+          "oid": "omletFeeder.opentime2",
+          "control": "input",
+          "readOnly": false,
+          "label": {
+            "en": "Open time 2",
+            "de": "Öffnen Zeit 2"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "showEnterButton": true,
+          "setOnEnterKey": true
+        },
+        "omletFeeder_closetime2": {
+          "type": "state",
+          "oid": "omletFeeder.closetime2",
+          "control": "input",
+          "readOnly": false,
+          "label": {
+            "en": "Close time 2",
+            "de": "Schließen Zeit 2"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "showEnterButton": true,
+          "setOnEnterKey": true
+        },
+        "omletFeeder_opentime3": {
+          "type": "state",
+          "oid": "omletFeeder.opentime3",
+          "control": "input",
+          "readOnly": false,
+          "label": {
+            "en": "Open time 3",
+            "de": "Öffnen Zeit 3"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "showEnterButton": true,
+          "setOnEnterKey": true
+        },
+        "omletFeeder_closetime3": {
+          "type": "state",
+          "oid": "omletFeeder.closetime3",
+          "control": "input",
+          "readOnly": false,
+          "label": {
+            "en": "Close time 3",
+            "de": "Schließen Zeit 3"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "showEnterButton": true,
+          "setOnEnterKey": true
+        },
+        "omletFeeder_opentime4": {
+          "type": "state",
+          "oid": "omletFeeder.opentime4",
+          "control": "input",
+          "readOnly": false,
+          "label": {
+            "en": "Open time 4",
+            "de": "Öffnen Zeit 4"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "showEnterButton": true,
+          "setOnEnterKey": true
+        },
+        "omletFeeder_closetime4": {
+          "type": "state",
+          "oid": "omletFeeder.closetime4",
+          "control": "input",
+          "readOnly": false,
+          "label": {
+            "en": "Close time 4",
+            "de": "Schließen Zeit 4"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "showEnterButton": true,
+          "setOnEnterKey": true
+        },
+        "omletFeeder_openlightlevel": {
+          "type": "state",
+          "oid": "omletFeeder.openlightlevel",
+          "control": "number",
+          "readOnly": false,
+          "label": {
+            "en": "Open light level",
+            "de": "Öffnen Lichtwert"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omletFeeder_closelightlevel": {
+          "type": "state",
+          "oid": "omletFeeder.closelightlevel",
+          "control": "number",
+          "readOnly": false,
+          "label": {
+            "en": "Close light level",
+            "de": "Schließen Lichtwert"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
         }
       }
     },
