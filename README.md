@@ -8,6 +8,7 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 - **Snapshot:** holt per ISAPI (`/ISAPI/Streaming/channels/<channel>/picture`, HTTP-Digest) ein Bild von der Kamera und speichert es im Instanz-Datenverzeichnis (`snapshot.jpg`).
 - **Lokale Zählung:** zählt Hühner mit einem lokalen YOLO-ONNX-Modell (`onnxruntime-node`, kein Cloud-Zwang).
 - **Read-only per Default:** Tür-/Lichtsteuerung ist standardmäßig **deaktiviert** (`controlEnabled = false`). Der Adapter schreibt dann nirgends hin.
+- **Türschließung verzögern (optional, nur mit `controlEnabled`):** X Minuten vor der geplanten Schließzeit (State `precloseCloseTimeStateId` oder feste `precloseTime`) wird gezählt. Fehlen Hühner, schaltet der Adapter das Licht ein und hält die Tür offen (bis Sollzahl erreicht oder `precloseHoldMin` abgelaufen). Wird sie von Omlet zwischenzeitlich geschlossen, öffnet der Adapter während des Holds erneut. Danach schließt er die Tür und schaltet das Licht aus.
 - **Retry (optional, nur mit `controlEnabled`):** sind nicht alle Hühner drin, kann der Adapter nach Wartezeit Licht einschalten, die Tür öffnen, nach Lichtdauer schließen und erneut prüfen (begrenzte Versuche + Zeitfenster).
 - **Manuelle Steuerung:** States `control.door` (true = auf) und `control.light` (true = an) – nur wirksam bei `controlEnabled = true`.
 - **Benachrichtigungen schaltbar:** Telegram-Nachrichten werden nur bei `notificationsEnabled = true` gesendet (Abweichung/Fehler mit Bild; optional auch Erfolg).

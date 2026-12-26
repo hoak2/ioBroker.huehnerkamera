@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.5.0",
+    "version": "0.6.0",
     "news": {
+      "0.6.0": {
+        "en": "Delay scheduled door closing when not all chickens are inside: keep light/door open until all counted or timeout",
+        "de": "Geplante Türschließung verzögern, wenn nicht alle Hühner im Stall sind: Licht/Tür offen halten bis alle gezählt oder Timeout"
+      },
       "0.5.0": {
         "en": "Recognition-rate tracking: rolling accuracy vs target/VLM reference per model version and metrics log",
         "de": "Erkennungsrate-Tracking: rollierende Trefferquote vs. Sollzahl/VLM-Referenz pro Modellversion und Messprotokoll"
@@ -91,6 +95,13 @@
     "maxRetries": 2,
     "retryWindowFrom": "19:00",
     "retryWindowTo": "23:00",
+    "precloseHoldEnabled": false,
+    "precloseCloseTimeStateId": "0_userdata.0.omlet.Lotta_s_autodoor.doortimeclose",
+    "precloseTime": "",
+    "precloseLeadMin": 5,
+    "precloseHoldMin": 20,
+    "precloseCheckIntervalMin": 1,
+    "precloseLightOn": true,
     "countingBackend": "local",
     "blabladorBaseUrl": "https://api.blablador.fz-juelich.de",
     "blabladorApiKey": "",

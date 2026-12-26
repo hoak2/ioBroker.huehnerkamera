@@ -236,6 +236,93 @@
         }
       }
     },
+    "tabPreclose": {
+      "type": "panel",
+      "label": "tabPreclose",
+      "items": {
+        "precloseHint": {
+          "type": "staticText",
+          "label": "precloseHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "precloseHoldEnabled": {
+          "type": "checkbox",
+          "label": "precloseHoldEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "precloseLightOn": {
+          "type": "checkbox",
+          "label": "precloseLightOn",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "precloseCloseTimeStateId": {
+          "type": "objectId",
+          "label": "precloseCloseTimeStateId",
+          "types": [
+            "state"
+          ],
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 8
+        },
+        "precloseTime": {
+          "type": "text",
+          "label": "precloseTime",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "precloseLeadMin": {
+          "type": "number",
+          "label": "precloseLeadMin",
+          "min": 0,
+          "max": 120,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "precloseHoldMin": {
+          "type": "number",
+          "label": "precloseHoldMin",
+          "min": 1,
+          "max": 180,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "precloseCheckIntervalMin": {
+          "type": "number",
+          "label": "precloseCheckIntervalMin",
+          "min": 0.25,
+          "max": 30,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        }
+      }
+    },
     "tabModel": {
       "type": "panel",
       "label": "tabModel",

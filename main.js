@@ -161,6 +161,13 @@ const STATE_DEFINITIONS = {
     read: true,
     write: false
   },
+  'info.precloseStatus': {
+    name: 'Status Türschließ-Verzögerung',
+    type: 'string',
+    role: 'text',
+    read: true,
+    write: false
+  },
   'info.trainingActive': {
     name: 'Modell-Training läuft',
     type: 'boolean',
@@ -226,6 +233,7 @@ const INITIAL_VALUES = {
   'info.modelVersion': '',
   'info.metricsFile': '',
   'info.doorState': '',
+  'info.precloseStatus': 'idle',
   'info.trainingActive': false,
   'control.checkNow': false,
   'control.updateModel': false,
@@ -257,6 +265,9 @@ class Huehnerkamera extends utils.Adapter {
     this._modelPath = '';
     this._trainProcess = null;
     this._shuttingDown = false;
+    this._precloseActive = false;
+    this._precloseHolding = false;
+    this._precloseHandledDate = '';
   }
 
   async onReady() {
@@ -308,6 +319,13 @@ class Huehnerkamera extends utils.Adapter {
     }
     await this.updateDatasetSize().catch(() => {});
     await this.updateLabeledCount().catch(() => {});
+    await this.setStateAsync('info.precloseStatus', { val: 'idle', ack: true });
+    if (this.config.precloseHoldEnabled && this.config.controlEnabled) {
+      this.log.info('Türschließ-Verzögerung aktiv');
+      this.precloseSchedulerLoop().catch(err => this.log.debug(`Preclose-Scheduler: ${err.message}`));
+    } else if (this.config.precloseHoldEnabled && !this.config.controlEnabled) {
+      this.log.warn('Türschließ-Verzögerung konfiguriert, aber Steuerung ist deaktiviert (read-only)');
+    }
     await this.setStatus('idle');
     this.log.info(
       `Hühnerkamera-Adapter gestartet (Steuerung: ${this.config.controlEnabled ? 'aktiv' : 'deaktiviert/read-only'}, Benachrichtigungen: ${this.config.notificationsEnabled ? 'an' : 'aus'})`
@@ -488,6 +506,10 @@ class Huehnerkamera extends utils.Adapter {
       this.setState('info.doorState', { val, ack: true }).catch(() => {});
 
       if (val === 'closed' && prev !== 'closed') {
+        if (this._precloseActive || this._precloseHolding) {
+          this.log.debug('Türschluss während Preclose-Hold – ignoriert (wird ggf. wieder geöffnet)');
+          return;
+        }
         if (this._expectedCloseUntil && Date.now() <= this._expectedCloseUntil) {
           this._expectedCloseUntil = 0;
           this.log.debug('Türschluss durch eigenen Retry – kein neuer Prüfzyklus');
@@ -1105,6 +1127,179 @@ class Huehnerkamera extends utils.Adapter {
       );
     } catch (err) {
       this.log.warn(`Telegram-Nachricht konnte nicht gesendet werden: ${err.message}`);
+    }
+  }
+
+  async precloseSchedulerLoop() {
+    while (!this._shuttingDown) {
+      await this.sleep(30000);
+      if (this._shuttingDown) {
+        return;
+      }
+      try {
+        await this.checkPrecloseSchedule();
+      } catch (err) {
+        this.log.debug(`Preclose-Scheduler Fehler: ${err.message}`);
+      }
+    }
+  }
+
+  async getPlannedCloseMinutes() {
+    const override = this.parseTime(this.config.precloseTime);
+    if (override !== null) {
+      return override;
+    }
+    const stateId = String(this.config.precloseCloseTimeStateId || '').trim();
+    if (!stateId) {
+      return null;
+    }
+    try {
+      const st = await this.getForeignStateAsync(stateId);
+      if (st && st.val !== undefined && st.val !== null) {
+        return this.parseTime(String(st.val));
+      }
+    } catch (err) {
+      this.log.debug(`Geplante Schließzeit ${stateId} nicht lesbar: ${err.message}`);
+    }
+    return null;
+  }
+
+  async checkPrecloseSchedule() {
+    if (this._precloseActive || this._precloseHolding || this._shuttingDown) {
+      return;
+    }
+    if (!this.config.precloseHoldEnabled || !this.config.controlEnabled) {
+      return;
+    }
+    const closeMinutes = await this.getPlannedCloseMinutes();
+    if (closeMinutes === null) {
+      return;
+    }
+    const now = new Date();
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    const leadMin = Math.max(0, Math.round(this.num('precloseLeadMin', 5)));
+    const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    if (this._precloseHandledDate === dateKey) {
+      return;
+    }
+    if (nowMinutes < closeMinutes - leadMin || nowMinutes > closeMinutes + 1) {
+      return;
+    }
+    if (this._lastDoorState === 'closed') {
+      return;
+    }
+    this._precloseHandledDate = dateKey;
+    this.runPrecloseHold(closeMinutes).catch(err => {
+      this.log.error(`Preclose-Hold fehlgeschlagen: ${err.message}`);
+      this._precloseActive = false;
+      this._precloseHolding = false;
+      this.setStateAsync('info.precloseStatus', { val: 'error', ack: true }).catch(() => {});
+    });
+  }
+
+  async runPrecloseHold(closeMinutes) {
+    if (this._precloseActive) {
+      return;
+    }
+    this._precloseActive = true;
+    const target = Math.max(1, Math.round(this.num('targetCount', 6)));
+    const holdMin = Math.max(1, this.num('precloseHoldMin', 20));
+    const intervalMin = Math.max(0.25, this.num('precloseCheckIntervalMin', 1));
+    const lightOn = this.config.precloseLightOn !== false;
+    const closeLabel = `${String(Math.floor(closeMinutes / 60)).padStart(2, '0')}:${String(closeMinutes % 60).padStart(2, '0')}`;
+    try {
+      this.log.info(`Türschließung um ${closeLabel} steht an – prüfe, ob alle Hühner im Stall sind`);
+      await this.setStateAsync('info.precloseStatus', { val: 'checking', ack: true });
+      let check = await this.performCheck();
+      if (this._shuttingDown) {
+        return;
+      }
+      if (!check.ok) {
+        this.log.warn(`Preclose-Prüfung fehlgeschlagen: ${check.error}`);
+        await this.setStateAsync('info.precloseStatus', { val: 'idle', ack: true });
+        return;
+      }
+      if (check.count === target) {
+        this.log.info(`Alle ${target} Hühner im Stall – Türschließung um ${closeLabel} kann stattfinden`);
+        await this.setStateAsync('info.precloseStatus', { val: 'idle', ack: true });
+        return;
+      }
+
+      const doorControlId = String(this.config.doorControlId || '').trim();
+      if (!doorControlId) {
+        this.log.warn('Kein Tür-Steuer-Datenpunkt konfiguriert – kann Schließung nicht verzögern');
+        await this.setStateAsync('info.precloseStatus', { val: 'error', ack: true });
+        return;
+      }
+      this.log.warn(
+        `Nur ${check.count} von ${target} Hühnern im Stall – halte Tür offen${lightOn ? ' und schalte Licht ein' : ''} (max. ${holdMin} min)`
+      );
+      await this.setStateAsync('info.precloseStatus', { val: 'holding', ack: true });
+      if (lightOn) {
+        await this.setControl(this.config.lightControlId, true);
+      }
+      await this.setControl(doorControlId, true);
+      this._precloseHolding = true;
+      this._doorOpenedByAdapter = true;
+
+      const start = Date.now();
+      const holdMs = holdMin * 60000;
+      let success = false;
+      while (!this._shuttingDown && Date.now() - start < holdMs) {
+        await this.sleep(intervalMin * 60000);
+        if (this._shuttingDown) {
+          return;
+        }
+        // Omlet könnte die Tür trotzdem schließen wollen – während des Holds wieder öffnen
+        const doorStateId = String(this.config.doorStateId || '').trim();
+        if (doorStateId) {
+          try {
+            const ds = await this.getForeignStateAsync(doorStateId);
+            if (ds && String(ds.val || '').toLowerCase() === 'closed') {
+              this.log.info('Tür wurde während des Holds geschlossen – öffne erneut');
+              await this.setControl(doorControlId, true);
+              if (lightOn) {
+                await this.setControl(this.config.lightControlId, true);
+              }
+            }
+          } catch {
+            // ignore
+          }
+        }
+        check = await this.performCheck();
+        if (this._shuttingDown) {
+          return;
+        }
+        if (check.ok && check.count === target) {
+          success = true;
+          break;
+        }
+        if (check.ok) {
+          this.log.info(`Hold läuft: ${check.count} von ${target} Hühnern im Stall (${Math.ceil((holdMs - (Date.now() - start)) / 60000)} min übrig)`);
+        }
+      }
+
+      this._expectedCloseUntil = Date.now() + 120000;
+      await this.setControl(doorControlId, false);
+      if (lightOn) {
+        await this.setControl(this.config.lightControlId, false);
+      }
+      this._precloseHolding = false;
+      this._doorOpenedByAdapter = false;
+      if (success) {
+        this.log.info(`Alle ${target} Hühner eingetroffen – Tür geschlossen, Licht aus`);
+        await this.setStateAsync('info.precloseStatus', { val: 'released', ack: true });
+        await this.setStatus('done');
+      } else {
+        const message = `Türschließung um ${Math.round(holdMin)} min verzögert, aber nur ${check.ok ? check.count : '?'} von ${target} Hühnern erkannt – Tür jetzt geschlossen`;
+        this.log.warn(message);
+        await this.setStateAsync('info.precloseStatus', { val: 'timeout', ack: true });
+        this.sendTelegram(`🐔 ${message}`, check && check.snapshotPath ? check.snapshotPath : '');
+        await this.finishFailed(message, check);
+      }
+    } finally {
+      this._precloseActive = false;
+      this._precloseHolding = false;
     }
   }
 
