@@ -240,6 +240,34 @@
       "type": "panel",
       "label": "tabModel",
       "items": {
+        "countingBackend": {
+          "type": "select",
+          "label": "countingBackend",
+          "options": [
+            {
+              "label": "backendLocal",
+              "value": "local"
+            },
+            {
+              "label": "backendBlablador",
+              "value": "blablador"
+            }
+          ],
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "countingHint": {
+          "type": "staticText",
+          "label": "countingHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
         "modelPath": {
           "type": "text",
           "label": "modelPath",
@@ -376,6 +404,71 @@
           "label": "datasetMaxMB",
           "min": 0,
           "max": 100000,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        }
+      }
+    },
+    "tabBlablador": {
+      "type": "panel",
+      "label": "tabBlablador",
+      "items": {
+        "blabladorHint": {
+          "type": "staticText",
+          "label": "blabladorHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "blabladorApiKey": {
+          "type": "password",
+          "label": "blabladorApiKey",
+          "visible": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 6,
+          "xl": 6
+        },
+        "blabladorModel": {
+          "type": "text",
+          "label": "blabladorModel",
+          "xs": 12,
+          "sm": 12,
+          "md": 4,
+          "lg": 3,
+          "xl": 3
+        },
+        "blabladorBaseUrl": {
+          "type": "text",
+          "label": "blabladorBaseUrl",
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 6,
+          "xl": 6
+        },
+        "blabladorTimeoutSec": {
+          "type": "number",
+          "label": "blabladorTimeoutSec",
+          "min": 10,
+          "max": 600,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "blabladorMaxTokens": {
+          "type": "number",
+          "label": "blabladorMaxTokens",
+          "min": 200,
+          "max": 8000,
           "xs": 12,
           "sm": 12,
           "md": 6,

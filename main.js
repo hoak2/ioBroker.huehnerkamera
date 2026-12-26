@@ -15,6 +15,7 @@ const { spawn } = require('node:child_process');
 const utils = require('@iobroker/adapter-core');
 const { fetchSnapshot } = require('./lib/camera');
 const { ChickenDetector } = require('./lib/detector');
+const { countWithBlablador } = require('./lib/vlm');
 
 const STATE_DEFINITIONS = {
   'info.connection': {
@@ -49,6 +50,13 @@ const STATE_DEFINITIONS = {
     name: 'Zählmodell geladen',
     type: 'boolean',
     role: 'indicator',
+    read: true,
+    write: false
+  },
+  'info.countingBackend': {
+    name: 'Zählmethode',
+    type: 'string',
+    role: 'text',
     read: true,
     write: false
   },
@@ -152,6 +160,7 @@ const INITIAL_VALUES = {
   'info.count': 0,
   'info.allInside': false,
   'info.modelLoaded': false,
+  'info.countingBackend': 'local',
   'info.lastCheck': '',
   'info.lastSnapshot': '',
   'info.lastError': '',
@@ -196,6 +205,8 @@ class Huehnerkamera extends utils.Adapter {
     this._instanceDir = utils.getAbsoluteInstanceDataDir(this);
     await this.ensureStates();
     this._modelPath = this.resolveModelPath();
+    const backend = this.getCountingBackend();
+    await this.setStateAsync('info.countingBackend', { val: backend, ack: true });
     await this.setStateAsync('info.modelPath', { val: this._modelPath, ack: true });
     await this.setStateAsync('info.datasetDir', {
       val: path.join(this._instanceDir, 'dataset', 'images'),
@@ -245,6 +256,10 @@ class Huehnerkamera extends utils.Adapter {
   resolveModelPath() {
     const configured = String(this.config.modelPath || '').trim();
     return configured || path.join(this._instanceDir, 'model.onnx');
+  }
+
+  getCountingBackend() {
+    return String(this.config.countingBackend || 'local').trim() === 'blablador' ? 'blablador' : 'local';
   }
 
   async tryDownloadModel() {
@@ -584,19 +599,33 @@ class Huehnerkamera extends utils.Adapter {
         }
       }
 
-      if (!this._detector) {
-        const error = `Kein Zählmodell geladen (${this._modelPath || 'model.onnx'} fehlt)`;
-        await this.setStateAsync('info.lastError', { val: error, ack: true });
-        return { ok: false, error, snapshotPath };
+      const backend = this.getCountingBackend();
+      let result;
+      if (backend === 'blablador') {
+        result = await countWithBlablador({
+          baseUrl: String(this.config.blabladorBaseUrl || 'https://api.blablador.fz-juelich.de'),
+          apiKey: String(this.config.blabladorApiKey || ''),
+          model: String(this.config.blabladorModel || 'alias-code'),
+          jpegBuffer: jpeg,
+          timeoutMs: Math.max(10, this.num('blabladorTimeoutSec', 120)) * 1000,
+          maxTokens: Math.round(this.num('blabladorMaxTokens', 3000))
+        });
+      } else {
+        if (!this._detector) {
+          const error = `Kein Zählmodell geladen (${this._modelPath || 'model.onnx'} fehlt)`;
+          await this.setStateAsync('info.lastError', { val: error, ack: true });
+          return { ok: false, error, snapshotPath };
+        }
+        result = await this._detector.detect(jpeg);
       }
-
-      const result = await this._detector.detect(jpeg);
       const target = Math.max(1, Math.round(this.num('targetCount', 6)));
       await this.setStateAsync('info.count', { val: result.count, ack: true });
       await this.setStateAsync('info.lastCheck', { val: new Date().toISOString(), ack: true });
       await this.setStateAsync('info.allInside', { val: result.count === target, ack: true });
       await this.setStateAsync('info.lastError', { val: '', ack: true });
-      this.log.info(`Zählung: ${result.count} Huhn/Hühner erkannt (Soll: ${target})`);
+      this.log.info(
+        `Zählung (${backend}${backend === 'blablador' ? `/${result.model || this.config.blabladorModel}` : ''}): ${result.count} Huhn/Hühner erkannt (Soll: ${target})`
+      );
       return { ok: true, count: result.count, snapshotPath };
     } catch (err) {
       const message = err && err.message ? err.message : String(err);

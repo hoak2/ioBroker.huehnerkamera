@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "news": {
+      "0.3.0": {
+        "en": "Optional counting via Blablador VLM API (alias-code) as alternative to the local ONNX model",
+        "de": "Optionale Zählung über Blablador-VLM-API (alias-code) als Alternative zum lokalen ONNX-Modell"
+      },
       "0.2.0": {
         "en": "Automatic model download from GitHub releases, training snapshot collection",
         "de": "Automatischer Modell-Download aus GitHub-Releases, Sammeln von Trainingsbildern"
@@ -79,6 +83,12 @@
     "maxRetries": 2,
     "retryWindowFrom": "19:00",
     "retryWindowTo": "23:00",
+    "countingBackend": "local",
+    "blabladorBaseUrl": "https://api.blablador.fz-juelich.de",
+    "blabladorApiKey": "",
+    "blabladorModel": "alias-code",
+    "blabladorTimeoutSec": 120,
+    "blabladorMaxTokens": 3000,
     "modelPath": "",
     "modelUrl": "https://github.com/hoak2/ioBroker.huehnerkamera/releases/latest/download/model.onnx",
     "autoDownloadModel": true,
@@ -98,10 +108,12 @@
     "notifyOnSuccess": false
   },
   "encryptedNative": [
-    "cameraPassword"
+    "cameraPassword",
+    "blabladorApiKey"
   ],
   "protectedNative": [
-    "cameraPassword"
+    "cameraPassword",
+    "blabladorApiKey"
   ],
   "objects": [],
   "instanceObjects": []

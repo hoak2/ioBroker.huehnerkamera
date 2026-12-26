@@ -38,7 +38,16 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 | `control.door` | boolean | Tür steuern (nur mit `controlEnabled`) |
 | `control.light` | boolean | Licht steuern (nur mit `controlEnabled`) |
 
-## Zählmodell
+## Zählmethoden
+
+Im Tab „Zählmodell & Training“ gibt es die Auswahl **Zählmethode**:
+
+- **Lokal (Standard):** lokales YOLO-ONNX-Modell im Adapter, keine Cloud.
+- **Blablador (API):** Snapshot wird an die multimodale Blablador-API geschickt und dort gezählt (Tab „Blablador (API)“: API-Key, Modell-Alias, z. B. `alias-code`). Praktisch als Alternative oder Übergangslösung, während das lokale Modell noch trainiert wird. Trainingsbilder werden in beiden Modi gesammelt.
+  - API-Key von https://token.blablador.fz-juelich.de (wird verschlüsselt gespeichert).
+  - Immer Alias-Namen verwenden (z. B. `alias-code`, 40 Requests/Minute für externe Keys); pro Türschluss fällt nur 1 Anfrage an, bei HTTP 429 wird das `Retry-After` abgewartet.
+
+## Zählmodell (lokal)
 
 Der Adapter erwartet ein YOLO-Detektionsmodell im ONNX-Format (YOLOv8/YOLO11-Standardexport, Ausgabe `[1, 4+nc, N]`, Eingabe `1x3xSxS`, z. B. 640x640).
 Pfad: `modelPath`, Standard `<Instanz-Datenverzeichnis>/model.onnx`
@@ -54,7 +63,11 @@ Ohne Modell laufen Trigger/Snapshot weiter, die Zählung bleibt deaktiviert.
 2. Bilder auf einen Rechner mit Python/Ultralytics kopieren:
    ```bash
    pip install -r tools/requirements.txt
+   # Variante A: lokales YOLO-World-Vorlabeln
    python tools/autolabel.py --images dataset/images --labels dataset/labels --previews previews
+   # Variante B: Blablador-VLM (multimodal, deutlich treffsicherer bei angeschnittenen Hühnern)
+   BLABLADOR_API_TOKEN=... python tools/autolabel_blablador.py \
+       --images dataset/images --labels dataset/labels --previews previews
    ```
    Previews prüfen und Labels ggf. korrigieren (leere `.txt` = keine Hühner).
 3. Trainieren und ONNX exportieren:
