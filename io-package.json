@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.9.1",
+    "version": "0.9.2",
     "news": {
+      "0.9.2": {
+        "en": "Config UI consolidated into 5 tabs; snapshot fetch button",
+        "de": "Konfig-Oberfläche auf 5 Tabs reduziert; Button zum Abrufen des Kamerabilds"
+      },
       "0.9.1": {
         "en": "Omlet UI split into separate tabs for integration, door and feeder",
         "de": "Omlet-Oberfläche in separate Tabs für Integration, Tür und Feeder aufgeteilt"

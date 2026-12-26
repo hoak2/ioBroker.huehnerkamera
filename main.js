@@ -320,6 +320,38 @@ class Huehnerkamera extends utils.Adapter {
       if (obj.callback) {
         this.sendTo(obj.from, obj.command, dataUrl, obj.callback);
       }
+      return;
+    }
+    if (obj.command === 'fetchSnapshot') {
+      this.handleFetchSnapshotMessage(obj).catch(err => {
+        this.log.warn(`Snapshot-Abruf aus Admin fehlgeschlagen: ${err.message}`);
+        if (obj.callback) {
+          this.sendTo(obj.from, obj.command, { result: `Fehler: ${err.message}` }, obj.callback);
+        }
+      });
+    }
+  }
+
+  async handleFetchSnapshotMessage(obj) {
+    const host = String(this.config.cameraHost || '').trim();
+    if (!host) {
+      throw new Error('Keine Kamera-IP konfiguriert');
+    }
+    const jpeg = await fetchSnapshot({
+      host,
+      port: Math.round(this.num('cameraPort', 80)),
+      channel: String(this.config.cameraChannel || '101').trim(),
+      username: String(this.config.cameraUser || ''),
+      password: String(this.config.cameraPassword || ''),
+      timeoutMs: Math.max(1, this.num('cameraTimeoutSec', 10)) * 1000
+    });
+    const snapshotPath = await this.saveSnapshot(jpeg);
+    await this.setStateAsync('info.connection', { val: true, ack: true });
+    await this.setStateAsync('info.lastSnapshot', { val: snapshotPath, ack: true });
+    await this.setStateAsync('info.lastError', { val: '', ack: true }).catch(() => {});
+    this.log.info('Snapshot manuell über Admin abgerufen');
+    if (obj.callback) {
+      this.sendTo(obj.from, obj.command, { result: 'Snapshot geladen', reloadBrowser: true }, obj.callback);
     }
   }
 

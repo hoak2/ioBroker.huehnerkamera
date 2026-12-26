@@ -1,5 +1,5 @@
 {
-  "tabCamera": "Kamera",
+  "tabCamera": "Kamera & Bild",
   "tabDoor": "Tür & Zählung",
   "tabRetry": "Steuerung & Retry",
   "tabOmlet": "Omlet",
@@ -31,7 +31,7 @@
   "precloseLeadMin": "Prüfung beginnt X Minuten vor Schließzeit",
   "precloseHoldMin": "Max. Verzögerung (Minuten)",
   "precloseCheckIntervalMin": "Erneut zählen alle X Minuten",
-  "tabModel": "Zählmodell & Training",
+  "tabModel": "Modell & KI",
   "tabBlablador": "Blablador (API)",
   "tabTelegram": "Benachrichtigungen",
   "countingBackend": "Zählmethode",
@@ -90,5 +90,7 @@
   "telegramInstance": "Telegram-Instanz",
   "telegramUser": "Telegram-Empfänger (user)",
   "tabOmletDoor": "Omlet Tür",
-  "tabOmletFeeder": "Omlet Feeder"
+  "tabOmletFeeder": "Omlet Feeder",
+  "tabControl": "Tür & Steuerung",
+  "fetchSnapshot": "Bild jetzt abrufen"
 }
