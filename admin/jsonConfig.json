@@ -1,0 +1,305 @@
+{
+  "i18n": true,
+  "type": "tabs",
+  "items": {
+    "tabCamera": {
+      "type": "panel",
+      "label": "tabCamera",
+      "items": {
+        "cameraHost": {
+          "type": "text",
+          "label": "cameraHost",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "cameraPort": {
+          "type": "number",
+          "label": "cameraPort",
+          "min": 1,
+          "max": 65535,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "cameraUser": {
+          "type": "text",
+          "label": "cameraUser",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "cameraPassword": {
+          "type": "password",
+          "label": "cameraPassword",
+          "visible": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "cameraChannel": {
+          "type": "select",
+          "label": "cameraChannel",
+          "options": [
+            {
+              "label": "101 (Main)",
+              "value": "101"
+            },
+            {
+              "label": "102 (Sub)",
+              "value": "102"
+            }
+          ],
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "cameraTimeoutSec": {
+          "type": "number",
+          "label": "cameraTimeoutSec",
+          "min": 1,
+          "max": 120,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        }
+      }
+    },
+    "tabDoor": {
+      "type": "panel",
+      "label": "tabDoor",
+      "items": {
+        "doorStateId": {
+          "type": "objectId",
+          "label": "doorStateId",
+          "types": [
+            "state"
+          ],
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 8
+        },
+        "doorControlId": {
+          "type": "objectId",
+          "label": "doorControlId",
+          "types": [
+            "state"
+          ],
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 8
+        },
+        "lightControlId": {
+          "type": "objectId",
+          "label": "lightControlId",
+          "types": [
+            "state"
+          ],
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 8
+        },
+        "targetCount": {
+          "type": "number",
+          "label": "targetCount",
+          "min": 1,
+          "max": 100,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "checkDelayMin": {
+          "type": "number",
+          "label": "checkDelayMin",
+          "min": 0,
+          "max": 120,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        }
+      }
+    },
+    "tabRetry": {
+      "type": "panel",
+      "label": "tabRetry",
+      "items": {
+        "retryEnabled": {
+          "type": "checkbox",
+          "label": "retryEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "maxRetries": {
+          "type": "number",
+          "label": "maxRetries",
+          "min": 0,
+          "max": 10,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "retryDelayMin": {
+          "type": "number",
+          "label": "retryDelayMin",
+          "min": 0,
+          "max": 120,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "lightDurationMin": {
+          "type": "number",
+          "label": "lightDurationMin",
+          "min": 1,
+          "max": 60,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "settleDelayMin": {
+          "type": "number",
+          "label": "settleDelayMin",
+          "min": 0,
+          "max": 60,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "retryWindowFrom": {
+          "type": "text",
+          "label": "retryWindowFrom",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "retryWindowTo": {
+          "type": "text",
+          "label": "retryWindowTo",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        }
+      }
+    },
+    "tabModel": {
+      "type": "panel",
+      "label": "tabModel",
+      "items": {
+        "modelPath": {
+          "type": "text",
+          "label": "modelPath",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 8
+        },
+        "modelInputSize": {
+          "type": "number",
+          "label": "modelInputSize",
+          "min": 128,
+          "max": 1280,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "confThreshold": {
+          "type": "number",
+          "label": "confThreshold",
+          "min": 0.05,
+          "max": 0.95,
+          "step": 0.05,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "iouThreshold": {
+          "type": "number",
+          "label": "iouThreshold",
+          "min": 0.05,
+          "max": 0.95,
+          "step": 0.05,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        }
+      }
+    },
+    "tabTelegram": {
+      "type": "panel",
+      "label": "tabTelegram",
+      "items": {
+        "telegramInstance": {
+          "type": "text",
+          "label": "telegramInstance",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "telegramUser": {
+          "type": "text",
+          "label": "telegramUser",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "notifyOnSuccess": {
+          "type": "checkbox",
+          "label": "notifyOnSuccess",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        }
+      }
+    }
+  }
+}

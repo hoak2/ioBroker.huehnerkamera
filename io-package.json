@@ -1,0 +1,93 @@
+{
+  "common": {
+    "name": "huehnerkamera",
+    "version": "0.1.0",
+    "news": {
+      "0.1.0": {
+        "en": "Initial release: door trigger, snapshot, local ONNX counting, Telegram alerts, retry with light",
+        "de": "Erstveröffentlichung: Tür-Trigger, Snapshot, lokale ONNX-Zählung, Telegram-Alarm, Retry mit Licht"
+      }
+    },
+    "titleLang": {
+      "en": "Chicken Coop Camera",
+      "de": "Hühnerkamera"
+    },
+    "desc": {
+      "en": "Watches an Annke/Hikvision camera in the chicken coop, counts the chickens after the door closes using a local ONNX model and alerts via Telegram.",
+      "de": "Überwacht eine Annke/Hikvision-Kamera im Hühnerstall, zählt die Hühner nach Türschluss per lokalem ONNX-Modell und alarmiert per Telegram."
+    },
+    "authors": [
+      "Christian <skinni@skinni.de>"
+    ],
+    "keywords": [
+      "chicken",
+      "coop",
+      "camera",
+      "huehnerkamera",
+      "yolo",
+      "onnx"
+    ],
+    "licenseInformation": {
+      "type": "free",
+      "license": "MIT"
+    },
+    "platform": "Javascript/Node.js",
+    "icon": "huehnerkamera.png",
+    "enabled": true,
+    "extIcon": "https://raw.githubusercontent.com/hoak2/ioBroker.huehnerkamera/main/admin/huehnerkamera.png",
+    "readme": "https://github.com/hoak2/ioBroker.huehnerkamera/blob/main/README.md",
+    "loglevel": "info",
+    "tier": 3,
+    "mode": "daemon",
+    "type": "general",
+    "compact": true,
+    "adminUI": {
+      "config": "json"
+    },
+    "dependencies": [
+      {
+        "js-controller": ">=6.0.11"
+      }
+    ],
+    "globalDependencies": [
+      {
+        "admin": ">=7.6.20"
+      }
+    ]
+  },
+  "native": {
+    "cameraHost": "192.168.88.202",
+    "cameraPort": 80,
+    "cameraUser": "",
+    "cameraPassword": "",
+    "cameraChannel": "101",
+    "cameraTimeoutSec": 10,
+    "doorStateId": "0_userdata.0.omlet.Lotta_s_autodoor.doorstate",
+    "doorControlId": "0_userdata.0.omlet.Lotta_s_autodoor.door",
+    "lightControlId": "0_userdata.0.omlet.Lotta_s_autodoor.light",
+    "targetCount": 6,
+    "checkDelayMin": 3,
+    "retryEnabled": true,
+    "retryDelayMin": 10,
+    "lightDurationMin": 5,
+    "settleDelayMin": 2,
+    "maxRetries": 2,
+    "retryWindowFrom": "19:00",
+    "retryWindowTo": "23:00",
+    "modelPath": "",
+    "modelInputSize": 640,
+    "confThreshold": 0.35,
+    "iouThreshold": 0.45,
+    "telegramInstance": "telegram.0",
+    "telegramUser": "Chr",
+    "notifyOnSuccess": false
+  },
+  "encryptedNative": [
+    "cameraPassword"
+  ],
+  "protectedNative": [
+    "cameraPassword"
+  ],
+  "objects": [],
+  "instanceObjects": []
+}

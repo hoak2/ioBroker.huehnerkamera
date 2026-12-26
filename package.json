@@ -1,0 +1,51 @@
+{
+  "name": "iobroker.huehnerkamera",
+  "version": "0.1.0",
+  "description": "Überwacht eine Annke/Hikvision-Kamera im Hühnerstall, zählt die Hühner nach Türschluss (lokales ONNX-Modell) und alarmiert per Telegram.",
+  "author": {
+    "name": "Christian",
+    "email": "skinni@skinni.de"
+  },
+  "contributors": [],
+  "homepage": "https://github.com/hoak2/ioBroker.huehnerkamera",
+  "license": "MIT",
+  "keywords": [
+    "ioBroker",
+    "huehnerkamera",
+    "chicken",
+    "coop",
+    "camera",
+    "yolo",
+    "onnx"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hoak2/ioBroker.huehnerkamera.git"
+  },
+  "engines": {
+    "node": ">= 22"
+  },
+  "dependencies": {
+    "@iobroker/adapter-core": "^3.5.0",
+    "jpeg-js": "^0.4.4"
+  },
+  "optionalDependencies": {
+    "onnxruntime-node": "^1.31.1"
+  },
+  "main": "main.js",
+  "files": [
+    "admin/",
+    "lib/",
+    "io-package.json",
+    "LICENSE",
+    "main.js",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/"
+  },
+  "bugs": {
+    "url": "https://github.com/hoak2/ioBroker.huehnerkamera/issues"
+  },
+  "readmeFilename": "README.md"
+}
