@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.8.0",
+    "version": "0.8.1",
     "news": {
+      "0.8.1": {
+        "en": "Default thresholds tuned to model v2 (conf 0.25, IoU 0.30)",
+        "de": "Standard-Schwellen an Modell v2 angepasst (conf 0,25, IoU 0,30)"
+      },
       "0.8.0": {
         "en": "Show latest camera image in config UI; dedicated Blablador alias alias-qwen4-35b with built-in rate limiter",
         "de": "Letztes Kamerabild in der Konfig-Oberfläche; eigener Blablador-Alias alias-qwen4-35b mit eingebautem Rate-Limiter"
@@ -149,8 +153,8 @@
     "autoTrainEnabled": false,
     "autoTrainEveryN": 20,
     "modelInputSize": 640,
-    "confThreshold": 0.35,
-    "iouThreshold": 0.45,
+    "confThreshold": 0.25,
+    "iouThreshold": 0.3,
     "telegramInstance": "telegram.0",
     "telegramUser": "Chr",
     "notificationsEnabled": false,
