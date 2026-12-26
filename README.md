@@ -31,6 +31,13 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 | `info.modelPath` | string | Pfad des Zählmodells |
 | `info.datasetDir` | string | Verzeichnis der Trainingsbilder |
 | `info.datasetSizeMB` | number | Größe der Trainingsbilder |
+| `info.labeledCount` | number | Anzahl gelabelter Trainingsbilder |
+| `info.lastTrainingCount` | number | gelabelte Bilder beim letzten Training |
+| `info.recognitionRate` | number | rollierende Erkennungsrate (Zählung == Sollzahl, letzte 20 Prüfungen der aktiven Modellversion, %) |
+| `info.vlmAgreementRate` | number | Übereinstimmung mit Blablador-Referenzzählung (letzte 50 Vergleiche, %) |
+| `info.evaluationCount` | number | Prüfungen der aktiven Modellversion |
+| `info.modelVersion` | string | aktive Modellversion (lokale mtime/size oder Blablador-Alias) |
+| `info.metricsFile` | string | Pfad zum JSON-Messprotokoll (`metrics.json`, letzte 500 Prüfungen) |
 | `info.doorState` | string | gespiegelter Türstatus (open/closed) |
 | `info.trainingActive` | boolean | Training läuft |
 | `control.checkNow` | boolean | manuelle Prüfung starten |

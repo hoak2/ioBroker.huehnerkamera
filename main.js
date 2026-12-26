@@ -117,6 +117,43 @@ const STATE_DEFINITIONS = {
     read: true,
     write: false
   },
+  'info.recognitionRate': {
+    name: 'Erkennungsrate (Sollzahl-Treffer, %)',
+    type: 'number',
+    role: 'value',
+    unit: '%',
+    read: true,
+    write: false
+  },
+  'info.vlmAgreementRate': {
+    name: 'Übereinstimmung mit Blablador-Referenz (%)',
+    type: 'number',
+    role: 'value',
+    unit: '%',
+    read: true,
+    write: false
+  },
+  'info.evaluationCount': {
+    name: 'Prüfungen im aktuellen Modell',
+    type: 'number',
+    role: 'value',
+    read: true,
+    write: false
+  },
+  'info.modelVersion': {
+    name: 'Aktive Modellversion',
+    type: 'string',
+    role: 'text',
+    read: true,
+    write: false
+  },
+  'info.metricsFile': {
+    name: 'Messprotokoll (JSON)',
+    type: 'string',
+    role: 'text',
+    read: true,
+    write: false
+  },
   'info.doorState': {
     name: 'Türstatus (Omlet)',
     type: 'string',
@@ -183,6 +220,11 @@ const INITIAL_VALUES = {
   'info.datasetSizeMB': 0,
   'info.labeledCount': 0,
   'info.lastTrainingCount': 0,
+  'info.recognitionRate': 0,
+  'info.vlmAgreementRate': 0,
+  'info.evaluationCount': 0,
+  'info.modelVersion': '',
+  'info.metricsFile': '',
   'info.doorState': '',
   'info.trainingActive': false,
   'control.checkNow': false,
@@ -224,6 +266,8 @@ class Huehnerkamera extends utils.Adapter {
     const backend = this.getCountingBackend();
     await this.setStateAsync('info.countingBackend', { val: backend, ack: true });
     await this.setStateAsync('info.modelPath', { val: this._modelPath, ack: true });
+    await this.setStateAsync('info.metricsFile', { val: path.join(this._instanceDir, 'metrics.json'), ack: true });
+    await this.setModelVersionState().catch(() => {});
     await this.setStateAsync('info.datasetDir', {
       val: path.join(this._instanceDir, 'dataset', 'images'),
       ack: true
@@ -277,6 +321,22 @@ class Huehnerkamera extends utils.Adapter {
 
   getCountingBackend() {
     return String(this.config.countingBackend || 'local').trim() === 'blablador' ? 'blablador' : 'local';
+  }
+
+  getModelVersion() {
+    if (this.getCountingBackend() === 'blablador') {
+      return `blablador:${String(this.config.blabladorModel || 'alias-code').trim()}`;
+    }
+    try {
+      const stat = fs.statSync(this._modelPath || this.resolveModelPath());
+      return `local:${stat.mtimeMs}:${stat.size}`;
+    } catch {
+      return 'local:none';
+    }
+  }
+
+  async setModelVersionState() {
+    await this.setStateAsync('info.modelVersion', { val: this.getModelVersion(), ack: true });
   }
 
   async tryDownloadModel() {
@@ -355,6 +415,7 @@ class Huehnerkamera extends utils.Adapter {
         iouThreshold: this.num('iouThreshold', 0.45)
       });
       await this.setStateAsync('info.modelLoaded', { val: true, ack: true });
+      await this.setModelVersionState().catch(() => {});
       this.log.info(`Zählmodell geladen: ${this._modelPath}`);
     } catch (err) {
       this._detector = null;
@@ -608,9 +669,13 @@ class Huehnerkamera extends utils.Adapter {
       await this.setStateAsync('info.connection', { val: true, ack: true });
       await this.setStateAsync('info.lastSnapshot', { val: snapshotPath, ack: true });
 
+      let vlmCount = null;
       if (this.config.collectSnapshots) {
         try {
-          await this.saveTrainingSnapshot(jpeg);
+          const trainingInfo = await this.saveTrainingSnapshot(jpeg);
+          if (trainingInfo && trainingInfo.vlmCount !== null && trainingInfo.vlmCount !== undefined) {
+            vlmCount = trainingInfo.vlmCount;
+          }
         } catch (err) {
           this.log.warn(`Trainingsbild konnte nicht gespeichert werden: ${err.message}`);
         }
@@ -639,6 +704,13 @@ class Huehnerkamera extends utils.Adapter {
       await this.setStateAsync('info.count', { val: result.count, ack: true });
       await this.setStateAsync('info.lastCheck', { val: new Date().toISOString(), ack: true });
       await this.setStateAsync('info.allInside', { val: result.count === target, ack: true });
+      await this.recordMetric({
+        backend,
+        modelVersion: this.getModelVersion(),
+        count: result.count,
+        target,
+        vlmCount
+      }).catch(err => this.log.debug(`Metrik konnte nicht gespeichert werden: ${err.message}`));
       await this.setStateAsync('info.lastError', { val: '', ack: true });
       this.log.info(
         `Zählung (${backend}${backend === 'blablador' ? `/${result.model || this.config.blabladorModel}` : ''}): ${result.count} Huhn/Hühner erkannt (Soll: ${target})`
@@ -684,16 +756,66 @@ class Huehnerkamera extends utils.Adapter {
     }
     await fs.promises.writeFile(filePath, buffer);
     this.log.debug(`Trainingsbild gespeichert: ${filePath}`);
+    let vlmCount = null;
     if (this.config.autoLabelSnapshots) {
-      await this.autoLabelSnapshot(filePath, buffer).catch(err =>
-        this.log.warn(`Auto-Labeling fehlgeschlagen: ${err.message}`)
-      );
+      try {
+        const labeled = await this.autoLabelSnapshot(filePath, buffer);
+        if (labeled) {
+          vlmCount = labeled.count;
+        }
+      } catch (err) {
+        this.log.warn(`Auto-Labeling fehlgeschlagen: ${err.message}`);
+      }
     }
     await this.pruneDataset(imagesDir).catch(() => {});
     await this.enforceDatasetLimit(imagesDir).catch(() => {});
     await this.updateDatasetSize().catch(() => {});
     this.maybeAutoTrain().catch(err => this.log.debug(`Auto-Training-Check: ${err.message}`));
-    return filePath;
+    return { filePath, vlmCount };
+  }
+
+  async recordMetric({ backend, modelVersion, count, target, vlmCount }) {
+    const metricsPath = path.join(this._instanceDir, 'metrics.json');
+    let metrics = { entries: [] };
+    try {
+      const raw = await fs.promises.readFile(metricsPath, 'utf8');
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.entries)) {
+        metrics = parsed;
+      }
+    } catch {
+      // first write
+    }
+    const entry = {
+      ts: new Date().toISOString(),
+      backend,
+      modelVersion,
+      count,
+      target,
+      vlmCount: vlmCount === null || vlmCount === undefined ? null : vlmCount,
+      okTarget: count === target,
+      okVlm: vlmCount === null || vlmCount === undefined ? null : count === vlmCount
+    };
+    metrics.entries.push(entry);
+    if (metrics.entries.length > 500) {
+      metrics.entries = metrics.entries.slice(-500);
+    }
+    await fs.promises.mkdir(this._instanceDir, { recursive: true });
+    await fs.promises.writeFile(metricsPath, JSON.stringify(metrics, null, 2));
+
+    const sameModel = metrics.entries.filter(e => e.modelVersion === modelVersion && e.backend === backend);
+    const recent = sameModel.slice(-20);
+    const rate = recent.length
+      ? Math.round((recent.filter(e => e.okTarget).length / recent.length) * 1000) / 10
+      : 0;
+    const vlmRecent = sameModel.filter(e => e.okVlm !== null).slice(-50);
+    const vlmRate = vlmRecent.length
+      ? Math.round((vlmRecent.filter(e => e.okVlm).length / vlmRecent.length) * 1000) / 10
+      : 0;
+    await this.setStateAsync('info.modelVersion', { val: modelVersion, ack: true });
+    await this.setStateAsync('info.evaluationCount', { val: sameModel.length, ack: true });
+    await this.setStateAsync('info.recognitionRate', { val: rate, ack: true });
+    await this.setStateAsync('info.vlmAgreementRate', { val: vlmRate, ack: true });
   }
 
   async autoLabelSnapshot(imagePath, buffer) {
@@ -726,6 +848,7 @@ class Huehnerkamera extends utils.Adapter {
     await fs.promises.writeFile(path.join(labelsDir, `${stem}.txt`), lines.length ? `${lines.join('\n')}\n` : '');
     await this.updateLabeledCount();
     this.log.info(`Trainingsbild automatisch gelabelt: ${result.count} Huhn/Hühner erkannt (${stem})`);
+    return { count: result.count, boxes: result.boxes };
   }
 
   async updateLabeledCount() {

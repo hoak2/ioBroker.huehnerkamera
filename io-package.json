@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "news": {
+      "0.5.0": {
+        "en": "Recognition-rate tracking: rolling accuracy vs target/VLM reference per model version and metrics log",
+        "de": "Erkennungsrate-Tracking: rollierende Trefferquote vs. Sollzahl/VLM-Referenz pro Modellversion und Messprotokoll"
+      },
       "0.4.0": {
         "en": "Optional continual learning: auto-label new snapshots via Blablador and auto-retrain the local model with rollback",
         "de": "Optionales Weitertrainieren im Echtbetrieb: neue Snapshots per Blablador auto-labeln und lokales Modell automatisch nachtrainieren (mit Rollback)"
