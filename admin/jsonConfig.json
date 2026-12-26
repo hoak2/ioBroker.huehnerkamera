@@ -308,7 +308,13 @@
           "md": 6,
           "lg": 4,
           "xl": 4
-        },
+        }
+      }
+    },
+    "tabOmletDoor": {
+      "type": "panel",
+      "label": "tabOmletDoor",
+      "items": {
         "omletAutodoorStatusHead": {
           "type": "staticText",
           "label": {
@@ -746,7 +752,13 @@
           "md": 6,
           "lg": 4,
           "xl": 4
-        },
+        }
+      }
+    },
+    "tabOmletFeeder": {
+      "type": "panel",
+      "label": "tabOmletFeeder",
+      "items": {
         "omletFeederHead": {
           "type": "staticText",
           "label": {

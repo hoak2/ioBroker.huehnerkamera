@@ -88,5 +88,7 @@
   "notifyOnSuccess": "Auch bei Erfolg Nachricht senden",
   "notificationsHint": "Solange Benachrichtigungen deaktiviert sind, werden keine Telegram-Nachrichten gesendet. Bei aktivierten Benachrichtigungen werden Abweichungen und Fehler mit Snapshot-Bild gemeldet.",
   "telegramInstance": "Telegram-Instanz",
-  "telegramUser": "Telegram-Empfänger (user)"
+  "telegramUser": "Telegram-Empfänger (user)",
+  "tabOmletDoor": "Omlet Tür",
+  "tabOmletFeeder": "Omlet Feeder"
 }

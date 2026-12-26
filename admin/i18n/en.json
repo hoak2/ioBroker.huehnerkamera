@@ -88,5 +88,7 @@
   "notifyOnSuccess": "Also send message when all chickens are inside",
   "notificationsHint": "While notifications are disabled no Telegram messages are sent. With notifications enabled deviations and errors are reported with a snapshot image.",
   "telegramInstance": "Telegram instance",
-  "telegramUser": "Telegram recipient (user)"
+  "telegramUser": "Telegram recipient (user)",
+  "tabOmletDoor": "Omlet door",
+  "tabOmletFeeder": "Omlet feeder"
 }

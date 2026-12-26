@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.9.0",
+    "version": "0.9.1",
     "news": {
+      "0.9.1": {
+        "en": "Omlet UI split into separate tabs for integration, door and feeder",
+        "de": "Omlet-Oberfläche in separate Tabs für Integration, Tür und Feeder aufgeteilt"
+      },
       "0.9.0": {
         "en": "Omlet tab shows all read values and exposes writable fields (mirror states omlet.* / omletFeeder.*)",
         "de": "Omlet-Tab zeigt alle ausgelesenen Werte und macht schreibbare Felder bedienbar (Spiegel-States omlet.* / omletFeeder.*)"
