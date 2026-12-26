@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.6.0",
+    "version": "0.7.0",
     "news": {
+      "0.7.0": {
+        "en": "Optional integrated Omlet controller (Autodoor + Feeder) replacing the JS script, plus own door rules (light thresholds with earliest/latest times, light-before-close, manual override)",
+        "de": "Optional integrierter Omlet-Controller (Autodoor + Feeder) als Script-Ersatz, plus eigene Türregeln (Lichtschwellen mit frühestens/spätestens, Licht vor dem Schließen, manueller Override)"
+      },
       "0.6.0": {
         "en": "Delay scheduled door closing when not all chickens are inside: keep light/door open until all counted or timeout",
         "de": "Geplante Türschließung verzögern, wenn nicht alle Hühner im Stall sind: Licht/Tür offen halten bis alle gezählt oder Timeout"
@@ -76,6 +80,22 @@
     ]
   },
   "native": {
+    "omletEnabled": false,
+    "omletToken": "",
+    "omletBaseUrl": "https://x107.omlet.co.uk/api/v1",
+    "omletBaseDp": "0_userdata.0.omlet",
+    "omletRefreshSec": 300,
+    "doorRulesEnabled": false,
+    "lightLevelStateId": "0_userdata.0.omlet.Lotta_s_autodoor.currentlightlevel",
+    "eveningCloseEnabled": true,
+    "eveningCloseLightPct": 30,
+    "eveningNotBefore": "16:30",
+    "eveningLatest": "18:00",
+    "eveningLightBeforeMin": 5,
+    "morningOpenEnabled": true,
+    "morningOpenLightPct": 30,
+    "morningEarliest": "07:00",
+    "morningLatest": "09:00",
     "cameraHost": "192.168.88.202",
     "cameraPort": 80,
     "cameraUser": "",
@@ -131,11 +151,13 @@
   },
   "encryptedNative": [
     "cameraPassword",
-    "blabladorApiKey"
+    "blabladorApiKey",
+    "omletToken"
   ],
   "protectedNative": [
     "cameraPassword",
-    "blabladorApiKey"
+    "blabladorApiKey",
+    "omletToken"
   ],
   "objects": [],
   "instanceObjects": []

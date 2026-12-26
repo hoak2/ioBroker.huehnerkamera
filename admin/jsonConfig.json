@@ -236,6 +236,192 @@
         }
       }
     },
+    "tabOmlet": {
+      "type": "panel",
+      "label": "tabOmlet",
+      "items": {
+        "omletHint": {
+          "type": "staticText",
+          "label": "omletHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "omletEnabled": {
+          "type": "checkbox",
+          "label": "omletEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omletToken": {
+          "type": "password",
+          "label": "omletToken",
+          "visible": true,
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 6,
+          "xl": 6
+        },
+        "omletBaseUrl": {
+          "type": "text",
+          "label": "omletBaseUrl",
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 6,
+          "xl": 6
+        },
+        "omletBaseDp": {
+          "type": "text",
+          "label": "omletBaseDp",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "omletRefreshSec": {
+          "type": "number",
+          "label": "omletRefreshSec",
+          "min": 30,
+          "max": 3600,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        }
+      }
+    },
+    "tabDoorRules": {
+      "type": "panel",
+      "label": "tabDoorRules",
+      "items": {
+        "doorRulesHint": {
+          "type": "staticText",
+          "label": "doorRulesHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "doorRulesEnabled": {
+          "type": "checkbox",
+          "label": "doorRulesEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "lightLevelStateId": {
+          "type": "objectId",
+          "label": "lightLevelStateId",
+          "types": [
+            "state"
+          ],
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 8
+        },
+        "eveningCloseEnabled": {
+          "type": "checkbox",
+          "label": "eveningCloseEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "eveningCloseLightPct": {
+          "type": "number",
+          "label": "eveningCloseLightPct",
+          "min": 0,
+          "max": 100,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "eveningNotBefore": {
+          "type": "text",
+          "label": "eveningNotBefore",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "eveningLatest": {
+          "type": "text",
+          "label": "eveningLatest",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "eveningLightBeforeMin": {
+          "type": "number",
+          "label": "eveningLightBeforeMin",
+          "min": 0,
+          "max": 120,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "morningOpenEnabled": {
+          "type": "checkbox",
+          "label": "morningOpenEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "morningOpenLightPct": {
+          "type": "number",
+          "label": "morningOpenLightPct",
+          "min": 0,
+          "max": 100,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "morningEarliest": {
+          "type": "text",
+          "label": "morningEarliest",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "morningLatest": {
+          "type": "text",
+          "label": "morningLatest",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        }
+      }
+    },
     "tabPreclose": {
       "type": "panel",
       "label": "tabPreclose",

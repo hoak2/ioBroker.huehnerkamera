@@ -47,6 +47,15 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 | `control.door` | boolean | Tür steuern (nur mit `controlEnabled`) |
 | `control.light` | boolean | Licht steuern (nur mit `controlEnabled`) |
 
+## Omlet-Controller & eigene Türregeln (optional)
+
+- **Tab „Omlet“:** integrierter Omlet-Controller (Autodoor + Feeder) als Ersatz für das ioBroker-JavaScript. Behält die States unter `0_userdata.0.omlet.<Gerät>`. Token, Base-URL, Basis-DP und Polling-Intervall sind konfigurierbar. Bei Aktivierung das alte Script deaktivieren.
+- **Tab „Türregeln (Licht & Zeiten)“:** eigene Regeln, die die Lichtautomatik der Tür übersteuern (Steuerung muss aktiv sein):
+  - Abends: schließen wenn Licht ≤ `yy %`, nicht vor `xx`, spätestens `zz`, Licht `N` Minuten vor dem Schließen an.
+  - Morgens: öffnen wenn Licht ≥ `xx %`, frühestens `uu`, spätestens `oo`.
+  - Fehlen beim Schließen Hühner, greift die Hold-Logik aus „Türschließung verzögern“.
+  - Manueller Override: State `control.doorAutoMode` = `auto` / `force_open` / `force_close` / `hold_open`.
+
 ## Zählmethoden
 
 Im Tab „Zählmodell & Training“ gibt es die Auswahl **Zählmethode**:

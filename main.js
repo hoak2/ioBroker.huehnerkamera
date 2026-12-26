@@ -16,6 +16,7 @@ const utils = require('@iobroker/adapter-core');
 const { fetchSnapshot } = require('./lib/camera');
 const { ChickenDetector } = require('./lib/detector');
 const { countWithBlablador } = require('./lib/vlm');
+const { OmletController } = require('./lib/omlet');
 
 const STATE_DEFINITIONS = {
   'info.connection': {
@@ -168,6 +169,13 @@ const STATE_DEFINITIONS = {
     read: true,
     write: false
   },
+  'info.lightLevel': {
+    name: 'Aktueller Lichtwert (Türregeln)',
+    type: 'number',
+    role: 'value',
+    read: true,
+    write: false
+  },
   'info.trainingActive': {
     name: 'Modell-Training läuft',
     type: 'boolean',
@@ -209,6 +217,19 @@ const STATE_DEFINITIONS = {
     role: 'switch',
     read: true,
     write: true
+  },
+  'control.doorAutoMode': {
+    name: 'Tür-Automatikmodus',
+    type: 'string',
+    role: 'text',
+    read: true,
+    write: true,
+    states: {
+      auto: 'Automatik (Regeln)',
+      force_open: 'Dauer offen',
+      force_close: 'Dauer zu',
+      hold_open: 'Offen halten'
+    }
   }
 };
 
@@ -239,7 +260,9 @@ const INITIAL_VALUES = {
   'control.updateModel': false,
   'control.trainModel': false,
   'control.door': false,
-  'control.light': false
+  'control.light': false,
+  'control.doorAutoMode': 'auto',
+  'info.lightLevel': 0
 };
 
 class Huehnerkamera extends utils.Adapter {
@@ -268,11 +291,27 @@ class Huehnerkamera extends utils.Adapter {
     this._precloseActive = false;
     this._precloseHolding = false;
     this._precloseHandledDate = '';
+    this._precloseOpts = {};
+    this._rulePendingCloseAt = 0;
+    this._ruleLightOn = false;
+    this._ruleDayKey = '';
+    this._ruleBusy = false;
+    this._lastRuleOpenAt = 0;
+    this._lastRuleCloseAt = 0;
+    this._omlet = null;
   }
 
   async onReady() {
     this._instanceDir = utils.getAbsoluteInstanceDataDir(this);
     await this.ensureStates();
+    if (this.config.omletEnabled) {
+      this._omlet = new OmletController(this);
+      try {
+        await this._omlet.start();
+      } catch (err) {
+        this.log.warn(`Omlet-Controller konnte nicht gestartet werden: ${err.message}`);
+      }
+    }
     this._modelPath = this.resolveModelPath();
     const backend = this.getCountingBackend();
     await this.setStateAsync('info.countingBackend', { val: backend, ack: true });
@@ -313,14 +352,21 @@ class Huehnerkamera extends utils.Adapter {
       'control.updateModel',
       'control.trainModel',
       'control.door',
-      'control.light'
+      'control.light',
+      'control.doorAutoMode'
     ]) {
       this.subscribeStates(controlState);
     }
     await this.updateDatasetSize().catch(() => {});
     await this.updateLabeledCount().catch(() => {});
     await this.setStateAsync('info.precloseStatus', { val: 'idle', ack: true });
-    if (this.config.precloseHoldEnabled && this.config.controlEnabled) {
+    if (this.config.doorRulesEnabled && this.config.controlEnabled) {
+      this.log.info('Eigene Türregeln aktiv (Abend/Morgen Licht + Zeiten)');
+      this.doorRulesLoop().catch(err => this.log.debug(`Türregeln: ${err.message}`));
+    } else if (this.config.doorRulesEnabled && !this.config.controlEnabled) {
+      this.log.warn('Eigene Türregeln konfiguriert, aber Steuerung ist deaktiviert (read-only)');
+    }
+    if (this.config.precloseHoldEnabled && this.config.controlEnabled && !this.config.doorRulesEnabled) {
       this.log.info('Türschließ-Verzögerung aktiv');
       this.precloseSchedulerLoop().catch(err => this.log.debug(`Preclose-Scheduler: ${err.message}`));
     } else if (this.config.precloseHoldEnabled && !this.config.controlEnabled) {
@@ -451,6 +497,24 @@ class Huehnerkamera extends utils.Adapter {
       return;
     }
 
+    if (this._omlet && this._omlet.handleStateChange(id, state)) {
+      return;
+    }
+
+    if (id === `${this.namespace}.control.doorAutoMode`) {
+      if (state.ack) {
+        return;
+      }
+      const allowed = ['auto', 'force_open', 'force_close', 'hold_open'];
+      const value = allowed.includes(String(state.val)) ? String(state.val) : 'auto';
+      this.setState('control.doorAutoMode', { val: value, ack: true });
+      this.log.info(`Tür-Automatikmodus: ${value}`);
+      if (value !== 'auto' && this.config.doorRulesEnabled && this.config.controlEnabled) {
+        this.checkDoorRules().catch(err => this.log.debug(`Türregeln: ${err.message}`));
+      }
+      return;
+    }
+
     if (id === `${this.namespace}.control.checkNow`) {
       if (state.ack) {
         return;
@@ -506,7 +570,7 @@ class Huehnerkamera extends utils.Adapter {
       this.setState('info.doorState', { val, ack: true }).catch(() => {});
 
       if (val === 'closed' && prev !== 'closed') {
-        if (this._precloseActive || this._precloseHolding) {
+        if (this._precloseActive || this._precloseHolding || this._ruleBusy) {
           this.log.debug('Türschluss während Preclose-Hold – ignoriert (wird ggf. wieder geöffnet)');
           return;
         }
@@ -1197,39 +1261,52 @@ class Huehnerkamera extends utils.Adapter {
     });
   }
 
-  async runPrecloseHold(closeMinutes) {
+  async runPrecloseHold(closeMinutes, opts = {}) {
     if (this._precloseActive) {
-      return;
+      return false;
     }
     this._precloseActive = true;
     const target = Math.max(1, Math.round(this.num('targetCount', 6)));
     const holdMin = Math.max(1, this.num('precloseHoldMin', 20));
     const intervalMin = Math.max(0.25, this.num('precloseCheckIntervalMin', 1));
-    const lightOn = this.config.precloseLightOn !== false;
+    const lightOn = opts.lightOn !== undefined ? !!opts.lightOn : this.config.precloseLightOn !== false;
+    const closeWhenAllInside = !!opts.closeWhenAllInside;
     const closeLabel = `${String(Math.floor(closeMinutes / 60)).padStart(2, '0')}:${String(closeMinutes % 60).padStart(2, '0')}`;
+    const reason = opts.reason || `Türschließung um ${closeLabel}`;
+    const doorControlId = String(this.config.doorControlId || '').trim();
     try {
-      this.log.info(`Türschließung um ${closeLabel} steht an – prüfe, ob alle Hühner im Stall sind`);
+      this.log.info(`${reason}: prüfe, ob alle Hühner im Stall sind`);
       await this.setStateAsync('info.precloseStatus', { val: 'checking', ack: true });
       let check = await this.performCheck();
       if (this._shuttingDown) {
-        return;
+        return false;
       }
       if (!check.ok) {
         this.log.warn(`Preclose-Prüfung fehlgeschlagen: ${check.error}`);
         await this.setStateAsync('info.precloseStatus', { val: 'idle', ack: true });
-        return;
+        return false;
       }
       if (check.count === target) {
-        this.log.info(`Alle ${target} Hühner im Stall – Türschließung um ${closeLabel} kann stattfinden`);
+        if (closeWhenAllInside && doorControlId) {
+          this._expectedCloseUntil = Date.now() + 120000;
+          await this.setControl(doorControlId, false);
+          if (lightOn) {
+            await this.setControl(this.config.lightControlId, false);
+          }
+          this.log.info(`Alle ${target} Hühner im Stall – Tür geschlossen, Licht aus`);
+          await this.setStateAsync('info.precloseStatus', { val: 'released', ack: true });
+          await this.setStatus('done');
+          return true;
+        }
+        this.log.info(`Alle ${target} Hühner im Stall – ${reason} kann stattfinden`);
         await this.setStateAsync('info.precloseStatus', { val: 'idle', ack: true });
-        return;
+        return true;
       }
 
-      const doorControlId = String(this.config.doorControlId || '').trim();
       if (!doorControlId) {
         this.log.warn('Kein Tür-Steuer-Datenpunkt konfiguriert – kann Schließung nicht verzögern');
         await this.setStateAsync('info.precloseStatus', { val: 'error', ack: true });
-        return;
+        return false;
       }
       this.log.warn(
         `Nur ${check.count} von ${target} Hühnern im Stall – halte Tür offen${lightOn ? ' und schalte Licht ein' : ''} (max. ${holdMin} min)`
@@ -1290,17 +1367,196 @@ class Huehnerkamera extends utils.Adapter {
         this.log.info(`Alle ${target} Hühner eingetroffen – Tür geschlossen, Licht aus`);
         await this.setStateAsync('info.precloseStatus', { val: 'released', ack: true });
         await this.setStatus('done');
-      } else {
-        const message = `Türschließung um ${Math.round(holdMin)} min verzögert, aber nur ${check.ok ? check.count : '?'} von ${target} Hühnern erkannt – Tür jetzt geschlossen`;
-        this.log.warn(message);
-        await this.setStateAsync('info.precloseStatus', { val: 'timeout', ack: true });
-        this.sendTelegram(`🐔 ${message}`, check && check.snapshotPath ? check.snapshotPath : '');
-        await this.finishFailed(message, check);
+        return true;
       }
+      const message = `${reason}: um ${Math.round(holdMin)} min verzögert, aber nur ${check.ok ? check.count : '?'} von ${target} Hühnern erkannt – Tür jetzt geschlossen`;
+      this.log.warn(message);
+      await this.setStateAsync('info.precloseStatus', { val: 'timeout', ack: true });
+      this.sendTelegram(`🐔 ${message}`, check && check.snapshotPath ? check.snapshotPath : '');
+      await this.finishFailed(message, check);
+      return false;
     } finally {
       this._precloseActive = false;
       this._precloseHolding = false;
     }
+  }
+
+  async doorRulesLoop() {
+    await this.sleep(5000);
+    while (!this._shuttingDown) {
+      try {
+        await this.checkDoorRules();
+      } catch (err) {
+        this.log.debug(`Türregeln Fehler: ${err.message}`);
+      }
+      await this.sleep(15000);
+    }
+  }
+
+  async getDoorRuleInputs() {
+    const doorStateId = String(this.config.doorStateId || '').trim();
+    let doorState = null;
+    if (doorStateId) {
+      const st = await this.getForeignStateAsync(doorStateId);
+      if (st && st.val !== undefined && st.val !== null) {
+        doorState = String(st.val).toLowerCase();
+      }
+    }
+    const lightStateId = String(this.config.lightLevelStateId || '').trim();
+    let lightLevel = null;
+    if (lightStateId) {
+      const st = await this.getForeignStateAsync(lightStateId);
+      if (st && st.val !== undefined && st.val !== null && Number.isFinite(Number(st.val))) {
+        lightLevel = Number(st.val);
+        await this.setStateAsync('info.lightLevel', { val: lightLevel, ack: true }).catch(() => {});
+      }
+    }
+    const modeState = await this.getStateAsync('control.doorAutoMode');
+    const mode = modeState && modeState.val ? String(modeState.val) : 'auto';
+    const now = new Date();
+    const minutes = now.getHours() * 60 + now.getMinutes();
+    return { doorState, lightLevel, mode, now, minutes };
+  }
+
+  async checkDoorRules() {
+    if (!this.config.doorRulesEnabled || !this.config.controlEnabled || this._shuttingDown) {
+      return;
+    }
+    const doorControlId = String(this.config.doorControlId || '').trim();
+    if (!doorControlId) {
+      return;
+    }
+    const { doorState, lightLevel, mode, now, minutes } = await this.getDoorRuleInputs();
+    if (!doorState) {
+      return;
+    }
+    const isClosed = doorState === 'closed';
+    const isOpen = doorState === 'open';
+
+    if (mode === 'force_open' || mode === 'hold_open') {
+      if (isClosed) {
+        await this.ruleOpenDoor(mode === 'force_open' ? 'Manuell: Dauer offen' : 'Manuell: offen halten');
+      }
+      return;
+    }
+    if (mode === 'force_close') {
+      if (isOpen) {
+        await this.ruleCloseDoor('Manuell: Dauer zu');
+        await this.setControl(this.config.lightControlId, false);
+      }
+      return;
+    }
+    if (mode !== 'auto') {
+      return;
+    }
+
+    const dayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    if (this._ruleDayKey !== dayKey) {
+      this._ruleDayKey = dayKey;
+      this._ruleLightOn = false;
+      this._rulePendingCloseAt = 0;
+    }
+
+    const notBefore = this.parseTime(this.config.eveningNotBefore);
+    const latest = this.parseTime(this.config.eveningLatest);
+    const earliest = this.parseTime(this.config.morningEarliest);
+    const morningLatest = this.parseTime(this.config.morningLatest);
+    const closePct = this.num('eveningCloseLightPct', 30);
+    const openPct = this.num('morningOpenLightPct', 30);
+    const lightBeforeMin = Math.max(0, this.num('eveningLightBeforeMin', 5));
+
+    // Abend: schließen (Licht <= yy%, nicht vor xx, spätestens zz, Licht vorher N min an)
+    if (this.config.eveningCloseEnabled && isOpen && notBefore !== null && latest !== null && !this._ruleBusy && !this._precloseActive) {
+      const latestMs = new Date(now.getFullYear(), now.getMonth(), now.getDate(), Math.floor(latest / 60), latest % 60, 0, 0).getTime();
+      const preLightStartMin = Math.max(notBefore, latest - lightBeforeMin);
+
+      if (!this._rulePendingCloseAt) {
+        const thresholdHit = lightLevel !== null && lightLevel <= closePct && minutes >= notBefore;
+        if (thresholdHit) {
+          if (lightBeforeMin > 0) {
+            await this.ensureRuleLightOn();
+            this._rulePendingCloseAt = Math.min(now.getTime() + lightBeforeMin * 60000, latestMs);
+            this.log.info(
+              `Türregel Abend: Licht ${lightLevel}% ≤ ${closePct}% – Licht an, schließe in ${lightBeforeMin} min (spätestens ${this.config.eveningLatest})`
+            );
+          } else {
+            this._rulePendingCloseAt = now.getTime();
+          }
+        } else if (minutes >= preLightStartMin && minutes < latest) {
+          if (lightBeforeMin > 0) {
+            await this.ensureRuleLightOn();
+            this._rulePendingCloseAt = latestMs;
+            this.log.info(`Türregel Abend: späteste Schließzeit naht – Licht an, schließe um ${this.config.eveningLatest}`);
+          }
+        } else if (minutes >= latest) {
+          this._rulePendingCloseAt = now.getTime();
+        }
+      }
+
+      if (this._rulePendingCloseAt && now.getTime() >= this._rulePendingCloseAt) {
+        this._ruleBusy = true;
+        try {
+          await this.runPrecloseHold(latest, {
+            reason: 'Türregel Abend',
+            lightOn: true,
+            closeWhenAllInside: true
+          });
+        } finally {
+          this._ruleBusy = false;
+          this._rulePendingCloseAt = 0;
+          this._ruleLightOn = false;
+        }
+        return;
+      }
+    }
+
+    // Morgen: öffnen (Licht >= xx%, frühestens uu, spätestens oo)
+    if (this.config.morningOpenEnabled && isClosed && earliest !== null && morningLatest !== null && !this._ruleBusy && !this._precloseActive) {
+      if (minutes >= morningLatest) {
+        await this.ruleOpenDoor(`Türregel Morgen: spätestens ${this.config.morningLatest} – öffne`);
+        return;
+      }
+      if (minutes >= earliest && lightLevel !== null && lightLevel >= openPct) {
+        await this.ruleOpenDoor(`Türregel Morgen: Licht ${lightLevel}% ≥ ${openPct}% – öffne`);
+      }
+    }
+  }
+
+  async ensureRuleLightOn() {
+    if (!this._ruleLightOn) {
+      await this.setControl(this.config.lightControlId, true);
+      this._ruleLightOn = true;
+    }
+  }
+
+  async ruleOpenDoor(reason) {
+    if (Date.now() - this._lastRuleOpenAt < 60000) {
+      return;
+    }
+    this._lastRuleOpenAt = Date.now();
+    const doorControlId = String(this.config.doorControlId || '').trim();
+    if (!doorControlId) {
+      return;
+    }
+    this.log.info(reason);
+    await this.setControl(doorControlId, true);
+    this._rulePendingCloseAt = 0;
+    this._doorOpenedByAdapter = true;
+  }
+
+  async ruleCloseDoor(reason) {
+    if (Date.now() - this._lastRuleCloseAt < 60000) {
+      return;
+    }
+    this._lastRuleCloseAt = Date.now();
+    const doorControlId = String(this.config.doorControlId || '').trim();
+    if (!doorControlId) {
+      return;
+    }
+    this.log.info(reason);
+    this._expectedCloseUntil = Date.now() + 120000;
+    await this.setControl(doorControlId, false);
+    this._doorOpenedByAdapter = false;
   }
 
   withinRetryWindow() {
@@ -1371,6 +1627,9 @@ class Huehnerkamera extends utils.Adapter {
       this._shuttingDown = true;
       this._cycleToken = null;
       this.clearTimers();
+      if (this._omlet) {
+        await this._omlet.stop().catch(() => {});
+      }
       if (this._trainProcess) {
         try {
           this._trainProcess.kill('SIGTERM');
