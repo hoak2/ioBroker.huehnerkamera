@@ -388,6 +388,35 @@
           "lg": 4,
           "xl": 4
         },
+        "autoLabelSnapshots": {
+          "type": "checkbox",
+          "label": "autoLabelSnapshots",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "autoTrainEnabled": {
+          "type": "checkbox",
+          "label": "autoTrainEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "autoTrainEveryN": {
+          "type": "number",
+          "label": "autoTrainEveryN",
+          "min": 1,
+          "max": 1000,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
         "datasetKeepDays": {
           "type": "number",
           "label": "datasetKeepDays",

@@ -103,6 +103,20 @@ const STATE_DEFINITIONS = {
     read: true,
     write: false
   },
+  'info.labeledCount': {
+    name: 'Gelabelte Trainingsbilder',
+    type: 'number',
+    role: 'value',
+    read: true,
+    write: false
+  },
+  'info.lastTrainingCount': {
+    name: 'Gelabelte Bilder beim letzten Training',
+    type: 'number',
+    role: 'value',
+    read: true,
+    write: false
+  },
   'info.doorState': {
     name: 'Türstatus (Omlet)',
     type: 'string',
@@ -167,6 +181,8 @@ const INITIAL_VALUES = {
   'info.modelPath': '',
   'info.datasetDir': '',
   'info.datasetSizeMB': 0,
+  'info.labeledCount': 0,
+  'info.lastTrainingCount': 0,
   'info.doorState': '',
   'info.trainingActive': false,
   'control.checkNow': false,
@@ -247,6 +263,7 @@ class Huehnerkamera extends utils.Adapter {
       this.subscribeStates(controlState);
     }
     await this.updateDatasetSize().catch(() => {});
+    await this.updateLabeledCount().catch(() => {});
     await this.setStatus('idle');
     this.log.info(
       `Hühnerkamera-Adapter gestartet (Steuerung: ${this.config.controlEnabled ? 'aktiv' : 'deaktiviert/read-only'}, Benachrichtigungen: ${this.config.notificationsEnabled ? 'an' : 'aus'})`
@@ -667,10 +684,78 @@ class Huehnerkamera extends utils.Adapter {
     }
     await fs.promises.writeFile(filePath, buffer);
     this.log.debug(`Trainingsbild gespeichert: ${filePath}`);
+    if (this.config.autoLabelSnapshots) {
+      await this.autoLabelSnapshot(filePath, buffer).catch(err =>
+        this.log.warn(`Auto-Labeling fehlgeschlagen: ${err.message}`)
+      );
+    }
     await this.pruneDataset(imagesDir).catch(() => {});
     await this.enforceDatasetLimit(imagesDir).catch(() => {});
     await this.updateDatasetSize().catch(() => {});
+    this.maybeAutoTrain().catch(err => this.log.debug(`Auto-Training-Check: ${err.message}`));
     return filePath;
+  }
+
+  async autoLabelSnapshot(imagePath, buffer) {
+    const apiKey = String(this.config.blabladorApiKey || '').trim();
+    if (!apiKey) {
+      this.log.warn('Auto-Labeling ist aktiv, aber kein Blablador-API-Key konfiguriert');
+      return;
+    }
+    const result = await countWithBlablador({
+      baseUrl: String(this.config.blabladorBaseUrl || 'https://api.blablador.fz-juelich.de'),
+      apiKey,
+      model: String(this.config.blabladorModel || 'alias-code'),
+      jpegBuffer: buffer,
+      timeoutMs: Math.max(10, this.num('blabladorTimeoutSec', 120)) * 1000,
+      maxTokens: Math.round(this.num('blabladorMaxTokens', 3000))
+    });
+    const labelsDir = this.getDatasetDirs().labels;
+    await fs.promises.mkdir(labelsDir, { recursive: true });
+    const stem = path.basename(imagePath, path.extname(imagePath));
+    const lines = [];
+    for (const box of result.boxes) {
+      const [x1, y1, x2, y2] = box.map(v => Math.max(0, Math.min(1000, Number(v))));
+      const bw = (x2 - x1) / 1000;
+      const bh = (y2 - y1) / 1000;
+      if (bw <= 0.002 || bh <= 0.002) {
+        continue;
+      }
+      lines.push(`0 ${((x1 + x2) / 2000).toFixed(6)} ${((y1 + y2) / 2000).toFixed(6)} ${bw.toFixed(6)} ${bh.toFixed(6)}`);
+    }
+    await fs.promises.writeFile(path.join(labelsDir, `${stem}.txt`), lines.length ? `${lines.join('\n')}\n` : '');
+    await this.updateLabeledCount();
+    this.log.info(`Trainingsbild automatisch gelabelt: ${result.count} Huhn/Hühner erkannt (${stem})`);
+  }
+
+  async updateLabeledCount() {
+    let count = 0;
+    try {
+      const entries = await fs.promises.readdir(this.getDatasetDirs().labels);
+      count = entries.filter(name => name.endsWith('.txt')).length;
+    } catch {
+      count = 0;
+    }
+    await this.setStateAsync('info.labeledCount', { val: count, ack: true });
+    return count;
+  }
+
+  async maybeAutoTrain() {
+    if (!this.config.autoTrainEnabled || this._trainProcess) {
+      return;
+    }
+    const script = String(this.config.trainScript || '').trim();
+    if (!script || !fs.existsSync(script)) {
+      return;
+    }
+    const everyN = Math.max(1, Math.round(this.num('autoTrainEveryN', 20)));
+    const labeled = await this.updateLabeledCount();
+    const lastState = await this.getStateAsync('info.lastTrainingCount');
+    const last = lastState && lastState.val ? Number(lastState.val) || 0 : 0;
+    if (labeled >= last + everyN) {
+      this.log.info(`Auto-Training: ${labeled} gelabelte Bilder vorhanden (${labeled - last} neu) – starte Training`);
+      await this.runTraining();
+    }
   }
 
   async listSnapshotFiles(imagesDir) {
@@ -789,6 +874,12 @@ class Huehnerkamera extends utils.Adapter {
       path.join(this._instanceDir, 'training_data')
     ];
     this.log.info(`Starte Modell-Training: ${python} ${args.join(' ')}`);
+    const backupPath = `${output}.bak`;
+    let backupCreated = false;
+    if (fs.existsSync(output)) {
+      await fs.promises.copyFile(output, backupPath).catch(() => {});
+      backupCreated = fs.existsSync(backupPath);
+    }
     await this.setStateAsync('info.trainingActive', { val: true, ack: true });
     await this.setStatus('training');
 
@@ -815,9 +906,15 @@ class Huehnerkamera extends utils.Adapter {
       if (code === 0) {
         this.log.info(`Modell-Training abgeschlossen, lade ${output}`);
         await this.loadDetector();
+        const labeled = await this.updateLabeledCount().catch(() => 0);
+        await this.setStateAsync('info.lastTrainingCount', { val: labeled, ack: true }).catch(() => {});
         await this.setStatus('idle');
       } else {
-        const message = `Modell-Training fehlgeschlagen (Exit-Code ${code})`;
+        if (backupCreated) {
+          await fs.promises.copyFile(backupPath, output).catch(() => {});
+          await this.loadDetector().catch(() => {});
+        }
+        const message = `Modell-Training fehlgeschlagen (Exit-Code ${code})${backupCreated ? ' – vorheriges Modell wiederhergestellt' : ''}`;
         this.log.error(message);
         await this.setStateAsync('info.lastError', { val: message, ack: true }).catch(() => {});
         await this.setStatus('idle');

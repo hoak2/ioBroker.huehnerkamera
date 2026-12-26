@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "news": {
+      "0.4.0": {
+        "en": "Optional continual learning: auto-label new snapshots via Blablador and auto-retrain the local model with rollback",
+        "de": "Optionales Weitertrainieren im Echtbetrieb: neue Snapshots per Blablador auto-labeln und lokales Modell automatisch nachtrainieren (mit Rollback)"
+      },
       "0.3.0": {
         "en": "Optional counting via Blablador VLM API (alias-code) as alternative to the local ONNX model",
         "de": "Optionale Zählung über Blablador-VLM-API (alias-code) als Alternative zum lokalen ONNX-Modell"
@@ -99,6 +103,9 @@
     "trainPython": "python3",
     "trainEpochs": 80,
     "trainImgsz": 640,
+    "autoLabelSnapshots": false,
+    "autoTrainEnabled": false,
+    "autoTrainEveryN": 20,
     "modelInputSize": 640,
     "confThreshold": 0.35,
     "iouThreshold": 0.45,

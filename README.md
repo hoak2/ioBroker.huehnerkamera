@@ -13,7 +13,8 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 - **Benachrichtigungen schaltbar:** Telegram-Nachrichten werden nur bei `notificationsEnabled = true` gesendet (Abweichung/Fehler mit Bild; optional auch Erfolg).
 - **Trainingsdaten:** Adapter sammelt Snapshots unter `<Instanz>/dataset/images`, mit Tage- und Größenlimit (`datasetMaxMB`, Schutz vor Überlauf; älteste Bilder werden entfernt).
 - **Modell-Management:** lädt `model.onnx` automatisch aus dem GitHub-Release (URL konfigurierbar), Button-State `control.updateModel`.
-- **Training:** `tools/autolabel.py` (YOLO-World-Vorlabeln), `tools/train.py` (YOLO-nano finetunen + ONNX-Export), `tools/publish_model.sh` (Release-Asset). Über `trainScript` + State `control.trainModel` kann der Adapter das Training auch direkt anstoßen.
+- **Training:** `tools/autolabel.py` (YOLO-World-Vorlabeln), `tools/autolabel_blablador.py` (VLM-Vorlabeln), `tools/train.py` (YOLO-nano finetunen + ONNX-Export), `tools/publish_model.sh` (Release-Asset). Über `trainScript` + State `control.trainModel` kann der Adapter das Training auch direkt anstoßen.
+- **Weitertrainieren im Echtbetrieb (optional):** `autoLabelSnapshots` labelt neue Trainingsbilder per Blablador (Boxen → YOLO-Labels), `autoTrainEnabled` + `autoTrainEveryN` startet automatisch ein Nachttraining, sobald N neue gelabelte Bilder vorliegen. Vor dem Training wird `model.onnx` gesichert (`.bak`) und bei Fehler automatisch wiederhergestellt.
 
 ## States
 
