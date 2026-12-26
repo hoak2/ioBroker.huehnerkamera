@@ -306,7 +306,7 @@
           "lg": 12,
           "xl": 12
         },
-        "preclose_precloseHint": {
+        "precloseHint": {
           "type": "staticText",
           "label": "precloseHint",
           "xs": 12,
@@ -315,7 +315,7 @@
           "lg": 12,
           "xl": 12
         },
-        "preclose_precloseHoldEnabled": {
+        "precloseHoldEnabled": {
           "type": "checkbox",
           "label": "precloseHoldEnabled",
           "xs": 12,
@@ -324,7 +324,7 @@
           "lg": 4,
           "xl": 4
         },
-        "preclose_precloseLightOn": {
+        "precloseLightOn": {
           "type": "checkbox",
           "label": "precloseLightOn",
           "xs": 12,
@@ -333,7 +333,7 @@
           "lg": 4,
           "xl": 4
         },
-        "preclose_precloseCloseTimeStateId": {
+        "precloseCloseTimeStateId": {
           "type": "objectId",
           "label": "precloseCloseTimeStateId",
           "types": [
@@ -345,7 +345,7 @@
           "lg": 8,
           "xl": 8
         },
-        "preclose_precloseTime": {
+        "precloseTime": {
           "type": "text",
           "label": "precloseTime",
           "xs": 12,
@@ -354,7 +354,7 @@
           "lg": 4,
           "xl": 4
         },
-        "preclose_precloseLeadMin": {
+        "precloseLeadMin": {
           "type": "number",
           "label": "precloseLeadMin",
           "min": 0,
@@ -365,7 +365,7 @@
           "lg": 4,
           "xl": 4
         },
-        "preclose_precloseHoldMin": {
+        "precloseHoldMin": {
           "type": "number",
           "label": "precloseHoldMin",
           "min": 1,
@@ -376,7 +376,7 @@
           "lg": 4,
           "xl": 4
         },
-        "preclose_precloseCheckIntervalMin": {
+        "precloseCheckIntervalMin": {
           "type": "number",
           "label": "precloseCheckIntervalMin",
           "min": 0.25,
@@ -399,7 +399,7 @@
           "lg": 12,
           "xl": 12
         },
-        "doorRules_doorRulesHint": {
+        "doorRulesHint": {
           "type": "staticText",
           "label": "doorRulesHint",
           "xs": 12,
@@ -408,7 +408,7 @@
           "lg": 12,
           "xl": 12
         },
-        "doorRules_doorRulesEnabled": {
+        "doorRulesEnabled": {
           "type": "checkbox",
           "label": "doorRulesEnabled",
           "xs": 12,
@@ -417,7 +417,7 @@
           "lg": 4,
           "xl": 4
         },
-        "doorRules_lightLevelStateId": {
+        "lightLevelStateId": {
           "type": "objectId",
           "label": "lightLevelStateId",
           "types": [
@@ -429,7 +429,7 @@
           "lg": 8,
           "xl": 8
         },
-        "doorRules_eveningCloseEnabled": {
+        "eveningCloseEnabled": {
           "type": "checkbox",
           "label": "eveningCloseEnabled",
           "xs": 12,
@@ -438,7 +438,7 @@
           "lg": 4,
           "xl": 4
         },
-        "doorRules_eveningCloseLightPct": {
+        "eveningCloseLightPct": {
           "type": "number",
           "label": "eveningCloseLightPct",
           "min": 0,
@@ -449,7 +449,7 @@
           "lg": 4,
           "xl": 4
         },
-        "doorRules_eveningNotBefore": {
+        "eveningNotBefore": {
           "type": "text",
           "label": "eveningNotBefore",
           "xs": 12,
@@ -458,7 +458,7 @@
           "lg": 4,
           "xl": 4
         },
-        "doorRules_eveningLatest": {
+        "eveningLatest": {
           "type": "text",
           "label": "eveningLatest",
           "xs": 12,
@@ -467,7 +467,7 @@
           "lg": 4,
           "xl": 4
         },
-        "doorRules_eveningLightBeforeMin": {
+        "eveningLightBeforeMin": {
           "type": "number",
           "label": "eveningLightBeforeMin",
           "min": 0,
@@ -478,7 +478,7 @@
           "lg": 4,
           "xl": 4
         },
-        "doorRules_morningOpenEnabled": {
+        "morningOpenEnabled": {
           "type": "checkbox",
           "label": "morningOpenEnabled",
           "xs": 12,
@@ -487,7 +487,7 @@
           "lg": 4,
           "xl": 4
         },
-        "doorRules_morningOpenLightPct": {
+        "morningOpenLightPct": {
           "type": "number",
           "label": "morningOpenLightPct",
           "min": 0,
@@ -498,7 +498,7 @@
           "lg": 4,
           "xl": 4
         },
-        "doorRules_morningEarliest": {
+        "morningEarliest": {
           "type": "text",
           "label": "morningEarliest",
           "xs": 12,
@@ -507,7 +507,7 @@
           "lg": 4,
           "xl": 4
         },
-        "doorRules_morningLatest": {
+        "morningLatest": {
           "type": "text",
           "label": "morningLatest",
           "xs": 12,
@@ -591,7 +591,7 @@
           "lg": 12,
           "xl": 12
         },
-        "d_omletAutodoorStatusHead": {
+        "omletAutodoorStatusHead": {
           "type": "staticText",
           "label": {
             "en": "Autodoor – status (read-only)",
@@ -603,7 +603,7 @@
           "lg": 12,
           "xl": 12
         },
-        "d_omlet_doorstate": {
+        "omlet_doorstate": {
           "type": "state",
           "oid": "omlet.doorstate",
           "control": "text",
@@ -618,7 +618,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_doorfault": {
+        "omlet_doorfault": {
           "type": "state",
           "oid": "omlet.doorfault",
           "control": "text",
@@ -633,7 +633,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_currentlightlevel": {
+        "omlet_currentlightlevel": {
           "type": "state",
           "oid": "omlet.currentlightlevel",
           "control": "text",
@@ -648,7 +648,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_battery": {
+        "omlet_battery": {
           "type": "state",
           "oid": "omlet.battery",
           "control": "text",
@@ -663,7 +663,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_connected": {
+        "omlet_connected": {
           "type": "state",
           "oid": "omlet.connected",
           "control": "text",
@@ -680,7 +680,7 @@
           "trueText": "✓",
           "falseText": "✗"
         },
-        "d_omlet_ssid": {
+        "omlet_ssid": {
           "type": "state",
           "oid": "omlet.ssid",
           "control": "text",
@@ -695,7 +695,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_wifi": {
+        "omlet_wifi": {
           "type": "state",
           "oid": "omlet.wifi",
           "control": "text",
@@ -710,7 +710,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_firmware": {
+        "omlet_firmware": {
           "type": "state",
           "oid": "omlet.firmware",
           "control": "text",
@@ -725,7 +725,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_uptime": {
+        "omlet_uptime": {
           "type": "state",
           "oid": "omlet.uptime",
           "control": "text",
@@ -740,7 +740,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_lastconnected": {
+        "omlet_lastconnected": {
           "type": "state",
           "oid": "omlet.lastconnected",
           "control": "text",
@@ -755,7 +755,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_lastopentime": {
+        "omlet_lastopentime": {
           "type": "state",
           "oid": "omlet.lastopentime",
           "control": "text",
@@ -770,7 +770,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_lastclosetime": {
+        "omlet_lastclosetime": {
           "type": "state",
           "oid": "omlet.lastclosetime",
           "control": "text",
@@ -785,7 +785,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_powersource": {
+        "omlet_powersource": {
           "type": "state",
           "oid": "omlet.powersource",
           "control": "text",
@@ -800,7 +800,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_deviceid": {
+        "omlet_deviceid": {
           "type": "state",
           "oid": "omlet.deviceid",
           "control": "text",
@@ -815,7 +815,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omletAutodoorControlHead": {
+        "omletAutodoorControlHead": {
           "type": "staticText",
           "label": {
             "en": "Autodoor – control",
@@ -827,7 +827,7 @@
           "lg": 12,
           "xl": 12
         },
-        "d_omlet_door": {
+        "omlet_door": {
           "type": "state",
           "oid": "omlet.door",
           "control": "switch",
@@ -842,7 +842,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_light": {
+        "omlet_light": {
           "type": "state",
           "oid": "omlet.light",
           "control": "switch",
@@ -857,7 +857,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_doorstop": {
+        "omlet_doorstop": {
           "type": "state",
           "oid": "omlet.doorstop",
           "control": "button",
@@ -873,7 +873,7 @@
           "xl": 4,
           "buttonValue": true
         },
-        "d_omlet_refresh": {
+        "omlet_refresh": {
           "type": "state",
           "oid": "omlet.refresh",
           "control": "button",
@@ -889,7 +889,7 @@
           "xl": 4,
           "buttonValue": true
         },
-        "d_omletAutodoorConfigHead": {
+        "omletAutodoorConfigHead": {
           "type": "staticText",
           "label": {
             "en": "Autodoor – configuration (writable)",
@@ -901,7 +901,7 @@
           "lg": 12,
           "xl": 12
         },
-        "d_omlet_doortimeopen": {
+        "omlet_doortimeopen": {
           "type": "state",
           "oid": "omlet.doortimeopen",
           "control": "input",
@@ -918,7 +918,7 @@
           "showEnterButton": true,
           "setOnEnterKey": true
         },
-        "d_omlet_doortimeclose": {
+        "omlet_doortimeclose": {
           "type": "state",
           "oid": "omlet.doortimeclose",
           "control": "input",
@@ -935,7 +935,7 @@
           "showEnterButton": true,
           "setOnEnterKey": true
         },
-        "d_omlet_doormodeopen": {
+        "omlet_doormodeopen": {
           "type": "state",
           "oid": "omlet.doormodeopen",
           "control": "input",
@@ -952,7 +952,7 @@
           "showEnterButton": true,
           "setOnEnterKey": true
         },
-        "d_omlet_doormodeclose": {
+        "omlet_doormodeclose": {
           "type": "state",
           "oid": "omlet.doormodeclose",
           "control": "input",
@@ -969,7 +969,7 @@
           "showEnterButton": true,
           "setOnEnterKey": true
         },
-        "d_omlet_LightLevelopen": {
+        "omlet_LightLevelopen": {
           "type": "state",
           "oid": "omlet.LightLevelopen",
           "control": "number",
@@ -984,7 +984,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_LightLevelclose": {
+        "omlet_LightLevelclose": {
           "type": "state",
           "oid": "omlet.LightLevelclose",
           "control": "number",
@@ -999,7 +999,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_Delayopen": {
+        "omlet_Delayopen": {
           "type": "state",
           "oid": "omlet.Delayopen",
           "control": "number",
@@ -1014,7 +1014,7 @@
           "lg": 4,
           "xl": 4
         },
-        "d_omlet_Delayclose": {
+        "omlet_Delayclose": {
           "type": "state",
           "oid": "omlet.Delayclose",
           "control": "number",
@@ -1041,7 +1041,7 @@
           "lg": 12,
           "xl": 12
         },
-        "f_omletFeederHead": {
+        "omletFeederHead": {
           "type": "staticText",
           "label": {
             "en": "Feeder – status & configuration",
@@ -1053,7 +1053,7 @@
           "lg": 12,
           "xl": 12
         },
-        "f_omletFeeder_feederstate": {
+        "omletFeeder_feederstate": {
           "type": "state",
           "oid": "omletFeeder.feederstate",
           "control": "text",
@@ -1068,7 +1068,7 @@
           "lg": 4,
           "xl": 4
         },
-        "f_omletFeeder_feedstatus": {
+        "omletFeeder_feedstatus": {
           "type": "state",
           "oid": "omletFeeder.feedstatus",
           "control": "text",
@@ -1083,7 +1083,7 @@
           "lg": 4,
           "xl": 4
         },
-        "f_omletFeeder_feedlevel": {
+        "omletFeeder_feedlevel": {
           "type": "state",
           "oid": "omletFeeder.feedlevel",
           "control": "text",
@@ -1098,7 +1098,7 @@
           "lg": 4,
           "xl": 4
         },
-        "f_omletFeeder_remainingdays": {
+        "omletFeeder_remainingdays": {
           "type": "state",
           "oid": "omletFeeder.remainingdays",
           "control": "text",
@@ -1113,7 +1113,7 @@
           "lg": 4,
           "xl": 4
         },
-        "f_omletFeeder_needsrefill": {
+        "omletFeeder_needsrefill": {
           "type": "state",
           "oid": "omletFeeder.needsrefill",
           "control": "text",
@@ -1130,7 +1130,7 @@
           "trueText": "✓",
           "falseText": "✗"
         },
-        "f_omletFeeder_lastopentime": {
+        "omletFeeder_lastopentime": {
           "type": "state",
           "oid": "omletFeeder.lastopentime",
           "control": "text",
@@ -1145,7 +1145,7 @@
           "lg": 4,
           "xl": 4
         },
-        "f_omletFeeder_lastclosetime": {
+        "omletFeeder_lastclosetime": {
           "type": "state",
           "oid": "omletFeeder.lastclosetime",
           "control": "text",
@@ -1160,7 +1160,7 @@
           "lg": 4,
           "xl": 4
         },
-        "f_omletFeeder_mode": {
+        "omletFeeder_mode": {
           "type": "state",
           "oid": "omletFeeder.mode",
           "control": "input",
@@ -1177,7 +1177,7 @@
           "showEnterButton": true,
           "setOnEnterKey": true
         },
-        "f_omletFeeder_opentime1": {
+        "omletFeeder_opentime1": {
           "type": "state",
           "oid": "omletFeeder.opentime1",
           "control": "input",
@@ -1194,7 +1194,7 @@
           "showEnterButton": true,
           "setOnEnterKey": true
         },
-        "f_omletFeeder_closetime1": {
+        "omletFeeder_closetime1": {
           "type": "state",
           "oid": "omletFeeder.closetime1",
           "control": "input",
@@ -1211,7 +1211,7 @@
           "showEnterButton": true,
           "setOnEnterKey": true
         },
-        "f_omletFeeder_opentime2": {
+        "omletFeeder_opentime2": {
           "type": "state",
           "oid": "omletFeeder.opentime2",
           "control": "input",
@@ -1228,7 +1228,7 @@
           "showEnterButton": true,
           "setOnEnterKey": true
         },
-        "f_omletFeeder_closetime2": {
+        "omletFeeder_closetime2": {
           "type": "state",
           "oid": "omletFeeder.closetime2",
           "control": "input",
@@ -1245,7 +1245,7 @@
           "showEnterButton": true,
           "setOnEnterKey": true
         },
-        "f_omletFeeder_opentime3": {
+        "omletFeeder_opentime3": {
           "type": "state",
           "oid": "omletFeeder.opentime3",
           "control": "input",
@@ -1262,7 +1262,7 @@
           "showEnterButton": true,
           "setOnEnterKey": true
         },
-        "f_omletFeeder_closetime3": {
+        "omletFeeder_closetime3": {
           "type": "state",
           "oid": "omletFeeder.closetime3",
           "control": "input",
@@ -1279,7 +1279,7 @@
           "showEnterButton": true,
           "setOnEnterKey": true
         },
-        "f_omletFeeder_opentime4": {
+        "omletFeeder_opentime4": {
           "type": "state",
           "oid": "omletFeeder.opentime4",
           "control": "input",
@@ -1296,7 +1296,7 @@
           "showEnterButton": true,
           "setOnEnterKey": true
         },
-        "f_omletFeeder_closetime4": {
+        "omletFeeder_closetime4": {
           "type": "state",
           "oid": "omletFeeder.closetime4",
           "control": "input",
@@ -1313,7 +1313,7 @@
           "showEnterButton": true,
           "setOnEnterKey": true
         },
-        "f_omletFeeder_openlightlevel": {
+        "omletFeeder_openlightlevel": {
           "type": "state",
           "oid": "omletFeeder.openlightlevel",
           "control": "number",
@@ -1328,7 +1328,7 @@
           "lg": 4,
           "xl": 4
         },
-        "f_omletFeeder_closelightlevel": {
+        "omletFeeder_closelightlevel": {
           "type": "state",
           "oid": "omletFeeder.closelightlevel",
           "control": "number",
@@ -1560,7 +1560,7 @@
           "lg": 12,
           "xl": 12
         },
-        "bl_blabladorHint": {
+        "blabladorHint": {
           "type": "staticText",
           "label": "blabladorHint",
           "xs": 12,
@@ -1569,7 +1569,7 @@
           "lg": 12,
           "xl": 12
         },
-        "bl_blabladorApiKey": {
+        "blabladorApiKey": {
           "type": "password",
           "label": "blabladorApiKey",
           "visible": true,
@@ -1579,7 +1579,7 @@
           "lg": 6,
           "xl": 6
         },
-        "bl_blabladorModel": {
+        "blabladorModel": {
           "type": "text",
           "label": "blabladorModel",
           "xs": 12,
@@ -1588,7 +1588,7 @@
           "lg": 3,
           "xl": 3
         },
-        "bl_blabladorBaseUrl": {
+        "blabladorBaseUrl": {
           "type": "text",
           "label": "blabladorBaseUrl",
           "xs": 12,
@@ -1597,7 +1597,7 @@
           "lg": 6,
           "xl": 6
         },
-        "bl_blabladorTimeoutSec": {
+        "blabladorTimeoutSec": {
           "type": "number",
           "label": "blabladorTimeoutSec",
           "min": 10,
@@ -1608,7 +1608,7 @@
           "lg": 4,
           "xl": 4
         },
-        "bl_blabladorMaxTokens": {
+        "blabladorMaxTokens": {
           "type": "number",
           "label": "blabladorMaxTokens",
           "min": 200,
@@ -1619,7 +1619,7 @@
           "lg": 4,
           "xl": 4
         },
-        "bl_blabladorMaxRequestsPerMin": {
+        "blabladorMaxRequestsPerMin": {
           "type": "number",
           "label": "blabladorMaxRequestsPerMin",
           "min": 1,
@@ -1630,7 +1630,7 @@
           "lg": 4,
           "xl": 4
         },
-        "bl_blabladorMinSpacingSec": {
+        "blabladorMinSpacingSec": {
           "type": "number",
           "label": "blabladorMinSpacingSec",
           "min": 0,
@@ -1647,54 +1647,50 @@
       "type": "panel",
       "label": "tabTelegram",
       "items": {
-        "type": "panel",
-        "label": "tabTelegram",
-        "items": {
-          "notificationsEnabled": {
-            "type": "checkbox",
-            "label": "notificationsEnabled",
-            "xs": 12,
-            "sm": 12,
-            "md": 6,
-            "lg": 4,
-            "xl": 4
-          },
-          "notifyOnSuccess": {
-            "type": "checkbox",
-            "label": "notifyOnSuccess",
-            "xs": 12,
-            "sm": 12,
-            "md": 6,
-            "lg": 4,
-            "xl": 4
-          },
-          "notificationsHint": {
-            "type": "staticText",
-            "label": "notificationsHint",
-            "xs": 12,
-            "sm": 12,
-            "md": 12,
-            "lg": 12,
-            "xl": 12
-          },
-          "telegramInstance": {
-            "type": "text",
-            "label": "telegramInstance",
-            "xs": 12,
-            "sm": 12,
-            "md": 6,
-            "lg": 4,
-            "xl": 4
-          },
-          "telegramUser": {
-            "type": "text",
-            "label": "telegramUser",
-            "xs": 12,
-            "sm": 12,
-            "md": 6,
-            "lg": 4,
-            "xl": 4
-          }
+        "notificationsEnabled": {
+          "type": "checkbox",
+          "label": "notificationsEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "notifyOnSuccess": {
+          "type": "checkbox",
+          "label": "notifyOnSuccess",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "notificationsHint": {
+          "type": "staticText",
+          "label": "notificationsHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "telegramInstance": {
+          "type": "text",
+          "label": "telegramInstance",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "telegramUser": {
+          "type": "text",
+          "label": "telegramUser",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
         }
       }
     }

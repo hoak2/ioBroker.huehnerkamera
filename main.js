@@ -383,8 +383,24 @@ class Huehnerkamera extends utils.Adapter {
     });
   }
 
+  migratePrefixedConfig() {
+    for (const key of Object.keys(this.config || {})) {
+      const m = /^(bl_|preclose_|doorRules_)(.+)$/.exec(key);
+      if (!m) {
+        continue;
+      }
+      const base = m[2];
+      const current = this.config[base];
+      if ((current === undefined || current === null || current === '') && this.config[key] !== undefined) {
+        this.config[base] = this.config[key];
+        this.log.info(`Konfigurationswert ${key} nach ${base} übernommen (Migrationshilfe)`);
+      }
+    }
+  }
+
   async onReady() {
     this._instanceDir = utils.getAbsoluteInstanceDataDir(this);
+    this.migratePrefixedConfig();
     await this.ensureStates();
     this._omlet = new OmletController(this);
     await this._omlet.ensureMirrorStates().catch(() => {});

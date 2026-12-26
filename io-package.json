@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.9.2",
+    "version": "0.9.3",
     "news": {
+      "0.9.3": {
+        "en": "Fix: restore original config field keys after tab merge (Blablador/preclose/door-rules settings were reset)",
+        "de": "Fix: ursprüngliche Config-Feldnamen nach Tab-Zusammenführung wiederhergestellt (Blablador-/Preclose-/Türregeln-Einstellungen wurden zurückgesetzt)"
+      },
       "0.9.2": {
         "en": "Config UI consolidated into 5 tabs; snapshot fetch button",
         "de": "Konfig-Oberfläche auf 5 Tabs reduziert; Button zum Abrufen des Kamerabilds"
