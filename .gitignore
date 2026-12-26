@@ -4,3 +4,9 @@ node_modules/
 config/local.env
 snapshot*.jpg
 model.onnx
+
+*.pt
+weights/
+training_data/
+dist/
+__pycache__/

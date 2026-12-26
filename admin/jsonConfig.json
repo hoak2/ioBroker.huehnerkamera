@@ -145,6 +145,24 @@
       "type": "panel",
       "label": "tabRetry",
       "items": {
+        "controlEnabled": {
+          "type": "checkbox",
+          "label": "controlEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "controlHint": {
+          "type": "staticText",
+          "label": "controlHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
         "retryEnabled": {
           "type": "checkbox",
           "label": "retryEnabled",
@@ -231,6 +249,24 @@
           "lg": 8,
           "xl": 8
         },
+        "autoDownloadModel": {
+          "type": "checkbox",
+          "label": "autoDownloadModel",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "modelUrl": {
+          "type": "text",
+          "label": "modelUrl",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 8
+        },
         "modelInputSize": {
           "type": "number",
           "label": "modelInputSize",
@@ -265,6 +301,86 @@
           "md": 6,
           "lg": 4,
           "xl": 4
+        },
+        "trainingHint": {
+          "type": "staticText",
+          "label": "trainingHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "trainScript": {
+          "type": "text",
+          "label": "trainScript",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 8
+        },
+        "trainPython": {
+          "type": "text",
+          "label": "trainPython",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "trainEpochs": {
+          "type": "number",
+          "label": "trainEpochs",
+          "min": 1,
+          "max": 1000,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "trainImgsz": {
+          "type": "number",
+          "label": "trainImgsz",
+          "min": 128,
+          "max": 1280,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "collectSnapshots": {
+          "type": "checkbox",
+          "label": "collectSnapshots",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "datasetKeepDays": {
+          "type": "number",
+          "label": "datasetKeepDays",
+          "min": 0,
+          "max": 3650,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "datasetMaxMB": {
+          "type": "number",
+          "label": "datasetMaxMB",
+          "min": 0,
+          "max": 100000,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
         }
       }
     },
@@ -272,6 +388,33 @@
       "type": "panel",
       "label": "tabTelegram",
       "items": {
+        "notificationsEnabled": {
+          "type": "checkbox",
+          "label": "notificationsEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "notifyOnSuccess": {
+          "type": "checkbox",
+          "label": "notifyOnSuccess",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "notificationsHint": {
+          "type": "staticText",
+          "label": "notificationsHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
         "telegramInstance": {
           "type": "text",
           "label": "telegramInstance",
@@ -284,15 +427,6 @@
         "telegramUser": {
           "type": "text",
           "label": "telegramUser",
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4
-        },
-        "notifyOnSuccess": {
-          "type": "checkbox",
-          "label": "notifyOnSuccess",
           "xs": 12,
           "sm": 12,
           "md": 6,

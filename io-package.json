@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "news": {
+      "0.2.0": {
+        "en": "Automatic model download from GitHub releases, training snapshot collection",
+        "de": "Automatischer Modell-Download aus GitHub-Releases, Sammeln von Trainingsbildern"
+      },
       "0.1.0": {
         "en": "Initial release: door trigger, snapshot, local ONNX counting, Telegram alerts, retry with light",
         "de": "Erstveröffentlichung: Tür-Trigger, Snapshot, lokale ONNX-Zählung, Telegram-Alarm, Retry mit Licht"
@@ -67,6 +71,7 @@
     "lightControlId": "0_userdata.0.omlet.Lotta_s_autodoor.light",
     "targetCount": 6,
     "checkDelayMin": 3,
+    "controlEnabled": false,
     "retryEnabled": true,
     "retryDelayMin": 10,
     "lightDurationMin": 5,
@@ -75,11 +80,21 @@
     "retryWindowFrom": "19:00",
     "retryWindowTo": "23:00",
     "modelPath": "",
+    "modelUrl": "https://github.com/hoak2/ioBroker.huehnerkamera/releases/latest/download/model.onnx",
+    "autoDownloadModel": true,
+    "collectSnapshots": true,
+    "datasetKeepDays": 90,
+    "datasetMaxMB": 200,
+    "trainScript": "",
+    "trainPython": "python3",
+    "trainEpochs": 80,
+    "trainImgsz": 640,
     "modelInputSize": 640,
     "confThreshold": 0.35,
     "iouThreshold": 0.45,
     "telegramInstance": "telegram.0",
     "telegramUser": "Chr",
+    "notificationsEnabled": false,
     "notifyOnSuccess": false
   },
   "encryptedNative": [

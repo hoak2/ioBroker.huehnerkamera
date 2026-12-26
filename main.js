@@ -11,6 +11,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawn } = require('node:child_process');
 const utils = require('@iobroker/adapter-core');
 const { fetchSnapshot } = require('./lib/camera');
 const { ChickenDetector } = require('./lib/detector');
@@ -72,10 +73,74 @@ const STATE_DEFINITIONS = {
     read: true,
     write: false
   },
+  'info.modelPath': {
+    name: 'Pfad des Zählmodells',
+    type: 'string',
+    role: 'text',
+    read: true,
+    write: false
+  },
+  'info.datasetDir': {
+    name: 'Trainingsbilder-Verzeichnis',
+    type: 'string',
+    role: 'text',
+    read: true,
+    write: false
+  },
+  'info.datasetSizeMB': {
+    name: 'Größe Trainingsbilder (MB)',
+    type: 'number',
+    role: 'value',
+    unit: 'MB',
+    read: true,
+    write: false
+  },
+  'info.doorState': {
+    name: 'Türstatus (Omlet)',
+    type: 'string',
+    role: 'text',
+    read: true,
+    write: false
+  },
+  'info.trainingActive': {
+    name: 'Modell-Training läuft',
+    type: 'boolean',
+    role: 'indicator',
+    read: true,
+    write: false
+  },
   'control.checkNow': {
     name: 'Jetzt prüfen',
     type: 'boolean',
     role: 'button',
+    read: true,
+    write: true
+  },
+  'control.updateModel': {
+    name: 'Zählmodell aktualisieren',
+    type: 'boolean',
+    role: 'button',
+    read: true,
+    write: true
+  },
+  'control.trainModel': {
+    name: 'Modell trainieren',
+    type: 'boolean',
+    role: 'button',
+    read: true,
+    write: true
+  },
+  'control.door': {
+    name: 'Tür steuern (true = auf)',
+    type: 'boolean',
+    role: 'switch',
+    read: true,
+    write: true
+  },
+  'control.light': {
+    name: 'Licht steuern (true = an)',
+    type: 'boolean',
+    role: 'switch',
     read: true,
     write: true
   }
@@ -90,7 +155,16 @@ const INITIAL_VALUES = {
   'info.lastCheck': '',
   'info.lastSnapshot': '',
   'info.lastError': '',
-  'control.checkNow': false
+  'info.modelPath': '',
+  'info.datasetDir': '',
+  'info.datasetSizeMB': 0,
+  'info.doorState': '',
+  'info.trainingActive': false,
+  'control.checkNow': false,
+  'control.updateModel': false,
+  'control.trainModel': false,
+  'control.door': false,
+  'control.light': false
 };
 
 class Huehnerkamera extends utils.Adapter {
@@ -114,12 +188,25 @@ class Huehnerkamera extends utils.Adapter {
     this._detector = null;
     this._instanceDir = '';
     this._modelPath = '';
+    this._trainProcess = null;
     this._shuttingDown = false;
   }
 
   async onReady() {
     this._instanceDir = utils.getAbsoluteInstanceDataDir(this);
     await this.ensureStates();
+    this._modelPath = this.resolveModelPath();
+    await this.setStateAsync('info.modelPath', { val: this._modelPath, ack: true });
+    await this.setStateAsync('info.datasetDir', {
+      val: path.join(this._instanceDir, 'dataset', 'images'),
+      ack: true
+    });
+
+    if (this.config.autoDownloadModel && !fs.existsSync(this._modelPath)) {
+      await this.tryDownloadModel().catch(err =>
+        this.log.info(`Kein Zählmodell verfügbar (${err.message}) – Snapshots laufen weiter, Zählung bleibt deaktiviert`)
+      );
+    }
     await this.loadDetector();
 
     const doorStateId = String(this.config.doorStateId || '').trim();
@@ -129,6 +216,7 @@ class Huehnerkamera extends utils.Adapter {
         this._lastDoorState =
           current && current.val !== undefined && current.val !== null ? String(current.val).toLowerCase() : null;
         this.subscribeForeignStates(doorStateId);
+        await this.setStateAsync('info.doorState', { val: this._lastDoorState ?? '', ack: true });
         this.log.info(`Überwache Türstatus ${doorStateId} (aktuell: ${this._lastDoorState ?? 'unbekannt'})`);
       } catch (err) {
         this.log.warn(`Türstatus ${doorStateId} konnte nicht gelesen werden: ${err.message}`);
@@ -138,9 +226,66 @@ class Huehnerkamera extends utils.Adapter {
       this.log.warn('Kein Tür-Datenpunkt konfiguriert – Prüfung nur manuell über control.checkNow möglich');
     }
 
-    this.subscribeStates('control.checkNow');
+    for (const controlState of [
+      'control.checkNow',
+      'control.updateModel',
+      'control.trainModel',
+      'control.door',
+      'control.light'
+    ]) {
+      this.subscribeStates(controlState);
+    }
+    await this.updateDatasetSize().catch(() => {});
     await this.setStatus('idle');
-    this.log.info('Hühnerkamera-Adapter gestartet');
+    this.log.info(
+      `Hühnerkamera-Adapter gestartet (Steuerung: ${this.config.controlEnabled ? 'aktiv' : 'deaktiviert/read-only'}, Benachrichtigungen: ${this.config.notificationsEnabled ? 'an' : 'aus'})`
+    );
+  }
+
+  resolveModelPath() {
+    const configured = String(this.config.modelPath || '').trim();
+    return configured || path.join(this._instanceDir, 'model.onnx');
+  }
+
+  async tryDownloadModel() {
+    const url = String(this.config.modelUrl || '').trim();
+    if (!url) {
+      throw new Error('Keine Modell-URL konfiguriert');
+    }
+    if (!/^https?:\/\//i.test(url)) {
+      throw new Error(`Ungültige Modell-URL: ${url}`);
+    }
+    this.log.info(`Lade Zählmodell von ${url}`);
+    const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(120000) });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status} beim Modell-Download`);
+    }
+    const buffer = Buffer.from(await res.arrayBuffer());
+    if (buffer.length < 1024) {
+      throw new Error('Modell-Datei ist zu klein/ungültig');
+    }
+    await fs.promises.mkdir(path.dirname(this._modelPath), { recursive: true });
+    const tmpPath = `${this._modelPath}.download`;
+    await fs.promises.writeFile(tmpPath, buffer);
+    await fs.promises.rename(tmpPath, this._modelPath);
+    this.log.info(`Zählmodell heruntergeladen (${(buffer.length / 1024 / 1024).toFixed(2)} MB) nach ${this._modelPath}`);
+  }
+
+  async updateModel() {
+    const reason = 'Modell-Update angefordert';
+    this.log.info(reason);
+    this._detector = null;
+    await this.setStateAsync('info.modelLoaded', { val: false, ack: true }).catch(() => {});
+    try {
+      this._modelPath = this.resolveModelPath();
+      await this.setStateAsync('info.modelPath', { val: this._modelPath, ack: true });
+      await this.tryDownloadModel();
+      await this.loadDetector();
+    } catch (err) {
+      this.log.warn(`Modell-Update fehlgeschlagen: ${err.message}`);
+      await this.setStateAsync('info.lastError', { val: `Modell-Update: ${err.message}`, ack: true }).catch(() => {});
+      await this.loadDetector();
+    }
   }
 
   async ensureStates() {
@@ -158,8 +303,9 @@ class Huehnerkamera extends utils.Adapter {
   }
 
   async loadDetector() {
-    const configured = String(this.config.modelPath || '').trim();
-    this._modelPath = configured || path.join(this._instanceDir, 'model.onnx');
+    if (!this._modelPath) {
+      this._modelPath = this.resolveModelPath();
+    }
     await this.setStateAsync('info.modelLoaded', { val: false, ack: true });
 
     if (!fs.existsSync(this._modelPath)) {
@@ -208,11 +354,45 @@ class Huehnerkamera extends utils.Adapter {
       return;
     }
 
+    if (id === `${this.namespace}.control.updateModel`) {
+      if (state.ack) {
+        return;
+      }
+      if (state.val) {
+        this.setState('control.updateModel', { val: false, ack: true });
+        this.updateModel().catch(err => this.log.error(`Modell-Update fehlgeschlagen: ${err.message}`));
+      }
+      return;
+    }
+
+    if (id === `${this.namespace}.control.trainModel`) {
+      if (state.ack) {
+        return;
+      }
+      if (state.val) {
+        this.setState('control.trainModel', { val: false, ack: true });
+        this.runTraining().catch(err => this.log.error(`Modell-Training fehlgeschlagen: ${err.message}`));
+      }
+      return;
+    }
+
+    if (id === `${this.namespace}.control.door` || id === `${this.namespace}.control.light`) {
+      if (state.ack) {
+        return;
+      }
+      const isDoor = id.endsWith('.control.door');
+      this.handleManualControl(isDoor ? 'door' : 'light', !!state.val, id).catch(err =>
+        this.log.warn(`Manuelle Steuerung fehlgeschlagen: ${err.message}`)
+      );
+      return;
+    }
+
     const doorStateId = String(this.config.doorStateId || '').trim();
     if (doorStateId && id === doorStateId) {
       const val = String(state.val ?? '').toLowerCase();
       const prev = this._lastDoorState;
       this._lastDoorState = val;
+      this.setState('info.doorState', { val, ack: true }).catch(() => {});
 
       if (val === 'closed' && prev !== 'closed') {
         if (this._expectedCloseUntil && Date.now() <= this._expectedCloseUntil) {
@@ -281,6 +461,13 @@ class Huehnerkamera extends utils.Adapter {
 
       if (!this.config.retryEnabled) {
         await this.finishFailed(`Nur ${check.count} von ${target} Hühnern im Stall`, check);
+        return;
+      }
+      if (!this.config.controlEnabled) {
+        await this.finishFailed(
+          `Nur ${check.count} von ${target} Hühnern im Stall (Türsteuerung im Adapter deaktiviert – read-only)`,
+          check
+        );
         return;
       }
 
@@ -389,6 +576,14 @@ class Huehnerkamera extends utils.Adapter {
       await this.setStateAsync('info.connection', { val: true, ack: true });
       await this.setStateAsync('info.lastSnapshot', { val: snapshotPath, ack: true });
 
+      if (this.config.collectSnapshots) {
+        try {
+          await this.saveTrainingSnapshot(jpeg);
+        } catch (err) {
+          this.log.warn(`Trainingsbild konnte nicht gespeichert werden: ${err.message}`);
+        }
+      }
+
       if (!this._detector) {
         const error = `Kein Zählmodell geladen (${this._modelPath || 'model.onnx'} fehlt)`;
         await this.setStateAsync('info.lastError', { val: error, ack: true });
@@ -417,6 +612,188 @@ class Huehnerkamera extends utils.Adapter {
     const snapshotPath = path.join(this._instanceDir, 'snapshot.jpg');
     await fs.promises.writeFile(snapshotPath, buffer);
     return snapshotPath;
+  }
+
+  getDatasetDirs() {
+    const root = path.join(this._instanceDir, 'dataset');
+    return {
+      root,
+      images: path.join(root, 'images'),
+      labels: path.join(root, 'labels')
+    };
+  }
+
+  async saveTrainingSnapshot(buffer) {
+    const imagesDir = this.getDatasetDirs().images;
+    await fs.promises.mkdir(imagesDir, { recursive: true });
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const stamp =
+      `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}` +
+      `_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+    let filePath = path.join(imagesDir, `snapshot_${stamp}.jpg`);
+    let suffix = 1;
+    while (fs.existsSync(filePath)) {
+      filePath = path.join(imagesDir, `snapshot_${stamp}_${suffix++}.jpg`);
+    }
+    await fs.promises.writeFile(filePath, buffer);
+    this.log.debug(`Trainingsbild gespeichert: ${filePath}`);
+    await this.pruneDataset(imagesDir).catch(() => {});
+    await this.enforceDatasetLimit(imagesDir).catch(() => {});
+    await this.updateDatasetSize().catch(() => {});
+    return filePath;
+  }
+
+  async listSnapshotFiles(imagesDir) {
+    let entries;
+    try {
+      entries = await fs.promises.readdir(imagesDir);
+    } catch {
+      return [];
+    }
+    const files = [];
+    for (const name of entries) {
+      if (!/^snapshot_.*\.jpg$/.test(name)) {
+        continue;
+      }
+      const full = path.join(imagesDir, name);
+      try {
+        const stat = await fs.promises.stat(full);
+        files.push({ full, size: stat.size, mtimeMs: stat.mtimeMs });
+      } catch {
+        // ignore individual file errors
+      }
+    }
+    return files;
+  }
+
+  async pruneDataset(imagesDir) {
+    const keepDays = this.num('datasetKeepDays', 90);
+    if (keepDays <= 0) {
+      return;
+    }
+    const cutoff = Date.now() - keepDays * 86400000;
+    for (const file of await this.listSnapshotFiles(imagesDir)) {
+      if (file.mtimeMs < cutoff) {
+        await fs.promises.unlink(file.full).catch(() => {});
+      }
+    }
+  }
+
+  async enforceDatasetLimit(imagesDir) {
+    const maxMB = this.num('datasetMaxMB', 200);
+    if (maxMB <= 0) {
+      return;
+    }
+    const maxBytes = maxMB * 1024 * 1024;
+    const files = (await this.listSnapshotFiles(imagesDir)).sort((a, b) => a.mtimeMs - b.mtimeMs);
+    let total = files.reduce((sum, f) => sum + f.size, 0);
+    while (total > maxBytes && files.length) {
+      const oldest = files.shift();
+      await fs.promises.unlink(oldest.full).catch(() => {});
+      total -= oldest.size;
+      this.log.info(`Trainingsbilder-Limit (${maxMB} MB) erreicht – ältestes Bild entfernt: ${path.basename(oldest.full)}`);
+    }
+  }
+
+  async updateDatasetSize() {
+    const imagesDir = this.getDatasetDirs().images;
+    const files = await this.listSnapshotFiles(imagesDir);
+    const totalBytes = files.reduce((sum, f) => sum + f.size, 0);
+    const sizeMB = Math.round((totalBytes / 1024 / 1024) * 10) / 10;
+    await this.setStateAsync('info.datasetSizeMB', { val: sizeMB, ack: true });
+    return sizeMB;
+  }
+
+  async handleManualControl(kind, value, stateId) {
+    const isDoor = kind === 'door';
+    const targetId = String((isDoor ? this.config.doorControlId : this.config.lightControlId) || '').trim();
+    if (!this.config.controlEnabled) {
+      this.log.warn(`Steuerung deaktiviert (read-only) – ${isDoor ? 'Tür' : 'Licht'} wird nicht geschaltet`);
+      await this.setStateAsync(stateId, { val: false, ack: true }).catch(() => {});
+      return;
+    }
+    if (!targetId) {
+      this.log.warn(`Kein ${isDoor ? 'Tür' : 'Licht'}-Steuer-Datenpunkt konfiguriert`);
+      await this.setStateAsync(stateId, { val: false, ack: true }).catch(() => {});
+      return;
+    }
+    this.log.info(`Manuelle Steuerung: ${isDoor ? 'Tür' : 'Licht'} = ${value}`);
+    await this.setForeignStateAsync(targetId, { val: value, ack: false });
+    await this.setStateAsync(stateId, { val: value, ack: true });
+  }
+
+  async runTraining() {
+    if (this._trainProcess) {
+      this.log.warn('Modell-Training läuft bereits');
+      return;
+    }
+    const script = String(this.config.trainScript || '').trim();
+    if (!script) {
+      this.log.warn('Kein Trainingsskript konfiguriert (trainScript in der Konfiguration)');
+      return;
+    }
+    if (!fs.existsSync(script)) {
+      this.log.warn(`Trainingsskript nicht gefunden: ${script}`);
+      return;
+    }
+    const dirs = this.getDatasetDirs();
+    if (!fs.existsSync(dirs.labels)) {
+      this.log.warn(`Kein Label-Verzeichnis gefunden: ${dirs.labels} (zuerst Bilder labeln)`);
+      return;
+    }
+    const python = String(this.config.trainPython || 'python3').trim() || 'python3';
+    const output = this._modelPath || this.resolveModelPath();
+    const args = [
+      script,
+      '--images',
+      dirs.images,
+      '--labels',
+      dirs.labels,
+      '--output',
+      output,
+      '--epochs',
+      String(Math.max(1, Math.round(this.num('trainEpochs', 80)))),
+      '--imgsz',
+      String(Math.max(128, Math.round(this.num('trainImgsz', 640)))),
+      '--workdir',
+      path.join(this._instanceDir, 'training_data')
+    ];
+    this.log.info(`Starte Modell-Training: ${python} ${args.join(' ')}`);
+    await this.setStateAsync('info.trainingActive', { val: true, ack: true });
+    await this.setStatus('training');
+
+    const child = spawn(python, args, { cwd: path.dirname(script) });
+    this._trainProcess = child;
+    const logChunk = (chunk, level) => {
+      for (const line of String(chunk).split(/\r?\n/)) {
+        if (line.trim()) {
+          this.log[level](`[training] ${line.trim()}`);
+        }
+      }
+    };
+    child.stdout.on('data', chunk => logChunk(chunk, 'info'));
+    child.stderr.on('data', chunk => logChunk(chunk, 'debug'));
+    child.on('error', err => {
+      this.log.error(`Trainingsprozess konnte nicht gestartet werden: ${err.message}`);
+    });
+    child.on('close', async code => {
+      this._trainProcess = null;
+      await this.setStateAsync('info.trainingActive', { val: false, ack: true }).catch(() => {});
+      if (this._shuttingDown) {
+        return;
+      }
+      if (code === 0) {
+        this.log.info(`Modell-Training abgeschlossen, lade ${output}`);
+        await this.loadDetector();
+        await this.setStatus('idle');
+      } else {
+        const message = `Modell-Training fehlgeschlagen (Exit-Code ${code})`;
+        this.log.error(message);
+        await this.setStateAsync('info.lastError', { val: message, ack: true }).catch(() => {});
+        await this.setStatus('idle');
+      }
+    });
   }
 
   async finishSuccess(check) {
@@ -457,6 +834,10 @@ class Huehnerkamera extends utils.Adapter {
   }
 
   sendTelegram(caption, snapshotPath) {
+    if (!this.config.notificationsEnabled) {
+      this.log.debug('Benachrichtigungen sind deaktiviert – Telegram-Nachricht übersprungen');
+      return;
+    }
     const instance = String(this.config.telegramInstance || 'telegram.0').trim();
     const user = String(this.config.telegramUser || '').trim();
     const payload = {};
@@ -546,6 +927,14 @@ class Huehnerkamera extends utils.Adapter {
       this._shuttingDown = true;
       this._cycleToken = null;
       this.clearTimers();
+      if (this._trainProcess) {
+        try {
+          this._trainProcess.kill('SIGTERM');
+        } catch {
+          // ignore
+        }
+        this._trainProcess = null;
+      }
       if (this._doorOpenedByAdapter) {
         try {
           await this.setControl(this.config.doorControlId, false);

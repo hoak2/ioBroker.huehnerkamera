@@ -7,31 +7,65 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 - **Tür-Trigger:** beobachtet einen fremden Türstatus-Datenpunkt (z. B. `0_userdata.0.omlet.Lotta_s_autodoor.doorstate`). Sobald die Tür von `open` auf `closed` wechselt, startet die Prüfung.
 - **Snapshot:** holt per ISAPI (`/ISAPI/Streaming/channels/<channel>/picture`, HTTP-Digest) ein Bild von der Kamera und speichert es im Instanz-Datenverzeichnis (`snapshot.jpg`).
 - **Lokale Zählung:** zählt Hühner mit einem lokalen YOLO-ONNX-Modell (`onnxruntime-node`, kein Cloud-Zwang).
-- **Telegram:** schickt bei Abweichung oder Fehler das Snapshot-Bild mit Caption über den Telegram-Adapter (`sendTo`).
-- **Retry:** sind nicht alle Hühner drin, kann der Adapter nach einer Wartezeit Licht einschalten, die Tür öffnen, nach der Lichtdauer schließen und erneut prüfen (begrenzte Versuche + Zeitfenster).
-- **Manuelle Prüfung:** State `huehnerkamera.0.control.checkNow` auf `true` setzen (ack=false) startet eine Prüfung ohne Vorlaufzeit.
+- **Read-only per Default:** Tür-/Lichtsteuerung ist standardmäßig **deaktiviert** (`controlEnabled = false`). Der Adapter schreibt dann nirgends hin.
+- **Retry (optional, nur mit `controlEnabled`):** sind nicht alle Hühner drin, kann der Adapter nach Wartezeit Licht einschalten, die Tür öffnen, nach Lichtdauer schließen und erneut prüfen (begrenzte Versuche + Zeitfenster).
+- **Manuelle Steuerung:** States `control.door` (true = auf) und `control.light` (true = an) – nur wirksam bei `controlEnabled = true`.
+- **Benachrichtigungen schaltbar:** Telegram-Nachrichten werden nur bei `notificationsEnabled = true` gesendet (Abweichung/Fehler mit Bild; optional auch Erfolg).
+- **Trainingsdaten:** Adapter sammelt Snapshots unter `<Instanz>/dataset/images`, mit Tage- und Größenlimit (`datasetMaxMB`, Schutz vor Überlauf; älteste Bilder werden entfernt).
+- **Modell-Management:** lädt `model.onnx` automatisch aus dem GitHub-Release (URL konfigurierbar), Button-State `control.updateModel`.
+- **Training:** `tools/autolabel.py` (YOLO-World-Vorlabeln), `tools/train.py` (YOLO-nano finetunen + ONNX-Export), `tools/publish_model.sh` (Release-Asset). Über `trainScript` + State `control.trainModel` kann der Adapter das Training auch direkt anstoßen.
 
 ## States
 
 | State | Typ | Beschreibung |
 |---|---|---|
 | `info.connection` | boolean | Kamera erreichbar |
-| `info.status` | string | `idle` / `waiting` / `waiting_retry` / `reopening` / `verifying` / `done` / `failed` |
+| `info.status` | string | `idle` / `waiting` / `waiting_retry` / `reopening` / `verifying` / `training` / `done` / `failed` |
 | `info.count` | number | zuletzt gezählte Hühner |
 | `info.allInside` | boolean | Zählung == Sollzahl |
 | `info.modelLoaded` | boolean | ONNX-Modell geladen |
 | `info.lastCheck` | string | Zeitpunkt der letzten Zählung (ISO) |
 | `info.lastSnapshot` | string | Pfad zum letzten Snapshot |
 | `info.lastError` | string | letzter Fehler |
-| `control.checkNow` | boolean | Button für manuelle Prüfung |
+| `info.modelPath` | string | Pfad des Zählmodells |
+| `info.datasetDir` | string | Verzeichnis der Trainingsbilder |
+| `info.datasetSizeMB` | number | Größe der Trainingsbilder |
+| `info.doorState` | string | gespiegelter Türstatus (open/closed) |
+| `info.trainingActive` | boolean | Training läuft |
+| `control.checkNow` | boolean | manuelle Prüfung starten |
+| `control.updateModel` | boolean | Modell erneut herunterladen/laden |
+| `control.trainModel` | boolean | Training starten (nur mit `trainScript`) |
+| `control.door` | boolean | Tür steuern (nur mit `controlEnabled`) |
+| `control.light` | boolean | Licht steuern (nur mit `controlEnabled`) |
 
 ## Zählmodell
 
 Der Adapter erwartet ein YOLO-Detektionsmodell im ONNX-Format (YOLOv8/YOLO11-Standardexport, Ausgabe `[1, 4+nc, N]`, Eingabe `1x3xSxS`, z. B. 640x640).
-Pfad: konfigurierbar über `modelPath`, Standard `<Instanz-Datenverzeichnis>/model.onnx`
+Pfad: `modelPath`, Standard `<Instanz-Datenverzeichnis>/model.onnx`
 (z. B. `/opt/iobroker/iobroker-data/huehnerkamera.0/model.onnx`).
 
-Modell fehlt → Adapter holt trotzdem Snapshots, sendet sie im Fehlerfall per Telegram, deaktiviert aber die Zählung (`info.modelLoaded = false`).
+Fehlt das Modell, versucht der Adapter es beim Start vom Release zu laden
+(`https://github.com/hoak2/ioBroker.huehnerkamera/releases/latest/download/model.onnx`).
+Ohne Modell laufen Trigger/Snapshot weiter, die Zählung bleibt deaktiviert.
+
+### Trainings-Workflow
+
+1. Adapter sammelt Snapshots unter `/opt/iobroker/iobroker-data/huehnerkamera.0/dataset/images/`.
+2. Bilder auf einen Rechner mit Python/Ultralytics kopieren:
+   ```bash
+   pip install -r tools/requirements.txt
+   python tools/autolabel.py --images dataset/images --labels dataset/labels --previews previews
+   ```
+   Previews prüfen und Labels ggf. korrigieren (leere `.txt` = keine Hühner).
+3. Trainieren und ONNX exportieren:
+   ```bash
+   python tools/train.py --images dataset/images --labels dataset/labels --output dist/model.onnx
+   ```
+4. Als GitHub-Release-Asset veröffentlichen (wird vom Adapter automatisch geladen):
+   ```bash
+   tools/publish_model.sh model-v1
+   ```
+   Oder `model.onnx` manuell ins Instanz-Datenverzeichnis legen.
 
 ## Installation von GitHub
 
@@ -46,8 +80,8 @@ iobroker url https://github.com/hoak2/ioBroker.huehnerkamera
 
 ## Konfiguration
 
-Siehe Admin-Seite des Adapters. Wichtig: Kamera-Benutzer/Passwort, Tür-Datenpunkte, Sollzahl, Telegram-Instanz/Benutzer.
-Das Passwort wird über `encryptedNative`/`protectedNative` geschützt.
+Alles über die Admin-Seite des Adapters (Tabs Kamera, Tür & Zählung, Steuerung & Retry, Zählmodell & Training, Benachrichtigungen).
+Kamera-Passwort wird über `encryptedNative`/`protectedNative` geschützt.
 
 ## Lizenz
 
