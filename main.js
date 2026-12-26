@@ -276,6 +276,7 @@ class Huehnerkamera extends utils.Adapter {
     });
     this.on('ready', this.onReady.bind(this));
     this.on('stateChange', this.onStateChange.bind(this));
+    this.on('message', this.onMessage.bind(this));
     this.on('unload', this.onUnload.bind(this));
 
     this._timers = new Set();
@@ -299,6 +300,55 @@ class Huehnerkamera extends utils.Adapter {
     this._lastRuleOpenAt = 0;
     this._lastRuleCloseAt = 0;
     this._omlet = null;
+    this._blabladorTimes = [];
+    this._blabladorLastAt = 0;
+  }
+
+  onMessage(obj) {
+    if (!obj || typeof obj !== 'object') {
+      return;
+    }
+    if (obj.command === 'snapshot') {
+      const snapshotPath = path.join(this._instanceDir, 'snapshot.jpg');
+      let dataUrl = '';
+      try {
+        const buf = fs.readFileSync(snapshotPath);
+        dataUrl = `data:image/jpeg;base64,${buf.toString('base64')}`;
+      } catch {
+        dataUrl = '';
+      }
+      if (obj.callback) {
+        this.sendTo(obj.from, obj.command, dataUrl, obj.callback);
+      }
+    }
+  }
+
+  async callBlablador(jpegBuffer) {
+    const maxPerMin = Math.max(1, Math.round(this.num('blabladorMaxRequestsPerMin', 16)));
+    const minSpacingMs = Math.max(0, this.num('blabladorMinSpacingSec', 3) * 1000);
+    const now = Date.now();
+    this._blabladorTimes = this._blabladorTimes.filter(t => now - t < 60000);
+    let waitMs = 0;
+    if (this._blabladorLastAt && now - this._blabladorLastAt < minSpacingMs) {
+      waitMs = Math.max(waitMs, minSpacingMs - (now - this._blabladorLastAt));
+    }
+    if (this._blabladorTimes.length >= maxPerMin) {
+      waitMs = Math.max(waitMs, 60000 - (now - this._blabladorTimes[0]) + 500);
+    }
+    if (waitMs > 0) {
+      this.log.info(`Blablador-Rate-Limit: warte ${Math.ceil(waitMs / 1000)} s`);
+      await this.sleep(waitMs);
+    }
+    this._blabladorLastAt = Date.now();
+    this._blabladorTimes.push(this._blabladorLastAt);
+    return countWithBlablador({
+      baseUrl: String(this.config.blabladorBaseUrl || 'https://api.blablador.fz-juelich.de'),
+      apiKey: String(this.config.blabladorApiKey || ''),
+      model: String(this.config.blabladorModel || 'alias-qwen4-35b'),
+      jpegBuffer,
+      timeoutMs: Math.max(10, this.num('blabladorTimeoutSec', 120)) * 1000,
+      maxTokens: Math.round(this.num('blabladorMaxTokens', 3000))
+    });
   }
 
   async onReady() {
@@ -389,7 +439,7 @@ class Huehnerkamera extends utils.Adapter {
 
   getModelVersion() {
     if (this.getCountingBackend() === 'blablador') {
-      return `blablador:${String(this.config.blabladorModel || 'alias-code').trim()}`;
+      return `blablador:${String(this.config.blabladorModel || 'alias-qwen4-35b').trim()}`;
     }
     try {
       const stat = fs.statSync(this._modelPath || this.resolveModelPath());
@@ -770,14 +820,7 @@ class Huehnerkamera extends utils.Adapter {
       const backend = this.getCountingBackend();
       let result;
       if (backend === 'blablador') {
-        result = await countWithBlablador({
-          baseUrl: String(this.config.blabladorBaseUrl || 'https://api.blablador.fz-juelich.de'),
-          apiKey: String(this.config.blabladorApiKey || ''),
-          model: String(this.config.blabladorModel || 'alias-code'),
-          jpegBuffer: jpeg,
-          timeoutMs: Math.max(10, this.num('blabladorTimeoutSec', 120)) * 1000,
-          maxTokens: Math.round(this.num('blabladorMaxTokens', 3000))
-        });
+        result = await this.callBlablador(jpeg);
       } else {
         if (!this._detector) {
           const error = `Kein Zählmodell geladen (${this._modelPath || 'model.onnx'} fehlt)`;
@@ -910,14 +953,7 @@ class Huehnerkamera extends utils.Adapter {
       this.log.warn('Auto-Labeling ist aktiv, aber kein Blablador-API-Key konfiguriert');
       return;
     }
-    const result = await countWithBlablador({
-      baseUrl: String(this.config.blabladorBaseUrl || 'https://api.blablador.fz-juelich.de'),
-      apiKey,
-      model: String(this.config.blabladorModel || 'alias-code'),
-      jpegBuffer: buffer,
-      timeoutMs: Math.max(10, this.num('blabladorTimeoutSec', 120)) * 1000,
-      maxTokens: Math.round(this.num('blabladorMaxTokens', 3000))
-    });
+    const result = await this.callBlablador(buffer);
     const labelsDir = this.getDatasetDirs().labels;
     await fs.promises.mkdir(labelsDir, { recursive: true });
     const stem = path.basename(imagePath, path.extname(imagePath));

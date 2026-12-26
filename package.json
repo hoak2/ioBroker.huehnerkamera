@@ -1,6 +1,6 @@
 {
   "name": "iobroker.huehnerkamera",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Überwacht eine Annke/Hikvision-Kamera im Hühnerstall, zählt die Hühner nach Türschluss (lokales ONNX-Modell) und alarmiert per Telegram.",
   "author": {
     "name": "Christian",

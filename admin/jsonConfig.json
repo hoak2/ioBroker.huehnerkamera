@@ -74,6 +74,18 @@
           "md": 6,
           "lg": 4,
           "xl": 4
+        },
+        "lastSnapshotImage": {
+          "type": "imageSendTo",
+          "command": "snapshot",
+          "label": "lastSnapshotImage",
+          "width": 640,
+          "sendFirstByClick": false,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         }
       }
     },
@@ -771,6 +783,28 @@
           "label": "blabladorMaxTokens",
           "min": 200,
           "max": 8000,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "blabladorMaxRequestsPerMin": {
+          "type": "number",
+          "label": "blabladorMaxRequestsPerMin",
+          "min": 1,
+          "max": 60,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "blabladorMinSpacingSec": {
+          "type": "number",
+          "label": "blabladorMinSpacingSec",
+          "min": 0,
+          "max": 60,
           "xs": 12,
           "sm": 12,
           "md": 6,

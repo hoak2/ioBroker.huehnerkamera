@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.7.0",
+    "version": "0.8.0",
     "news": {
+      "0.8.0": {
+        "en": "Show latest camera image in config UI; dedicated Blablador alias alias-qwen4-35b with built-in rate limiter",
+        "de": "Letztes Kamerabild in der Konfig-Oberfläche; eigener Blablador-Alias alias-qwen4-35b mit eingebautem Rate-Limiter"
+      },
       "0.7.0": {
         "en": "Optional integrated Omlet controller (Autodoor + Feeder) replacing the JS script, plus own door rules (light thresholds with earliest/latest times, light-before-close, manual override)",
         "de": "Optional integrierter Omlet-Controller (Autodoor + Feeder) als Script-Ersatz, plus eigene Türregeln (Lichtschwellen mit frühestens/spätestens, Licht vor dem Schließen, manueller Override)"
@@ -65,6 +69,7 @@
     "mode": "daemon",
     "type": "general",
     "compact": true,
+    "messagebox": true,
     "adminUI": {
       "config": "json"
     },
@@ -125,9 +130,11 @@
     "countingBackend": "local",
     "blabladorBaseUrl": "https://api.blablador.fz-juelich.de",
     "blabladorApiKey": "",
-    "blabladorModel": "alias-code",
+    "blabladorModel": "alias-qwen4-35b",
     "blabladorTimeoutSec": 120,
     "blabladorMaxTokens": 3000,
+    "blabladorMaxRequestsPerMin": 16,
+    "blabladorMinSpacingSec": 3,
     "modelPath": "",
     "modelUrl": "https://github.com/hoak2/ioBroker.huehnerkamera/releases/latest/download/model.onnx",
     "autoDownloadModel": true,

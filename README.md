@@ -61,9 +61,10 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 Im Tab „Zählmodell & Training“ gibt es die Auswahl **Zählmethode**:
 
 - **Lokal (Standard):** lokales YOLO-ONNX-Modell im Adapter, keine Cloud.
-- **Blablador (API):** Snapshot wird an die multimodale Blablador-API geschickt und dort gezählt (Tab „Blablador (API)“: API-Key, Modell-Alias, z. B. `alias-code`). Praktisch als Alternative oder Übergangslösung, während das lokale Modell noch trainiert wird. Trainingsbilder werden in beiden Modi gesammelt.
+- **Blablador (API):** Snapshot wird an die multimodale Blablador-API geschickt und dort gezählt (Tab „Blablador (API)“). Empfohlenes, eigenes Modell: `alias-qwen4-35b` (Qwen4 35B, multimodal, eigenes 20/min-Bucket; Adapter begrenzt auf 16/min und 3 s Mindestabstand). Fallback: `alias-code` (40/min). Praktisch als Alternative oder Übergangslösung, während das lokale Modell noch trainiert wird. Trainingsbilder werden in beiden Modi gesammelt.
   - API-Key von https://token.blablador.fz-juelich.de (wird verschlüsselt gespeichert).
-  - Immer Alias-Namen verwenden (z. B. `alias-code`, 40 Requests/Minute für externe Keys); pro Türschluss fällt nur 1 Anfrage an, bei HTTP 429 wird das `Retry-After` abgewartet.
+  - Immer Alias-Namen verwenden; bei HTTP 429 wird das `Retry-After` abgewartet.
+- **Letztes Kamerabild:** Im Tab „Kamera“ zeigt `imageSendTo` den letzten Snapshot direkt in der Konfig-Oberfläche (Admin ≥ 7.7.28).
 
 ## Zählmodell (lokal)
 
