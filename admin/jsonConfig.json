@@ -294,27 +294,6 @@
           "lg": 4,
           "xl": 4
         },
-        "headPreclose": {
-          "type": "staticText",
-          "label": {
-            "en": "Delay door closing",
-            "de": "Türschließung verzögern"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "precloseHint": {
-          "type": "staticText",
-          "label": "precloseHint",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
         "precloseHoldEnabled": {
           "type": "checkbox",
           "label": "precloseHoldEnabled",
@@ -323,6 +302,31 @@
           "md": 6,
           "lg": 4,
           "xl": 4
+        },
+        "doorRulesEnabled": {
+          "type": "checkbox",
+          "label": "doorRulesEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        }
+      }
+    },
+    "tabPreclose": {
+      "type": "panel",
+      "label": "tabPreclose",
+      "hidden": "!data.precloseHoldEnabled",
+      "items": {
+        "precloseHint": {
+          "type": "staticText",
+          "label": "precloseHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "precloseLightOn": {
           "type": "checkbox",
@@ -386,18 +390,22 @@
           "md": 6,
           "lg": 4,
           "xl": 4
-        },
-        "headDoorRules": {
-          "type": "staticText",
-          "label": {
-            "en": "Door rules (light & times)",
-            "de": "Türregeln (Licht & Zeiten)"
-          },
+        }
+      }
+    },
+    "tabDoorRules": {
+      "type": "panel",
+      "label": "tabDoorRules",
+      "hidden": "!data.doorRulesEnabled",
+      "items": {
+        "doorRulesEnabled": {
+          "type": "checkbox",
+          "label": "doorRulesEnabled",
           "xs": 12,
           "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
+          "md": 6,
+          "lg": 4,
+          "xl": 4
         },
         "doorRulesHint": {
           "type": "staticText",
@@ -407,15 +415,6 @@
           "md": 12,
           "lg": 12,
           "xl": 12
-        },
-        "doorRulesEnabled": {
-          "type": "checkbox",
-          "label": "doorRulesEnabled",
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4
         },
         "lightLevelStateId": {
           "type": "objectId",
@@ -579,6 +578,31 @@
           "lg": 4,
           "xl": 4
         },
+        "showOmletDoor": {
+          "type": "checkbox",
+          "label": "showOmletDoor",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "showOmletFeeder": {
+          "type": "checkbox",
+          "label": "showOmletFeeder",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        }
+      }
+    },
+    "tabOmletDoor": {
+      "type": "panel",
+      "label": "tabOmletDoor",
+      "hidden": "!data.omletEnabled || !data.showOmletDoor",
+      "items": {
         "headOmletDoor": {
           "type": "staticText",
           "label": {
@@ -1028,7 +1052,14 @@
           "md": 6,
           "lg": 4,
           "xl": 4
-        },
+        }
+      }
+    },
+    "tabOmletFeeder": {
+      "type": "panel",
+      "label": "tabOmletFeeder",
+      "hidden": "!data.omletEnabled || !data.showOmletFeeder",
+      "items": {
         "headOmletFeeder": {
           "type": "staticText",
           "label": {

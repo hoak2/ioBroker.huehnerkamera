@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.9.3",
+    "version": "0.9.4",
     "news": {
+      "0.9.4": {
+        "en": "Conditional tabs: door/feeder and preclose/door-rule tabs appear when their function is enabled",
+        "de": "Bedingte Tabs: Tür/Feeder- sowie Preclose-/Türregeln-Tabs erscheinen, wenn die Funktion aktiviert ist"
+      },
       "0.9.3": {
         "en": "Fix: restore original config field keys after tab merge (Blablador/preclose/door-rules settings were reset)",
         "de": "Fix: ursprüngliche Config-Feldnamen nach Tab-Zusammenführung wiederhergestellt (Blablador-/Preclose-/Türregeln-Einstellungen wurden zurückgesetzt)"
@@ -174,7 +178,9 @@
     "telegramInstance": "telegram.0",
     "telegramUser": "Chr",
     "notificationsEnabled": false,
-    "notifyOnSuccess": false
+    "notifyOnSuccess": false,
+    "showOmletDoor": true,
+    "showOmletFeeder": false
   },
   "encryptedNative": [
     "cameraPassword",

@@ -92,5 +92,7 @@
   "tabOmletDoor": "Omlet door",
   "tabOmletFeeder": "Omlet feeder",
   "tabControl": "Door & control",
-  "fetchSnapshot": "Fetch snapshot now"
+  "fetchSnapshot": "Fetch snapshot now",
+  "showOmletDoor": "Show \"Omlet door\" tab",
+  "showOmletFeeder": "Show \"Omlet feeder\" tab"
 }
