@@ -486,6 +486,34 @@ class Huehnerkamera extends utils.Adapter {
     }
   }
 
+  async callBlablador(jpegBuffer) {
+    const maxPerMin = Math.max(1, Math.round(this.num('blabladorMaxRequestsPerMin', 16)));
+    const minSpacingMs = Math.max(0, this.num('blabladorMinSpacingSec', 3) * 1000);
+    const now = Date.now();
+    this._blabladorTimes = this._blabladorTimes.filter(t => now - t < 60000);
+    let waitMs = 0;
+    if (this._blabladorLastAt && now - this._blabladorLastAt < minSpacingMs) {
+      waitMs = Math.max(waitMs, minSpacingMs - (now - this._blabladorLastAt));
+    }
+    if (this._blabladorTimes.length >= maxPerMin) {
+      waitMs = Math.max(waitMs, 60000 - (now - this._blabladorTimes[0]) + 500);
+    }
+    if (waitMs > 0) {
+      this.log.info(`Blablador-Rate-Limit: warte ${Math.ceil(waitMs / 1000)} s`);
+      await this.sleep(waitMs);
+    }
+    this._blabladorLastAt = Date.now();
+    this._blabladorTimes.push(this._blabladorLastAt);
+    return countWithBlablador({
+      baseUrl: String(this.config.blabladorBaseUrl || 'https://api.blablador.fz-juelich.de'),
+      apiKey: String(this.config.blabladorApiKey || ''),
+      model: String(this.config.blabladorModel || 'alias-qwen4-35b'),
+      jpegBuffer,
+      timeoutMs: Math.max(10, this.num('blabladorTimeoutSec', 120)) * 1000,
+      maxTokens: Math.round(this.num('blabladorMaxTokens', 3000))
+    });
+  }
+
   isOwnId(id) {
     return String(id || '').startsWith(`${this.namespace}.`);
   }

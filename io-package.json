@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.10.4",
+    "version": "0.10.5",
     "news": {
+      "0.10.5": {
+        "en": "Fix missing callBlablador method in v0.10.4 (counting failed)",
+        "de": "Fehlende callBlablador-Methode in v0.10.4 behoben (Zählung schlug fehl)"
+      },
       "0.10.4": {
         "en": "Fix crash on startup (missing onReady handler after refactor); add lifecycle sanity tests",
         "de": "Absturz beim Start behoben (onReady-Handler war beim Refactoring verloren gegangen); Lifecycle-Tests ergänzt"
