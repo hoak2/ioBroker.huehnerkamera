@@ -17,6 +17,8 @@ const { fetchSnapshot } = require('./lib/camera');
 const { ChickenDetector } = require('./lib/detector');
 const { countWithBlablador } = require('./lib/vlm');
 const { OmletController } = require('./lib/omlet');
+const { translate, normalizeLanguage, formatDateTime: formatUiDateTime } = require('./lib/ui-i18n');
+const { uiWrap } = require('./lib/ui-html');
 
 // Local model training is a development feature and needs a host with enough RAM.
 const MIN_TRAINING_RAM_MB = 3000;
@@ -450,6 +452,7 @@ class Huehnerkamera extends utils.Adapter {
     this.on('message', this.onMessage.bind(this));
     this.on('unload', this.onUnload.bind(this));
 
+    this._language = 'de';
     this._timers = new Set();
     this._cycleToken = null;
     this._lastDoorState = null;
@@ -485,6 +488,10 @@ class Huehnerkamera extends utils.Adapter {
     this._blabladorLastAt = 0;
   }
 
+  t(key, params = {}) {
+    return translate(this._language, key, params);
+  }
+
   onMessage(obj) {
     if (!obj || typeof obj !== 'object') {
       return;
@@ -507,7 +514,7 @@ class Huehnerkamera extends utils.Adapter {
       this.handleFetchSnapshotMessage(obj).catch(err => {
         this.log.warn(`Snapshot-Abruf aus Admin fehlgeschlagen: ${err.message}`);
         if (obj.callback) {
-          this.sendTo(obj.from, obj.command, { result: `Fehler: ${err.message}` }, obj.callback);
+          this.sendTo(obj.from, obj.command, { result: this.t('uiErrorPrefix', { message: err.message }) }, obj.callback);
         }
       });
       return;
@@ -516,7 +523,7 @@ class Huehnerkamera extends utils.Adapter {
       this.handleCountSnapshotMessage(obj).catch(err => {
         this.log.warn(`Auswertung des aktuellen Bildes fehlgeschlagen: ${err.message}`);
         if (obj.callback) {
-          this.sendTo(obj.from, obj.command, { result: `Fehler: ${err.message}` }, obj.callback);
+          this.sendTo(obj.from, obj.command, { result: this.t('uiErrorPrefix', { message: err.message }) }, obj.callback);
         }
       });
       return;
@@ -531,13 +538,13 @@ class Huehnerkamera extends utils.Adapter {
       }
       if (this._trainSetupProcess) {
         if (obj.callback) {
-          this.sendTo(obj.from, obj.command, { result: 'Einrichtung läuft bereits – Details im Log' }, obj.callback);
+          this.sendTo(obj.from, obj.command, { result: this.t('uiToastTrainingSetupRunning') }, obj.callback);
         }
         return;
       }
       this.setupTrainingDependencies().catch(err => this.log.error(`Training-Setup fehlgeschlagen: ${err.message}`));
       if (obj.callback) {
-        this.sendTo(obj.from, obj.command, { result: 'Einrichtung der Trainingsumgebung gestartet – Details im Log' }, obj.callback);
+        this.sendTo(obj.from, obj.command, { result: this.t('uiToastTrainingSetupStarted') }, obj.callback);
       }
       return;
     }
@@ -553,8 +560,8 @@ class Huehnerkamera extends utils.Adapter {
       if (!script) {
         const configured = String(this.config.trainScript || '').trim();
         const message = configured
-          ? `Trainingsskript nicht gefunden: ${configured}`
-          : 'Trainingsskript tools/train.py nicht gefunden – bitte Adapter neu installieren oder trainScript im Tab „KI & Modell“ setzen';
+          ? this.t('uiToastTrainingScriptNotFound', { path: configured })
+          : this.t('uiToastTrainingScriptMissing');
         if (obj.callback) {
           this.sendTo(obj.from, obj.command, { result: message }, obj.callback);
         }
@@ -563,19 +570,19 @@ class Huehnerkamera extends utils.Adapter {
       const dirs = this.getDatasetDirs();
       if (!fs.existsSync(dirs.labels)) {
         if (obj.callback) {
-          this.sendTo(obj.from, obj.command, { result: 'Keine gelabelten Trainingsbilder gefunden – zuerst Bilder labeln (z. B. per Blablador-Vorlabeln)' }, obj.callback);
+          this.sendTo(obj.from, obj.command, { result: this.t('uiToastTrainingNoLabeled') }, obj.callback);
         }
         return;
       }
       if (this._trainProcess) {
         if (obj.callback) {
-          this.sendTo(obj.from, obj.command, { result: 'Training läuft bereits – Details im Log' }, obj.callback);
+          this.sendTo(obj.from, obj.command, { result: this.t('uiToastTrainingRunning') }, obj.callback);
         }
         return;
       }
       this.runTraining().catch(err => this.log.error(`Modell-Training fehlgeschlagen: ${err.message}`));
       if (obj.callback) {
-        this.sendTo(obj.from, obj.command, { result: 'Training gestartet – Details im Log' }, obj.callback);
+        this.sendTo(obj.from, obj.command, { result: this.t('uiToastTrainingStarted') }, obj.callback);
       }
     }
   }
@@ -583,7 +590,7 @@ class Huehnerkamera extends utils.Adapter {
   async handleFetchSnapshotMessage(obj) {
     const host = String(this.config.cameraHost || '').trim();
     if (!host) {
-      throw new Error('Keine Kamera-IP konfiguriert');
+      throw new Error(this.t('uiToastNoCamera'));
     }
     const jpeg = await fetchSnapshot({
       host,
@@ -598,7 +605,7 @@ class Huehnerkamera extends utils.Adapter {
     await this.setStateAsync('info.lastSnapshot', { val: snapshotPath, ack: true });
     this.log.info('Neues Kamerabild über Admin abgerufen (noch nicht ausgewertet)');
     if (obj.callback) {
-      this.sendTo(obj.from, obj.command, { result: 'Neues Bild geladen – zum Anzeigen Tab wechseln', reloadBrowser: false }, obj.callback);
+      this.sendTo(obj.from, obj.command, { result: this.t('uiToastSnapshotFetched'), reloadBrowser: false }, obj.callback);
     }
   }
 
@@ -606,7 +613,7 @@ class Huehnerkamera extends utils.Adapter {
     const snapshotPath = path.join(this._instanceDir, 'snapshot.jpg');
     if (!fs.existsSync(snapshotPath)) {
       if (obj.callback) {
-        this.sendTo(obj.from, obj.command, { result: 'Kein Bild vorhanden – bitte zuerst ein Bild abrufen' }, obj.callback);
+        this.sendTo(obj.from, obj.command, { result: this.t('uiToastNoImage') }, obj.callback);
       }
       return;
     }
@@ -614,8 +621,10 @@ class Huehnerkamera extends utils.Adapter {
     const res = await this.evaluateJpeg(jpeg, { snapshotPath });
     if (obj.callback) {
       const result = res.ok
-        ? `${res.count} Huhn/Hühner auf dem aktuellen Bild erkannt`
-        : `Zählung fehlgeschlagen: ${res.error || 'unbekannter Fehler'}`;
+        ? this.t('uiToastCountResult', { count: res.count })
+        : this.t('uiToastCountFailed', {
+            error: res.error ? this.localizeErrorMessage(res.error) : this.t('uiToastUnknownError')
+          });
       this.sendTo(obj.from, obj.command, { result, reloadBrowser: false }, obj.callback);
     }
   }
@@ -701,6 +710,12 @@ class Huehnerkamera extends utils.Adapter {
 
   async onReady() {
     this._instanceDir = utils.getAbsoluteInstanceDataDir(this);
+    try {
+      const systemConfig = await this.getForeignObjectAsync('system.config');
+      this._language = normalizeLanguage(systemConfig && systemConfig.common && systemConfig.common.language);
+    } catch {
+      // keep German as fallback when system.config cannot be read
+    }
     this.migratePrefixedConfig();
     this.migrateDoorStateIds();
     await this.ensureStates();
@@ -933,13 +948,43 @@ class Huehnerkamera extends utils.Adapter {
   formatDoorHistory() {
     return this._doorHistory
       .map(e => {
-        const d = new Date(e.ts);
-        const date = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`;
-        const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-        const label = e.state === 'open' ? 'geöffnet' : 'geschlossen';
-        return `${date} ${time} ${label}${e.reason ? ` (${e.reason})` : ''}`;
+        const label = e.state === 'open' ? this.t('uiHistoryEventOpen') : this.t('uiHistoryEventClosed');
+        const reason = this.localizeDoorReason(e.reason);
+        return `${formatUiDateTime(this._language, e.ts)} ${label}${reason ? ` (${reason})` : ''}`;
       })
       .join(' | ');
+  }
+
+  localizeDoorReason(reason) {
+    const value = String(reason || '');
+    if (!value) {
+      return '';
+    }
+    const exactKeys = {
+      'Omlet/Extern': 'uiReasonExternal',
+      Manuell: 'uiReasonManual',
+      Adapter: 'uiReasonAdapter',
+      Türregel: 'uiReasonDoorRule',
+      Verzögerung: 'uiReasonDelay',
+      'Adapter: schließen': 'uiReasonAdapterClose',
+      'Verzögerung: schließen': 'uiReasonDelayClose',
+      'Verzögerung: öffnen': 'uiReasonDelayOpen',
+      'Nachtruhe: schließen': 'uiReasonNightClose',
+      'Türregel: öffnen': 'uiReasonRuleOpen',
+      'Türregel: schließen': 'uiReasonRuleClose'
+    };
+    if (exactKeys[value]) {
+      return this.t(exactKeys[value]);
+    }
+    const retry = /^Retry: öffnen \(Versuch (\d+)\/(\d+)\)$/.exec(value);
+    if (retry) {
+      return this.t('uiReasonRetryOpen', { attempt: retry[1], max: retry[2] });
+    }
+    const manual = /^Manuell: (Tür|Licht)$/.exec(value);
+    if (manual) {
+      return this.t('uiReasonManualDevice', { device: this.t(manual[1] === 'Tür' ? 'uiDeviceDoor' : 'uiDeviceLight') });
+    }
+    return value;
   }
 
   htmlEscape(value) {
@@ -948,6 +993,52 @@ class Huehnerkamera extends utils.Adapter {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  localizeErrorMessage(message) {
+    const value = String(message || '');
+    if (!value) {
+      return '';
+    }
+    const exactKeys = {
+      'Kein Blablador-API-Key konfiguriert': 'uiErrNoApiKey',
+      'Blablador lieferte keine Antwort': 'uiErrNoBlabResponse',
+      'Blablador-Antwort enthält kein JSON': 'uiErrNoJson',
+      'Kameraantwort ist kein JPEG-Bild': 'uiErrCameraNoJpeg'
+    };
+    if (exactKeys[value]) {
+      return this.t(exactKeys[value]);
+    }
+    let match = /^Blablador-JSON nicht lesbar: ([\s\S]+)$/.exec(value);
+    if (match) {
+      return this.t('uiErrBadJson', { message: match[1] });
+    }
+    match = /^Ungültige Zählung von Blablador: ([\s\S]+)$/.exec(value);
+    if (match) {
+      return this.t('uiErrInvalidCount', { count: match[1] });
+    }
+    match = /^Unerwartete Modell-Ausgabedimensionen: ([\s\S]+)$/.exec(value);
+    if (match) {
+      return this.t('uiErrUnexpectedDims', { dims: match[1] });
+    }
+    match = /^Modell-Ausgabe hat zu wenige Kanäle: ([\s\S]+)$/.exec(value);
+    if (match) {
+      return this.t('uiErrTooFewChannels', { channels: match[1] });
+    }
+    match = /^onnxruntime-node ist nicht installiert \(optionalDependency\)\. Bitte im Adapterverzeichnis "npm install onnxruntime-node" ausführen oder Adapter neu installieren\. \(([\s\S]+)\)$/.exec(value);
+    if (match) {
+      return this.t('uiErrOnnxMissing', { message: match[1] });
+    }
+    return value;
+  }
+
+  renderStat(label, value, className = '') {
+    return (
+      '<div class="hk-stat">' +
+      `<div class="hk-stat-label">${this.htmlEscape(label)}</div>` +
+      `<div class="hk-stat-value ${className}">${value}</div>` +
+      '</div>'
+    );
   }
 
   async updateModelStatusHtml() {
@@ -962,46 +1053,78 @@ class Huehnerkamera extends utils.Adapter {
       get('info.vlmAgreementRate'),
       get('info.evaluationCount')
     ]);
+    const backend = this.getCountingBackend();
+    const backendLabel = this.t(backend === 'blablador' ? 'backendBlablador' : 'backendLocal');
     const isLoaded = loaded === true || String(loaded).toLowerCase() === 'true';
-    const stat = (title, value, color = '') =>
-      '<div style="min-width:150px">' +
-      `<div style="font-size:11px;color:rgba(0,0,0,0.55);line-height:1.3;margin-bottom:2px">${this.htmlEscape(title)}</div>` +
-      `<div style="font-size:15px;font-weight:700;line-height:1.35;${color ? `color:${color};` : ''}">${value}</div>` +
+    const evalCountNumber = Math.max(0, Number(evalCount) || 0);
+    const hasMetrics = evalCountNumber > 0;
+    const rateText = hasMetrics ? `${this.htmlEscape(rate === '' ? 0 : rate)} %` : '–';
+    const vlmRateText = hasMetrics ? `${this.htmlEscape(vlmRate === '' ? 0 : vlmRate)} %` : '–';
+    const evalCountText = hasMetrics ? this.htmlEscape(String(evalCountNumber)) : '–';
+    const serviceBadge =
+      `<div class="hk-badge hk-badge-info">${this.htmlEscape(this.t('uiModelActiveService', { backend: backendLabel }))}</div>`;
+    const localGroup =
+      '<div class="hk-group">' +
+      `<div class="hk-group-title">${this.htmlEscape(this.t('uiModelLocalGroup'))}</div>` +
+      '<div class="hk-stats">' +
+      this.renderStat(
+        this.t('uiModelLoaded'),
+        this.htmlEscape(this.t(isLoaded ? 'uiModelLoadedYes' : 'uiModelLoadedNo')),
+        isLoaded ? 'hk-stat-ok' : 'hk-stat-danger'
+      ) +
+      '</div></div>';
+    const activeGroup =
+      '<div class="hk-group">' +
+      `<div class="hk-group-title">${this.htmlEscape(this.t('uiModelActiveGroup'))}</div>` +
+      '<div class="hk-stats">' +
+      this.renderStat(this.t('uiModelVersionLabel'), this.htmlEscape(String(version || '–'))) +
+      '</div></div>';
+    const metricsHtml =
+      this.renderStat(this.t('uiModelRecognitionRate'), rateText, hasMetrics ? '' : 'hk-stat-neutral') +
+      this.renderStat(this.t('uiModelVlmAgreement'), vlmRateText, hasMetrics ? '' : 'hk-stat-neutral') +
+      this.renderStat(this.t('uiModelEvaluationCount'), evalCountText, hasMetrics ? '' : 'hk-stat-neutral');
+    const metricsGroup =
+      '<div class="hk-group">' +
+      `<div class="hk-group-title">${this.htmlEscape(this.t('uiModelMetricsGroup'))}</div>` +
+      `<div class="hk-stats">${metricsHtml}</div>` +
+      (!hasMetrics
+        ? `<div class="hk-muted" style="font-size:12px;margin-top:6px">${this.htmlEscape(this.t('uiModelNoMetrics'))}</div>`
+        : '') +
       '</div>';
-    const html =
-      '<div style="display:flex;flex-wrap:wrap;gap:12px 26px;max-width:900px;background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.08);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.4">' +
-      stat('Modell geladen', isLoaded ? '✓ Ja' : '✗ Nein', isLoaded ? '#2e7d32' : '#c62828') +
-      stat('Modellversion', this.htmlEscape(String(version || '–'))) +
-      stat('Erkennungsrate (Sollzahl-Treffer)', `${rate === '' ? 0 : rate} %`) +
-      stat('Übereinstimmung mit Blablador-Referenz', `${vlmRate === '' ? 0 : vlmRate} %`) +
-      stat('Prüfungen der Modellversion', String(evalCount === '' ? 0 : evalCount)) +
-      '</div>';
+    const html = uiWrap(
+      '<div class="hk-card">' +
+        `<div style="margin-bottom:10px">${serviceBadge}</div>` +
+        `<div class="hk-model-groups">${activeGroup}${localGroup}${metricsGroup}</div>` +
+        '</div>'
+    );
     await this.setStateAsync('info.modelStatusHtml', { val: html, ack: true }).catch(() => {});
   }
 
   async updateDoorConfigNoticeHtml() {
     const mode = this.getAutomationMode();
-    let html;
+    let kind = 'info';
+    let icon = 'ℹ️';
+    let title;
+    let body;
     if (mode === 'adapter') {
-      html =
-        '<div style="display:flex;gap:10px;align-items:flex-start;max-width:900px;background:#fff3cd;border:1px solid #ffe08a;color:#5c4300;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45">' +
-        '<span style="font-size:16px">⚠️</span>' +
-        '<span><b>Diese Einstellungen gelten nur, wenn Omlet die Tür steuert – nicht für die Adapter-Automatik.</b><br>' +
-        'Im aktiven Modus „Adapter-Automatik“ sind sie <b>derzeit inaktiv</b> (Omlet-Türsteuerung ist auf manuell gestellt). Änderungen sind möglich, wirken aber erst, wenn Omlet wieder steuert (Modus „Omlet-Automatik + Sicherung“).</span>' +
-        '</div>';
+      kind = 'warning';
+      icon = '⚠️';
+      title = this.t('uiDoorConfigInactiveTitle');
+      body = this.t('uiDoorConfigInactiveBody');
     } else if (mode === 'omlet') {
-      html =
-        '<div style="display:flex;gap:10px;align-items:flex-start;max-width:900px;background:#e8f5e9;border:1px solid #a5d6a7;color:#1b5e20;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45">' +
-        '<span style="font-size:16px">ℹ️</span>' +
-        '<span><b>Diese Omlet-Einstellungen sind aktiv:</b> Im Modus „Omlet-Automatik + Sicherung“ steuert Omlet die Tür, der Adapter greift nur mit Schließverzögerung/Retry ein.</span>' +
-        '</div>';
+      kind = 'success';
+      title = this.t('uiDoorConfigActiveTitle');
+      body = this.t('uiDoorConfigActiveBody');
     } else {
-      html =
-        '<div style="display:flex;gap:10px;align-items:flex-start;max-width:900px;background:#e3f2fd;border:1px solid #90caf9;color:#0d3c61;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45">' +
-        '<span style="font-size:16px">ℹ️</span>' +
-        '<span><b>Diese Einstellungen gelten, wenn Omlet die Tür steuert.</b> Die Adapter-Automatik ist derzeit aus; steuert Omlet die Tür nicht automatisch, bleiben diese Werte ohne Wirkung.</span>' +
-        '</div>';
+      title = this.t('uiDoorConfigNoEffectTitle');
+      body = this.t('uiDoorConfigNoEffectBody');
     }
+    const html = uiWrap(
+      `<div class="hk-notice hk-notice-${kind}" role="status">` +
+        `<span aria-hidden="true" style="font-size:16px">${icon}</span>` +
+        `<span><b>${this.htmlEscape(title)}</b> ${this.htmlEscape(body)}</span>` +
+        '</div>'
+    );
     await this.setStateAsync('info.doorConfigNoticeHtml', { val: html, ack: true }).catch(() => {});
   }
 
@@ -1010,12 +1133,13 @@ class Huehnerkamera extends utils.Adapter {
       const st = await this.getStateAsync(id).catch(() => null);
       return st && st.val !== undefined && st.val !== null ? st.val : '';
     };
-    const [doorState, doorFault, lightState, battery, connected] = await Promise.all([
+    const [doorState, doorFault, lightState, battery, connected, powerSource] = await Promise.all([
       get('omlet.doorstate'),
       get('omlet.doorfault'),
       get('omlet.light'),
       get('omlet.battery'),
-      get('omlet.connected')
+      get('omlet.connected'),
+      get('omlet.powersource')
     ]);
     let name = 'Omlet Autodoor';
     if (this._omlet && this._omlet.devices) {
@@ -1029,37 +1153,78 @@ class Huehnerkamera extends utils.Adapter {
     const doorRaw = String(doorState || '').toLowerCase();
     const isOpen = doorRaw === 'open';
     const isClosed = doorRaw === 'closed';
-    const doorLabel = isClosed ? 'Geschlossen' : isOpen ? 'Geöffnet' : doorRaw || 'Unbekannt';
-    const doorColor = isClosed ? '#2e5d3a' : isOpen ? '#e07b00' : '#9e9e9e';
-    const lightOn = lightState === true || String(lightState).toLowerCase() === 'on' || String(lightState) === '1';
-    const lightLabel = lightOn ? 'Licht an' : 'Licht aus';
-    const batteryText = battery !== '' ? `🔋 ${battery}%` : '';
-    const wifiText = connected === true || String(connected) === '1' || String(connected).toLowerCase() === 'true' ? '📶' : '📵';
-    const plugText = '🔌';
+    const doorKnown = isOpen || isClosed;
+    const doorLabel = isClosed
+      ? this.t('uiDoorClosed')
+      : isOpen
+        ? this.t('uiDoorOpen')
+        : doorRaw || this.t('uiDoorUnknown');
+    const doorColorClass = isClosed ? 'hk-door-dot-closed' : isOpen ? 'hk-door-dot-open' : 'hk-door-dot-unknown';
+    const lightKnown = lightState === true || lightState === false || ['true', 'false', 'on', 'off', '1', '0'].includes(String(lightState).toLowerCase());
+    const lightOn = lightState === true || String(lightState).toLowerCase() === 'on' || String(lightState) === '1' || String(lightState).toLowerCase() === 'true';
+    const lightLabel = !lightKnown ? this.t('uiLightUnknown') : lightOn ? this.t('uiLightOn') : this.t('uiLightOff');
+    const lightClass = lightKnown ? '' : ' hk-text-neutral';
+    const batteryKnown = battery !== '' && Number.isFinite(Number(battery));
+    const wifiKnown = connected !== '' && connected !== null && connected !== undefined;
+    const wifiConnected = connected === true || String(connected).toLowerCase() === 'true' || String(connected) === '1';
+    const wifiIcon = !wifiKnown ? '❔' : wifiConnected ? '📶' : '📵';
+    const wifiLabel = !wifiKnown
+      ? this.t('uiWifiUnknown')
+      : this.t(wifiConnected ? 'uiWifiConnected' : 'uiWifiDisconnected');
+    const powerKnown = powerSource !== '';
+    const powerIsBattery = /batt/i.test(String(powerSource));
+    const powerIcon = !powerKnown ? '❔' : powerIsBattery ? '🔋' : '🔌';
+    const powerLabel = !powerKnown
+      ? this.t('uiPowerUnknown')
+      : this.t(powerIsBattery ? 'uiPowerBattery' : 'uiPowerMains');
+    const batteryIcon = batteryKnown ? '🔋' : '❔';
+    const batteryText = batteryKnown ? ` ${this.htmlEscape(String(battery))}%` : '';
+    const batteryLabel = batteryKnown
+      ? this.t('uiBatteryValue', { value: battery })
+      : this.t('uiBatteryUnknown');
     const faultText = doorFault && String(doorFault).toLowerCase() !== 'none' ? String(doorFault) : '';
     const last = this._doorHistory.length ? this._doorHistory[this._doorHistory.length - 1] : null;
-    let lastEvent = '';
+    let lastEventHtml;
     if (last) {
-      const d = new Date(last.ts);
-      const p = n => String(n).padStart(2, '0');
-      const label = last.state === 'open' ? 'Geöffnet' : 'Geschlossen';
-      lastEvent = `${p(d.getHours())}:${p(d.getMinutes())}: ${label}${last.reason ? ` (${last.reason})` : ''}`;
+      const label = last.state === 'open' ? this.t('uiDoorOpen') : this.t('uiDoorClosed');
+      const reason = this.localizeDoorReason(last.reason);
+      const eventText = `${formatUiDateTime(this._language, last.ts)}: ${label}${reason ? ` (${reason})` : ''}`;
+      lastEventHtml =
+        '<div class="hk-event">' +
+        '<span aria-hidden="true">🔔</span>' +
+        `<span>${this.htmlEscape(eventText)}</span>` +
+        '</div>';
+    } else {
+      lastEventHtml =
+        '<div class="hk-event">' +
+        '<span aria-hidden="true">🔔</span>' +
+        `<span>${this.htmlEscape(this.t('uiEventNone'))}</span>` +
+        '</div>';
     }
-    const html =
-      '<div style="border:1px solid rgba(0,0,0,0.12);border-radius:14px;padding:16px 18px;background:#fff;color:#1f2d24;width:520px;max-width:100%;box-sizing:border-box">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">' +
-      `<div style="font-size:19px;font-weight:700">${this.htmlEscape(name)}</div>` +
-      `<div style="font-size:18px;display:flex;gap:10px;align-items:center;white-space:nowrap">${plugText} ${wifiText} ${batteryText}</div>` +
-      '</div>' +
-      '<div style="display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700;margin-bottom:10px">' +
-      `<span style="display:inline-block;width:18px;height:18px;border-radius:3px;background:${doorColor};flex:0 0 auto"></span>${doorLabel}` +
-      '</div>' +
-      `<div style="display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;color:#4b4038;margin-bottom:12px">💡 ${lightLabel}</div>` +
-      (faultText ? `<div style="font-size:14px;font-weight:700;color:#c62828;margin-bottom:10px">Türfehler: ${this.htmlEscape(faultText)}</div>` : '') +
-      (lastEvent
-        ? `<div style="display:flex;align-items:center;gap:10px;background:#f1efe8;border-radius:10px;padding:10px 12px;font-size:14px;color:#3b4a3f">🔔 <span>${this.htmlEscape(lastEvent)}</span></div>`
-        : '') +
-      '</div>';
+    const html = uiWrap(
+      '<div class="hk-card hk-card-omlet">' +
+        '<div class="hk-header">' +
+        `<div class="hk-title">${this.htmlEscape(name)}</div>` +
+        '<div class="hk-connection">' +
+        `<span class="hk-connection-item" role="img" title="${this.htmlEscape(powerLabel)}" aria-label="${this.htmlEscape(powerLabel)}">${powerIcon}</span>` +
+        `<span class="hk-connection-item" role="img" title="${this.htmlEscape(wifiLabel)}" aria-label="${this.htmlEscape(wifiLabel)}">${wifiIcon}</span>` +
+        `<span class="hk-connection-item" role="img" title="${this.htmlEscape(batteryLabel)}" aria-label="${this.htmlEscape(batteryLabel)}">${batteryIcon}${batteryText}</span>` +
+        '</div>' +
+        '</div>' +
+        '<div class="hk-door-state">' +
+        `<span class="hk-door-dot ${doorKnown ? doorColorClass : 'hk-door-dot-unknown'}" aria-hidden="true"></span>` +
+        `${this.htmlEscape(doorLabel)}` +
+        '</div>' +
+        `<div class="hk-light-state${lightClass}">` +
+        '<span aria-hidden="true">💡</span>' +
+        `<span>${this.htmlEscape(lightLabel)}</span>` +
+        '</div>' +
+        (faultText
+          ? `<div class="hk-fault">${this.htmlEscape(this.t('uiDoorFault', { fault: faultText }))}</div>`
+          : '') +
+        lastEventHtml +
+        '</div>'
+    );
     await this.setStateAsync('info.omletCardHtml', { val: html, ack: true }).catch(() => {});
   }
 
@@ -1081,59 +1246,72 @@ class Huehnerkamera extends utils.Adapter {
       get('omlet.currentlightlevel')
     ]);
     const lines = [];
-    if (lightLevel !== '') lines.push(`Aktueller Lichtwert: ${lightLevel}`);
-    if (firmware) lines.push(`Firmware: ${firmware}`);
+    if (lightLevel !== '') lines.push(this.t('uiDetailLightLevel', { value: lightLevel }));
+    if (firmware) lines.push(this.t('uiDetailFirmware', { value: firmware }));
     if (uptime !== '' && Number.isFinite(Number(uptime))) {
       const sec = Math.max(0, Number(uptime));
       const days = Math.floor(sec / 86400);
       const hours = Math.floor((sec % 86400) / 3600);
-      const mins = Math.floor((sec % 3600) / 60);
-      lines.push(`Betriebszeit: ${days} Tage ${hours} Std.${days === 0 ? ` ${mins} Min.` : ''}`);
+      const minutes = Math.floor((sec % 3600) / 60);
+      lines.push(
+        days === 0
+          ? this.t('uiDetailUptimeDaysMinutes', { days, hours, minutes })
+          : this.t('uiDetailUptimeDays', { days, hours })
+      );
     }
-    if (lastConnected) lines.push(`Zuletzt verbunden: ${lastConnected}`);
-    if (lastOpen) lines.push(`Letzte Öffnung: ${lastOpen}`);
-    if (lastClose) lines.push(`Letzte Schließung: ${lastClose}`);
-    if (powerSource) lines.push(`Stromversorgung: ${powerSource}`);
-    if (deviceId) lines.push(`Geräte-ID: ${deviceId}`);
-    if (ssid) lines.push(`WLAN SSID: ${ssid}`);
-    if (wifi !== '') lines.push(`WLAN Signal: ${wifi} %`);
-    if (!lines.length) {
-      await this.setStateAsync('info.omletDetailsHtml', { val: '', ack: true }).catch(() => {});
-      return;
-    }
-    const tooltip = lines.map(line => this.htmlEscape(line)).join('&#10;');
-    const html =
-      `<span title="${tooltip}" style="cursor:help;font-size:13px;color:rgba(0,0,0,0.7);border-bottom:1px dotted rgba(0,0,0,0.4)">` +
-      'Gerätedetails ⓘ</span>';
+    if (lastConnected) lines.push(this.t('uiDetailLastConnected', { value: lastConnected }));
+    if (lastOpen) lines.push(this.t('uiDetailLastOpen', { value: lastOpen }));
+    if (lastClose) lines.push(this.t('uiDetailLastClose', { value: lastClose }));
+    if (powerSource) lines.push(this.t('uiDetailPowerSource', { value: powerSource }));
+    if (deviceId) lines.push(this.t('uiDetailDeviceId', { value: deviceId }));
+    if (ssid) lines.push(this.t('uiDetailSsid', { value: ssid }));
+    if (wifi !== '') lines.push(this.t('uiDetailWifi', { value: wifi }));
+    const content = lines.length
+      ? lines.map(line => `<div>${this.htmlEscape(line)}</div>`).join('')
+      : `<div>${this.htmlEscape(this.t('uiNoDetailsAvailable'))}</div>`;
+    const html = uiWrap(
+      '<details class="hk-disclosure">' +
+        `<summary>${this.htmlEscape(this.t('uiDetailsLabel'))}</summary>` +
+        `<div class="hk-detail-lines">${content}</div>` +
+        '</details>'
+    );
     await this.setStateAsync('info.omletDetailsHtml', { val: html, ack: true }).catch(() => {});
   }
 
   async updateLastErrorHtml() {
     const st = await this.getStateAsync('info.lastError').catch(() => null);
-    const err = st && st.val ? String(st.val) : '';
+    const err = st && st.val ? this.localizeErrorMessage(String(st.val)) : '';
     const html = err
-      ? `<div style="font-size:13px;line-height:1.4;font-weight:600;color:#c62828">⚠ Letzter Fehler: ${this.htmlEscape(err)}</div>`
+      ? uiWrap(
+          `<div class="hk-error" role="status">⚠ ${this.htmlEscape(this.t('uiLastErrorPrefix', { message: err }))}</div>`
+        )
       : '';
     await this.setStateAsync('info.lastErrorHtml', { val: html, ack: true }).catch(() => {});
   }
 
-  formatDoorHistoryHtml() {
+  renderDoorHistoryDetails() {
     const entries = this._doorHistory.slice().reverse();
-    if (!entries.length) {
-      return '<span style="font-size:13px;color:rgba(0,0,0,0.6)">Letzte Türereignisse: keine</span>';
-    }
     const lines = entries.map(e => {
-      const d = new Date(e.ts);
-      const date = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`;
-      const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-      const label = e.state === 'open' ? 'geöffnet' : 'geschlossen';
-      return `${date} ${time} ${label}${e.reason ? ` (${e.reason})` : ''}`;
+      const label = e.state === 'open' ? this.t('uiHistoryEventOpen') : this.t('uiHistoryEventClosed');
+      const reason = this.localizeDoorReason(e.reason);
+      return `${formatUiDateTime(this._language, e.ts)} ${label}${reason ? ` (${reason})` : ''}`;
     });
-    const tooltip = lines.map(line => this.htmlEscape(line)).join('&#10;');
+    const content = lines.length
+      ? lines.map(line => `<div>${this.htmlEscape(line)}</div>`).join('')
+      : `<div>${this.htmlEscape(this.t('uiHistoryEmpty'))}</div>`;
     return (
-      `<span title="${tooltip}" style="cursor:help;font-size:13px;color:rgba(0,0,0,0.7);border-bottom:1px dotted rgba(0,0,0,0.4)">` +
-      `Letzte Türereignisse (${entries.length}) ⓘ</span>`
+      '<details class="hk-disclosure">' +
+      `<summary>${this.htmlEscape(this.t('uiHistorySummary', { count: entries.length }))}</summary>` +
+      `<div class="hk-detail-lines">${content}</div>` +
+      '</details>'
     );
+  }
+
+  formatDoorHistoryHtml() {
+    if (!this._doorHistory.length) {
+      return uiWrap(`<div class="hk-muted">${this.htmlEscape(this.t('uiHistoryEmpty'))}</div>`);
+    }
+    return uiWrap(this.renderDoorHistoryDetails());
   }
 
   async seedDoorHistoryFromOmlet() {
@@ -1225,7 +1403,7 @@ class Huehnerkamera extends utils.Adapter {
     await this.updateLastDoorTimes().catch(() => {});
   }
 
-  async updateAutomationCardHtml(modeLabel, statusText, nextAction) {
+  async updateAutomationCardHtml(modeLabel, statusText, nextAction, guard = null) {
     const get = async id => {
       const st = await this.getStateAsync(id).catch(() => null);
       return st && st.val !== undefined && st.val !== null ? String(st.val) : '';
@@ -1236,45 +1414,39 @@ class Huehnerkamera extends utils.Adapter {
       get('info.lastDoorClose')
     ]);
     const statusRaw = await get('info.precloseStatus');
-    const styleMap = {
-      holding: ['#e65100', '#fff3e0'],
-      checking: ['#0d47a1', '#e3f2fd'],
-      timeout: ['#c62828', '#ffebee'],
-      error: ['#c62828', '#ffebee'],
-      released: ['#2e7d32', '#e8f5e9'],
-      idle: ['#2e7d32', '#e8f5e9']
+    const statusClassMap = {
+      holding: 'hk-badge-warn',
+      checking: 'hk-badge-info',
+      timeout: 'hk-badge-danger',
+      error: 'hk-badge-danger',
+      released: 'hk-badge-ok',
+      idle: 'hk-badge-ok'
     };
-    const [statusColor, statusBg] = styleMap[statusRaw] || ['#455a64', '#eceff1'];
-    const nextIsNotice = /manuell geschlossen|nachtruhe/i.test(nextAction);
-    const nextStyle = nextIsNotice
-      ? 'background:#fff8e1;border:1px solid #ffe08a;color:#5c4300;border-radius:8px;padding:9px 11px;'
-      : 'background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.08);border-radius:8px;padding:9px 11px;color:#1f2d24;';
-    const entries = this._doorHistory.slice().reverse();
-    const histLines = entries.map(e => {
-      const d = new Date(e.ts);
-      const p = n => String(n).padStart(2, '0');
-      const label = e.state === 'open' ? 'geöffnet' : 'geschlossen';
-      return `${p(d.getDate())}.${p(d.getMonth() + 1)}. ${p(d.getHours())}:${p(d.getMinutes())} ${label}${e.reason ? ` (${e.reason})` : ''}`;
-    });
-    const histTitle = histLines.map(l => this.htmlEscape(l)).join('&#10;');
-    const histLink = entries.length
-      ? `<span title="${histTitle}" style="cursor:help;border-bottom:1px dotted rgba(0,0,0,0.4)">Türereignisse (${entries.length}) ⓘ</span>`
-      : '<span>Türereignisse: keine</span>';
-    const html =
-      '<div style="border:1px solid rgba(0,0,0,0.12);border-radius:14px;padding:14px 16px;background:#fff;color:#1f2d24;max-width:820px;box-sizing:border-box">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">' +
-      `<div style="font-size:15px;font-weight:700">${this.htmlEscape(modeLabel)}</div>` +
-      `<div style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:${statusBg};color:${statusColor};white-space:nowrap">Status: ${this.htmlEscape(statusText)}</div>` +
-      '</div>' +
-      `<div style="display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:600;line-height:1.4;margin-bottom:10px;${nextStyle}">` +
-      `<span>⏭️</span><span>${this.htmlEscape(nextAction)}</span></div>` +
-      `<div style="font-size:13px;color:rgba(0,0,0,0.72);margin-bottom:6px">💡 ${this.htmlEscape(lightSummary || 'Lichtwert: –')}</div>` +
-      '<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:rgba(0,0,0,0.72)">' +
-      `<span>Zuletzt geöffnet: <b>${this.htmlEscape(lastOpen || '–')}</b></span>` +
-      `<span>Zuletzt geschlossen: <b>${this.htmlEscape(lastClose || '–')}</b></span>` +
-      histLink +
-      '</div>' +
-      '</div>';
+    const statusClass = guard ? 'hk-badge-warn' : statusClassMap[statusRaw] || 'hk-badge-neutral';
+    const badgeText = guard ? guard.label : this.t('uiStatusPrefix', { status: statusText });
+    const nextClass = guard
+      ? ' hk-next-warning'
+      : ['timeout', 'error'].includes(statusRaw)
+        ? ' hk-next-danger'
+        : '';
+    const html = uiWrap(
+      '<div class="hk-card hk-card-automation">' +
+        '<div class="hk-header">' +
+        `<div class="hk-title" style="font-size:15px">${this.htmlEscape(modeLabel)}</div>` +
+        `<div class="hk-badge ${statusClass}">${this.htmlEscape(badgeText)}</div>` +
+        '</div>' +
+        `<div class="hk-next${nextClass}">` +
+        '<span aria-hidden="true">⏭️</span>' +
+        `<span>${this.htmlEscape(nextAction)}</span>` +
+        '</div>' +
+        `<div class="hk-light-line">💡 ${this.htmlEscape(lightSummary || this.t('uiLightNone'))}</div>` +
+        '<div class="hk-meta">' +
+        `<span>${this.htmlEscape(this.t('uiLastOpened'))} <b>${this.htmlEscape(lastOpen || '–')}</b></span>` +
+        `<span>${this.htmlEscape(this.t('uiLastClosed'))} <b>${this.htmlEscape(lastClose || '–')}</b></span>` +
+        '</div>' +
+        this.renderDoorHistoryDetails() +
+        '</div>'
+    );
     await this.setStateAsync('info.automationCardHtml', { val: html, ack: true }).catch(() => {});
   }
 
@@ -1306,30 +1478,50 @@ class Huehnerkamera extends utils.Adapter {
 
   async updateCountDisplay() {
     const countState = await this.getStateAsync('info.count').catch(() => null);
-    const count = countState && countState.val !== null && countState.val !== undefined ? Number(countState.val) : null;
+    const rawCount = countState && countState.val !== null && countState.val !== undefined ? Number(countState.val) : null;
+    const hasCount = rawCount !== null && Number.isFinite(rawCount);
+    const count = hasCount ? rawCount : null;
     const target = Math.max(1, Math.round(this.num('targetCount', 6)));
-    const ok = count !== null && count === target;
-    const color = ok ? '#2e7d32' : '#c62828';
-    const value = count === null || !Number.isFinite(count) ? '–' : String(count);
-    const statusColor = ok ? '#2e7d32' : '#c62828';
-    const statusText = ok ? 'Alle Hühner im Stall ✓' : 'Nicht alle Hühner im Stall ✗';
+    const ok = hasCount && count === target;
+    const valueClass = !hasCount ? 'hk-text-neutral' : ok ? 'hk-text-ok' : 'hk-text-danger';
+    const value = !hasCount ? '–' : String(count);
+    const statusClass = valueClass;
+    const statusText = !hasCount
+      ? this.t('uiCountNoCheck')
+      : this.t(ok ? 'uiCountAllInside' : 'uiCountNotAllInside');
     const lastState = await this.getStateAsync('info.lastCheck').catch(() => null);
-    let lastCheck = 'Letzte Prüfung –';
+    let lastCheck = this.t('uiLastCheckUnknown');
     if (lastState && lastState.val) {
-      const d = new Date(String(lastState.val));
-      if (!Number.isNaN(d.getTime())) {
-        const p = n => String(n).padStart(2, '0');
-        lastCheck = `Letzte Prüfung ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())} (${p(d.getDate())}.${p(d.getMonth() + 1)}.${String(d.getFullYear()).slice(-2)})`;
+      const date = new Date(String(lastState.val));
+      if (!Number.isNaN(date.getTime())) {
+        lastCheck = this.t('uiLastCheck', { time: formatUiDateTime(this._language, date, true) });
       }
     }
-    const html =
-      '<div style="display:grid;grid-template-columns:auto auto;column-gap:12px;row-gap:2px;align-items:start;justify-items:start;width:100%;text-align:left">' +
-      '<div style="font-size:12px;color:rgba(0,0,0,0.6);line-height:1.2;white-space:nowrap">Erkannte Zahl (aktuelles Bild)</div>' +
-      `<div style="font-size:12px;color:rgba(0,0,0,0.6);line-height:1.2;white-space:nowrap">${lastCheck}</div>` +
-      `<div style="border-bottom:1px dotted rgba(0,0,0,0.42);padding:2px 0;font-size:17px;line-height:1.5;font-weight:700;color:${color}">${value}</div>` +
-      `<div style="font-size:17px;font-weight:700;color:${statusColor};white-space:nowrap;line-height:1.5;padding:2px 0">${statusText}</div>` +
-      '</div>';
+    const html = uiWrap(
+      '<div class="hk-card hk-card-automation">' +
+        '<div class="hk-count-grid">' +
+        '<div class="hk-count-metric">' +
+        `<div class="hk-count-label">${this.htmlEscape(this.t('uiCountLabel'))}</div>` +
+        `<div class="hk-count-value ${valueClass}">${this.htmlEscape(value)}</div>` +
+        '</div>' +
+        '<div class="hk-count-metric">' +
+        `<div class="hk-count-label">${this.htmlEscape(lastCheck)}</div>` +
+        `<div class="hk-count-status ${statusClass}">${this.htmlEscape(statusText)}</div>` +
+        '</div>' +
+        '</div>' +
+        '</div>'
+    );
     await this.setStateAsync('info.countHtml', { val: html, ack: true }).catch(() => {});
+  }
+
+  getAutomationGuard(now = new Date()) {
+    if (this._manualClosedDay === this.todayKey(now)) {
+      return { kind: 'manual', label: this.t('uiStatusManualPaused') };
+    }
+    if (this.isNightLockActive(now)) {
+      return { kind: 'night', label: this.t('uiStatusNightLock') };
+    }
+    return null;
   }
 
   async updateAutomationStatus() {
@@ -1337,21 +1529,25 @@ class Huehnerkamera extends utils.Adapter {
     const mode = this.getAutomationMode();
     const modeLabel =
       mode === 'adapter'
-        ? 'Adapter-Automatik'
+        ? this.t('uiAutomationModeAdapter')
         : mode === 'omlet'
-          ? 'Omlet-Automatik + Sicherung'
-          : 'Nur manuell';
+          ? this.t('uiAutomationModeOmlet')
+          : this.t('uiAutomationModeManual');
     const now = new Date();
     const minutes = now.getHours() * 60 + now.getMinutes();
     const doorState = String(this._lastDoorState || '').toLowerCase();
     let nextAction = '';
     const todayKey = this.todayKey(now);
+    const guard = this._precloseHolding ? null : this.getAutomationGuard(now);
     if (this._precloseHolding) {
-      nextAction = `Tür wird offen gehalten (max. noch ${Math.max(1, Math.round(this.num('precloseHoldMin', 20)))} min, Prüfung alle ${this.num('precloseCheckIntervalMin', 1)} min)`;
-    } else if (mode === 'adapter' && this._manualClosedDay === todayKey) {
-      nextAction = 'Heute manuell geschlossen – Tür bleibt geschlossen, keine Automatik bis morgen';
+      nextAction = this.t('uiNextHolding', {
+        hold: Math.max(1, Math.round(this.num('precloseHoldMin', 20))),
+        interval: this.num('precloseCheckIntervalMin', 1)
+      });
+    } else if (this._manualClosedDay === todayKey) {
+      nextAction = this.t('uiNextManualClosed');
     } else if (this.isNightLockActive(now)) {
-      nextAction = 'Nachtruhe aktiv – automatische Türöffnung blockiert, nur manuelle Eingriffe öffnen';
+      nextAction = this.t('uiNextNightLock');
     } else if (mode === 'adapter') {
       const notBefore = this.parseTime(this.config.eveningNotBefore);
       const latest = this.parseTime(this.config.eveningLatest);
@@ -1361,33 +1557,53 @@ class Huehnerkamera extends utils.Adapter {
       const openPct = this.num('morningOpenLightPct', 30);
       if (this._rulePendingCloseAt) {
         const d = new Date(this._rulePendingCloseAt);
-        nextAction = `Schließen um ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} (Türregel Abend)`;
+        const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        nextAction = this.t('uiNextCloseAt', { time });
       } else if (doorState === 'open') {
         if (this.config.eveningCloseEnabled && notBefore !== null && latest !== null) {
           if (minutes < notBefore) {
-            nextAction = `Abends schließen ab ${this.config.eveningNotBefore}, sobald Licht ≤ ${closePct} % (spätestens ${this.config.eveningLatest})`;
+            nextAction = this.t('uiNextEveningBefore', {
+              notBefore: this.config.eveningNotBefore,
+              closePct,
+              latest: this.config.eveningLatest
+            });
           } else if (minutes <= latest) {
-            nextAction = `Abends schließen, sobald Licht ≤ ${closePct} % (spätestens ${this.config.eveningLatest})`;
+            nextAction = this.t('uiNextEvening', {
+              closePct,
+              latest: this.config.eveningLatest
+            });
           } else {
-            nextAction = 'Schließen sollte heute bereits erfolgt sein – warte auf nächsten Tag';
+            nextAction = this.t('uiNextEveningMissed');
           }
         } else {
-          nextAction = 'Keine Abend-Schließregel aktiv';
+          nextAction = this.t('uiNextNoEveningRule');
         }
       } else if (doorState === 'closed') {
         if (this.config.morningOpenEnabled && earliest !== null && morningLatest !== null) {
           if (minutes >= earliest && minutes <= morningLatest) {
-            nextAction = `Morgens öffnen, sobald Licht ≥ ${openPct} % (spätestens ${this.config.morningLatest})`;
+            nextAction = this.t('uiNextMorningOpen', {
+              openPct,
+              latest: this.config.morningLatest
+            });
           } else if (minutes < earliest) {
-            nextAction = `Morgens öffnen ab ${this.config.morningEarliest}, sobald Licht ≥ ${openPct} % (spätestens ${this.config.morningLatest})`;
+            nextAction = this.t('uiNextMorningFrom', {
+              earliest: this.config.morningEarliest,
+              openPct,
+              latest: this.config.morningLatest
+            });
           } else {
-            nextAction = 'Tür ist geschlossen – nächste Aktion morgen früh';
+            nextAction = this.t('uiNextMorningDone');
           }
         } else {
-          nextAction = 'Tür ist geschlossen – keine Öffnungsregel aktiv';
+          nextAction = this.t('uiNextNoMorningRule');
         }
       } else {
-        nextAction = `Türregeln aktiv – abends schließen bei ≤ ${closePct} % (max. ${this.config.eveningLatest}), morgens öffnen bei ≥ ${openPct} % (max. ${this.config.morningLatest})`;
+        nextAction = this.t('uiNextRules', {
+          closePct,
+          eveningLatest: this.config.eveningLatest,
+          openPct,
+          morningLatest: this.config.morningLatest
+        });
       }
     } else if (mode === 'omlet') {
       const parts = [];
@@ -1397,28 +1613,34 @@ class Huehnerkamera extends utils.Adapter {
         if (closeMin !== null) {
           const closeStr = `${String(Math.floor(closeMin / 60)).padStart(2, '0')}:${String(closeMin % 60).padStart(2, '0')}`;
           const checkMin = (closeMin - lead + 1440) % 1440;
-          parts.push(`Prüfung ab ${String(Math.floor(checkMin / 60)).padStart(2, '0')}:${String(checkMin % 60).padStart(2, '0')} vor Schließzeit ${closeStr}`);
+          const checkTime = `${String(Math.floor(checkMin / 60)).padStart(2, '0')}:${String(checkMin % 60).padStart(2, '0')}`;
+          parts.push(this.t('uiNextCheckFrom', { checkTime, closeTime: closeStr }));
         } else {
-          parts.push(`Vor Schließzeit ${lead} min vorher prüfen (keine Schließzeit gefunden)`);
+          parts.push(this.t('uiNextCheckNoCloseTime', { lead }));
         }
-        parts.push(`Hold max. ${Math.round(this.num('precloseHoldMin', 20))} min`);
+        parts.push(this.t('uiNextHoldMax', { hold: Math.round(this.num('precloseHoldMin', 20)) }));
       }
       if (this.config.retryEnabled) {
-        parts.push(`Retry max. ${Math.round(this.num('maxRetries', 2))}×, Wartezeit ${this.num('retryDelayMin', 10)} min`);
+        parts.push(
+          this.t('uiNextRetry', {
+            retries: Math.round(this.num('maxRetries', 2)),
+            delay: this.num('retryDelayMin', 10)
+          })
+        );
       }
-      nextAction = parts.length ? parts.join('; ') : 'Omlet-Automatik aktiv – Adapter greift nicht ein';
+      nextAction = parts.length ? parts.join('; ') : this.t('uiNextOmletNoIntervention');
     } else {
-      nextAction = 'Keine Automatik – Tür nur manuell über Tab „Tür (Autodoor)“ oder control.door';
+      nextAction = this.t('uiNextManualOnly');
     }
     const statusState = await this.getStateAsync('info.precloseStatus').catch(() => null);
     const statusRaw = statusState && statusState.val ? String(statusState.val) : 'idle';
     const statusLabels = {
-      idle: 'bereit',
-      checking: 'prüft Hühner',
-      holding: 'Tür wird offen gehalten',
-      released: 'Tür geschlossen / freigegeben',
-      timeout: 'Zeit abgelaufen – Tür geschlossen',
-      error: 'Fehler'
+      idle: this.t('uiPrecloseStatusIdle'),
+      checking: this.t('uiPrecloseStatusChecking'),
+      holding: this.t('uiPrecloseStatusHolding'),
+      released: this.t('uiPrecloseStatusReleased'),
+      timeout: this.t('uiPrecloseStatusTimeout'),
+      error: this.t('uiPrecloseStatusError')
     };
     const statusText = statusLabels[statusRaw] || statusRaw;
     await this.setStateAsync('info.automationMode', { val: modeLabel, ack: true }).catch(() => {});
@@ -1431,7 +1653,7 @@ class Huehnerkamera extends utils.Adapter {
     await this.updateOmletDetailsHtml().catch(() => {});
     await this.updateLastErrorHtml().catch(() => {});
     await this.updateLastDoorTimes().catch(() => {});
-    await this.updateAutomationCardHtml(modeLabel, statusText, nextAction).catch(() => {});
+    await this.updateAutomationCardHtml(modeLabel, statusText, nextAction, guard).catch(() => {});
   }
 
   async checkCameraConnectionOnStart() {
@@ -1482,13 +1704,16 @@ class Huehnerkamera extends utils.Adapter {
     if (raw.startsWith('blablador:')) {
       display = `Blablador · ${raw.slice('blablador:'.length)}`;
     } else if (raw === 'local:none') {
-      display = 'Lokal (kein Modell)';
+      display = this.t('uiModelVersionLocalNone');
     } else if (raw.startsWith('local:')) {
       const [, mtime, size] = raw.split(':');
       const ts = Number(mtime);
       display =
         Number.isFinite(ts) && ts > 0
-          ? `Lokal · ${new Date(ts).toLocaleString('de-DE')} · ${Math.round(Number(size) / 1024)} KB`
+          ? this.t('uiModelVersionLocal', {
+              date: formatUiDateTime(this._language, new Date(ts)),
+              kb: Math.round(Number(size) / 1024)
+            })
           : 'Lokal';
     }
     await this.setStateAsync('info.modelVersion', { val: display, ack: true });
@@ -1530,7 +1755,10 @@ class Huehnerkamera extends utils.Adapter {
       await this.loadDetector();
     } catch (err) {
       this.log.warn(`Modell-Update fehlgeschlagen: ${err.message}`);
-      await this.setStateAsync('info.lastError', { val: `Modell-Update: ${err.message}`, ack: true }).catch(() => {});
+      await this.setStateAsync('info.lastError', {
+        val: this.t('uiModelUpdateError', { message: err.message }),
+        ack: true
+      }).catch(() => {});
       await this.loadDetector();
     }
   }
@@ -1576,7 +1804,10 @@ class Huehnerkamera extends utils.Adapter {
     } catch (err) {
       this._detector = null;
       this.log.error(`Zählmodell konnte nicht geladen werden: ${err.message}`);
-      await this.setStateAsync('info.lastError', { val: `Modellfehler: ${err.message}`, ack: true });
+      await this.setStateAsync('info.lastError', {
+        val: this.t('uiModelError', { message: err.message }),
+        ack: true
+      });
     }
   }
 
@@ -1782,7 +2013,9 @@ class Huehnerkamera extends utils.Adapter {
   async readLightLevel() {
     const lightStateId = this.getLightLevelStateId();
     const external = this.isExternalLightSource();
-    const sourceLabel = external ? `Externer Datenpunkt (${lightStateId})` : 'Omlet (integriert)';
+    const sourceLabel = external
+      ? this.t('uiLightSourceExternal', { id: lightStateId })
+      : this.t('uiLightSourcesOmlet');
     await this.setStateAsync('info.lightLevelSource', { val: sourceLabel, ack: true }).catch(() => {});
     try {
       const state = await this.getAnyStateAsync(lightStateId);
@@ -1790,17 +2023,28 @@ class Huehnerkamera extends utils.Adapter {
         const raw = Number(state.val);
         const lightLevel = external ? this.normalizeExternalLightLevel(raw) : raw;
         const summary = external
-          ? `${lightLevel} % · Rohwert ${raw} (Max ${Math.max(1, this.num('lightLevelExternalMax', 1000))}) · ${sourceLabel}`
-          : `${lightLevel} % · ${sourceLabel}`;
+          ? this.t('uiLightSummaryExternal', {
+              level: lightLevel,
+              raw,
+              max: Math.max(1, this.num('lightLevelExternalMax', 1000)),
+              source: sourceLabel
+            })
+          : this.t('uiLightSummary', { level: lightLevel, source: sourceLabel });
         await this.setStateAsync('info.lightLevelRaw', { val: raw, ack: true }).catch(() => {});
         await this.setStateAsync('info.lightLevel', { val: lightLevel, ack: true }).catch(() => {});
         await this.setStateAsync('info.lightLevelSummary', { val: summary, ack: true }).catch(() => {});
         return lightLevel;
       }
-      await this.setStateAsync('info.lightLevelSummary', { val: `kein Wert · ${sourceLabel}`, ack: true }).catch(() => {});
+      await this.setStateAsync('info.lightLevelSummary', {
+        val: this.t('uiLightNoValue', { source: sourceLabel }),
+        ack: true
+      }).catch(() => {});
     } catch (err) {
       this.log.debug(`Lichtwert ${lightStateId} nicht lesbar: ${err.message}`);
-      await this.setStateAsync('info.lightLevelSummary', { val: `nicht lesbar · ${sourceLabel}`, ack: true }).catch(() => {});
+      await this.setStateAsync('info.lightLevelSummary', {
+        val: this.t('uiLightUnreadable', { source: sourceLabel }),
+        ack: true
+      }).catch(() => {});
     }
     return null;
   }
@@ -1887,7 +2131,7 @@ class Huehnerkamera extends utils.Adapter {
       }
 
       if (!check.ok) {
-        await this.finishFailed(check.error || 'Prüfung fehlgeschlagen', check);
+        await this.finishFailed(check.error || this.t('uiErrCheckFailed'), check);
         return;
       }
       if (check.count === target) {
@@ -1895,7 +2139,7 @@ class Huehnerkamera extends utils.Adapter {
         return;
       }
       if (check.count > target) {
-        await this.finishFailed(`Zählung unplausibel: ${check.count} erkannt, Sollzahl ist ${target}`, check);
+        await this.finishFailed(this.t('uiErrCountImplausible', { count: check.count, target }), check);
         return;
       }
 
@@ -1904,7 +2148,7 @@ class Huehnerkamera extends utils.Adapter {
 
       if (opts.manualClose) {
         await this.finishFailed(
-          `Tür wurde manuell geschlossen – bleibt geschlossen (${check.count} von ${target} Hühnern im Stall)`,
+          this.t('uiErrManualClosedStay', { count: check.count, target }),
           check
         );
         return;
@@ -1913,7 +2157,7 @@ class Huehnerkamera extends utils.Adapter {
       const mode = this.getAutomationMode();
       if (mode !== 'manual' && this._manualClosedDay !== this.todayKey()) {
         const handled = await this.runPrecloseHold(null, {
-          reason: `Tür geschlossen (${check.count} von ${target} Hühnern erkannt)`,
+          reason: this.t('uiReasonDoorClosedCount', { count: check.count, target }),
           lightOn: this.config.precloseLightOn !== false,
           closeWhenAllInside: false,
           initialCheck: check,
@@ -1925,7 +2169,7 @@ class Huehnerkamera extends utils.Adapter {
       }
 
       if (mode !== 'omlet' || !this.config.retryEnabled) {
-        await this.finishFailed(`Nur ${check.count} von ${target} Hühnern im Stall`, check);
+        await this.finishFailed(this.t('uiErrOnlyInside', { count: check.count, target }), check);
         return;
       }
 
@@ -1944,23 +2188,25 @@ class Huehnerkamera extends utils.Adapter {
 
         if (!this.withinRetryWindow()) {
           await this.finishFailed(
-            `Nur ${check.count} von ${target} Hühnern im Stall – Retry-Zeitfenster (${this.config.retryWindowFrom || '?'}–${this.config.retryWindowTo || '?'}) verpasst`,
+            this.t('uiErrRetryWindow', {
+              count: check.count,
+              target,
+              from: this.config.retryWindowFrom || '?',
+              to: this.config.retryWindowTo || '?'
+            }),
             check
           );
           return;
         }
 
         if (this.isNightLockActive() || this._manualClosedDay === this.todayKey()) {
-          await this.finishFailed(
-            `Nur ${check.count} von ${target} Hühnern im Stall – automatisches Öffnen blockiert (Nachtruhe/manuell geschlossen)`,
-            check
-          );
+          await this.finishFailed(this.t('uiErrAutoOpenBlocked', { count: check.count, target }), check);
           return;
         }
 
         const doorControlId = String(this.config.doorControlId || '').trim();
         if (!doorControlId) {
-          await this.finishFailed('Kein Tür-Steuer-Datenpunkt konfiguriert', check);
+          await this.finishFailed(this.t('uiErrNoDoorControl'), check);
           return;
         }
 
@@ -1970,10 +2216,7 @@ class Huehnerkamera extends utils.Adapter {
         const opened = await this.setControl(doorControlId, true, `Retry: öffnen (Versuch ${attempt}/${maxRetries})`);
         if (!opened) {
           await this.setControl(this.config.lightControlId, false);
-          await this.finishFailed(
-            `Nur ${check.count} von ${target} Hühnern im Stall – automatisches Öffnen blockiert (Nachtruhe/manuell geschlossen)`,
-            check
-          );
+          await this.finishFailed(this.t('uiErrAutoOpenBlocked', { count: check.count, target }), check);
           return;
         }
         this._doorOpenedByAdapter = true;
@@ -1989,7 +2232,7 @@ class Huehnerkamera extends utils.Adapter {
           this.markManualClosedToday();
           await this.setControl(this.config.lightControlId, false);
           await this.finishFailed(
-            `Tür wurde manuell geschlossen – bleibt geschlossen (${check.count} von ${target} Hühnern im Stall)`,
+            this.t('uiErrManualClosedStay', { count: check.count, target }),
             check
           );
           return;
@@ -2007,7 +2250,7 @@ class Huehnerkamera extends utils.Adapter {
           return;
         }
         if (!check.ok) {
-          await this.finishFailed(check.error || 'Prüfung fehlgeschlagen', check);
+          await this.finishFailed(check.error || this.t('uiErrCheckFailed'), check);
           return;
         }
         if (check.count === target) {
@@ -2015,13 +2258,13 @@ class Huehnerkamera extends utils.Adapter {
           return;
         }
         if (check.count > target) {
-          await this.finishFailed(`Zählung unplausibel: ${check.count} erkannt, Sollzahl ist ${target}`, check);
+          await this.finishFailed(this.t('uiErrCountImplausible', { count: check.count, target }), check);
           return;
         }
       }
 
       await this.finishFailed(
-        `Nach ${maxRetries} Versuch(en) nur ${check.count ?? '?'} von ${target} Hühnern im Stall`,
+        this.t('uiErrAfterRetries', { max: maxRetries, count: check.count ?? '?', target }),
         check
       );
     } catch (err) {
@@ -2045,7 +2288,7 @@ class Huehnerkamera extends utils.Adapter {
   async performCheck() {
     const host = String(this.config.cameraHost || '').trim();
     if (!host) {
-      return { ok: false, error: 'Keine Kamera-IP konfiguriert', snapshotPath: '' };
+      return { ok: false, error: this.t('uiToastNoCamera'), snapshotPath: '' };
     }
     try {
       const jpeg = await fetchSnapshot({
@@ -2078,7 +2321,7 @@ class Huehnerkamera extends utils.Adapter {
       this.log.error(`Snapshot/Prüfung fehlgeschlagen: ${message}`);
       await this.setStateAsync('info.connection', { val: false, ack: true }).catch(() => {});
       await this.setStateAsync('info.lastError', { val: message, ack: true }).catch(() => {});
-      return { ok: false, error: `Snapshot/Prüfung fehlgeschlagen: ${message}`, snapshotPath: '' };
+      return { ok: false, error: this.t('uiSnapshotCheckError', { message }), snapshotPath: '' };
     }
   }
 
@@ -2090,7 +2333,7 @@ class Huehnerkamera extends utils.Adapter {
         result = await this.callBlablador(jpeg);
       } else {
         if (!this._detector) {
-          const error = `Kein Zählmodell geladen (${this._modelPath || 'model.onnx'} fehlt)`;
+          const error = this.t('uiNoModelLoaded', { path: this._modelPath || 'model.onnx' });
           await this.setStateAsync('info.lastError', { val: error, ack: true });
           return { ok: false, error, snapshotPath };
         }
@@ -2356,11 +2599,11 @@ class Huehnerkamera extends utils.Adapter {
 
   trainingPreconditions() {
     if (!this.config.devTrainingEnabled) {
-      return 'Training ist ein Entwicklungs-Feature – bitte zuerst im Tab „KI & Modell“ aktivieren';
+      return this.t('uiToastTrainingDisabled');
     }
     const ramMB = this.getSystemMemoryMB();
     if (ramMB > 0 && ramMB < MIN_TRAINING_RAM_MB) {
-      return `Zu wenig RAM für Training (${ramMB} MB erkannt, mindestens ${MIN_TRAINING_RAM_MB} MB nötig)`;
+      return this.t('uiToastTrainingRam', { ram: ramMB, min: MIN_TRAINING_RAM_MB });
     }
     return '';
   }
@@ -2416,7 +2659,7 @@ class Huehnerkamera extends utils.Adapter {
       if (code === 0) {
         this.log.info('Trainingsumgebung eingerichtet – Abhängigkeiten installiert');
       } else {
-        const message = `Einrichtung der Trainingsumgebung fehlgeschlagen (Exit-Code ${code}) – Details im Log`;
+        const message = this.t('uiToastSetupFailedExit', { code });
         this.log.error(message);
         await this.setStateAsync('info.lastError', { val: message, ack: true }).catch(() => {});
       }
@@ -2524,7 +2767,10 @@ class Huehnerkamera extends utils.Adapter {
           await fs.promises.copyFile(backupPath, output).catch(() => {});
           await this.loadDetector().catch(() => {});
         }
-        const message = `Modell-Training fehlgeschlagen (Exit-Code ${code})${backupCreated ? ' – vorheriges Modell wiederhergestellt' : ''}`;
+        const message = this.t('uiToastTrainingFailedExit', {
+          code,
+          restored: backupCreated ? this.t('uiToastTrainingRestored') : ''
+        });
         this.log.error(message);
         await this.setStateAsync('info.lastError', { val: message, ack: true }).catch(() => {});
         await this.setStatus('idle');
@@ -2674,7 +2920,7 @@ class Huehnerkamera extends utils.Adapter {
       return;
     }
     this._lightPrecloseHandledDate = dateKey;
-    const reason = `Türschließung per Lichtsensor (Lichtwert ${lightLevel}, Schwelle ${threshold})`;
+    const reason = this.t('uiReasonLightClose', { light: lightLevel, threshold });
     this.log.info(`${reason} erkannt – verhindere Schließung und prüfe Hühner`);
     this.runPrecloseHold(null, {
       reason,
@@ -2761,7 +3007,7 @@ class Huehnerkamera extends utils.Adapter {
       closeMinutes === null || closeMinutes === undefined
         ? ''
         : `${String(Math.floor(closeMinutes / 60)).padStart(2, '0')}:${String(closeMinutes % 60).padStart(2, '0')}`;
-    const reason = opts.reason || `Türschließung um ${closeLabel}`;
+    const reason = opts.reason || this.t('uiReasonScheduledClose', { time: closeLabel });
     const doorControlId = String(this.config.doorControlId || '').trim();
     let restoreModes = null;
     try {
@@ -2821,7 +3067,7 @@ class Huehnerkamera extends utils.Adapter {
         this._precloseHolding = false;
         this._doorOpenedByAdapter = false;
         await this.setStateAsync('info.precloseStatus', { val: 'released', ack: true });
-        await this.finishFailed(`Nachtruhe aktiv – nur ${check.count} von ${target} Hühnern im Stall, Tür bleibt geschlossen`, check);
+        await this.finishFailed(this.t('uiErrNightLockOnly', { count: check.count, target }), check);
         return true;
       }
       const holdMsg = opts.doorClosed
@@ -2841,10 +3087,7 @@ class Huehnerkamera extends utils.Adapter {
         this._precloseHolding = false;
         this._doorOpenedByAdapter = false;
         await this.setStateAsync('info.precloseStatus', { val: 'released', ack: true });
-        await this.finishFailed(
-          `Nur ${check.count} von ${target} Hühnern im Stall – automatisches Öffnen blockiert (Nachtruhe/manuell geschlossen)`,
-          check
-        );
+        await this.finishFailed(this.t('uiErrAutoOpenBlocked', { count: check.count, target }), check);
         return true;
       }
       this._precloseHolding = true;
@@ -2922,7 +3165,12 @@ class Huehnerkamera extends utils.Adapter {
         await this.setStatus('done');
         return true;
       }
-      const message = `${reason}: um ${Math.round(holdMin)} min verzögert, aber nur ${check.ok ? check.count : '?'} von ${target} Hühnern erkannt – Tür jetzt geschlossen`;
+      const message = this.t('uiErrHoldTimeout', {
+        reason,
+        hold: Math.round(holdMin),
+        count: check.ok ? check.count : '?',
+        target
+      });
       this.log.warn(message);
       await this.setStateAsync('info.precloseStatus', { val: 'timeout', ack: true });
       await this.finishFailed(message, check);

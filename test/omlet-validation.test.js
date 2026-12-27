@@ -1,0 +1,83 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert');
+const { OmletController, validateOmletValue } = require('../lib/omlet');
+const { translate } = require('../lib/ui-i18n');
+
+function makeController() {
+  const writes = [];
+  const states = {
+    'huehnerkamera.0.omlet.doortimeopen': '25:00',
+    '0_userdata.0.omlet.Lotta.doortimeopen': '06:30'
+  };
+  const adapter = {
+    namespace: 'huehnerkamera.0',
+    config: { omletEnabled: true, omletToken: 'dummy' },
+    log: { info() {}, warn() {}, error() {}, debug() {} },
+    t: (key, params) => translate('en', key, params),
+    async getStateAsync(id) {
+      return Object.prototype.hasOwnProperty.call(states, id) ? { val: states[id] } : null;
+    },
+    async setStateAsync(id, state) {
+      states[id] = state.val;
+      writes.push({ id, val: state.val, ack: state.ack });
+    },
+    async updateLastErrorHtml() {}
+  };
+  const controller = new OmletController(adapter);
+  controller.autodoorBase = '0_userdata.0.omlet.Lotta';
+  controller.devices.set('device-1', { device: { deviceId: 'device-1' }, base: controller.autodoorBase, type: 'autodoor' });
+  let refreshes = 0;
+  controller.refreshDevice = async () => {
+    refreshes++;
+    return null;
+  };
+  return { controller, states, writes, refreshes: () => refreshes };
+}
+
+test('door times and modes are validated', () => {
+  assert.deepStrictEqual(validateOmletValue('autodoor', 'doortimeopen', '06:30'), { ok: true, value: '06:30' });
+  assert.strictEqual(validateOmletValue('autodoor', 'doortimeclose', '24:00').ok, false);
+  assert.strictEqual(validateOmletValue('autodoor', 'doortimeclose', '7:00').ok, false);
+  assert.strictEqual(validateOmletValue('autodoor', 'doormode', '').ok, false);
+  assert.deepStrictEqual(validateOmletValue('autodoor', 'doormode', 'manual'), { ok: true, value: 'manual' });
+  assert.strictEqual(validateOmletValue('autodoor', 'doormodeopen', 'invalid').ok, false);
+});
+
+test('door light levels and delays enforce numeric ranges', () => {
+  assert.deepStrictEqual(validateOmletValue('autodoor', 'LightLevelopen', '42'), { ok: true, value: 42 });
+  assert.strictEqual(validateOmletValue('autodoor', 'LightLevelopen', '').ok, false);
+  assert.strictEqual(validateOmletValue('autodoor', 'LightLevelclose', 101).ok, false);
+  assert.strictEqual(validateOmletValue('autodoor', 'Delayopen', -1).ok, false);
+  assert.strictEqual(validateOmletValue('autodoor', 'Delayclose', 3601).ok, false);
+  assert.deepStrictEqual(validateOmletValue('autodoor', 'Delayclose', '15'), { ok: true, value: 15 });
+});
+
+test('feeder mode, times and light levels are validated', () => {
+  assert.deepStrictEqual(validateOmletValue('feeder', 'mode', 'time'), { ok: true, value: 'time' });
+  assert.deepStrictEqual(validateOmletValue('feeder', 'mode', 'light'), { ok: true, value: 'light' });
+  assert.strictEqual(validateOmletValue('feeder', 'mode', 'manual').ok, false);
+  assert.strictEqual(validateOmletValue('feeder', 'opentime3', '25:10').ok, false);
+  assert.deepStrictEqual(validateOmletValue('feeder', 'closetime4', '18:45'), { ok: true, value: '18:45' });
+  assert.strictEqual(validateOmletValue('feeder', 'openlightlevel', 101).ok, false);
+  assert.deepStrictEqual(validateOmletValue('feeder', 'closelightlevel', '25'), { ok: true, value: 25 });
+});
+
+test('invalid mirror writes are rejected and restored without reaching the device base', async () => {
+  const fixture = makeController();
+  await fixture.controller.forwardMirrorWrite('huehnerkamera.0.omlet.doortimeopen', { val: '25:00', ack: false });
+  assert.strictEqual(fixture.states['0_userdata.0.omlet.Lotta.doortimeopen'], '06:30');
+  assert.ok(!fixture.writes.some(write => write.id.startsWith('0_userdata.0.omlet.Lotta.')));
+  assert.strictEqual(fixture.states['huehnerkamera.0.omlet.doortimeopen'], '06:30');
+  assert.match(fixture.states['info.lastError'], /Invalid time: 25:00/);
+  assert.strictEqual(fixture.refreshes(), 1);
+});
+
+test('valid mirror writes are forwarded to the device base', async () => {
+  const fixture = makeController();
+  await fixture.controller.forwardMirrorWrite('huehnerkamera.0.omlet.doortimeopen', { val: '07:15', ack: false });
+  assert.strictEqual(fixture.states['0_userdata.0.omlet.Lotta.doortimeopen'], '07:15');
+  assert.ok(fixture.writes.some(write => write.id === '0_userdata.0.omlet.Lotta.doortimeopen' && write.val === '07:15'));
+  assert.strictEqual(fixture.states['huehnerkamera.0.omlet.doortimeopen'], '07:15');
+});

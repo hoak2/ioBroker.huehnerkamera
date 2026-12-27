@@ -17,6 +17,15 @@
           "xl": 12,
           "tooltip": "configHint"
         },
+        "_iConfigHint": {
+          "type": "staticText",
+          "text": "configHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
         "cameraEnabled": {
           "type": "checkbox",
           "label": "cameraEnabled",
@@ -79,6 +88,15 @@
           "lg": 12,
           "xl": 12,
           "hidden": "!data.omletEnabled"
+        },
+        "_iOmletHint": {
+          "type": "staticText",
+          "text": "omletHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "omletToken": {
           "type": "password",
@@ -239,11 +257,17 @@
           "label": "cameraChannel",
           "options": [
             {
-              "label": "101 (Main)",
+              "label": {
+                "en": "101 (Main)",
+                "de": "101 (Hauptstream)"
+              },
               "value": "101"
             },
             {
-              "label": "102 (Sub)",
+              "label": {
+                "en": "102 (Sub)",
+                "de": "102 (Substream)"
+              },
               "value": "102"
             }
           ],
@@ -325,6 +349,15 @@
           "lg": 12,
           "xl": 12
         },
+        "_iCountHint": {
+          "type": "staticText",
+          "text": "cameraCountShortHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
         "infoCountState": {
           "type": "state",
           "oid": "info.countHtml",
@@ -393,6 +426,15 @@
           "lg": 12,
           "xl": 12,
           "tooltip": "countingHint"
+        },
+        "_iCountingMethodHint": {
+          "type": "staticText",
+          "text": "modelSourceHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "countingBackend": {
           "type": "select",
@@ -502,6 +544,15 @@
           "lg": 12,
           "xl": 12
         },
+        "_iModelStatusHint": {
+          "type": "staticText",
+          "text": "modelStatusShortHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
         "infoModelStatusState": {
           "type": "state",
           "oid": "info.modelStatusHtml",
@@ -524,6 +575,15 @@
           "lg": 12,
           "xl": 12,
           "tooltip": "blabladorHint"
+        },
+        "_iBlabladorHint": {
+          "type": "staticText",
+          "text": "blabladorShortHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "blabladorApiKey": {
           "type": "password",
@@ -700,6 +760,15 @@
           "lg": 12,
           "xl": 12,
           "tooltip": "trainingHint"
+        },
+        "_iTrainingHint": {
+          "type": "staticText",
+          "text": "trainingShortHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "devTrainingEnabled": {
           "type": "checkbox",
@@ -889,6 +958,15 @@
           "xl": 12,
           "tooltip": "doorManualHint"
         },
+        "_iDoorManualHint": {
+          "type": "staticText",
+          "text": "doorManualShortHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
         "omlet_door": {
           "type": "state",
           "oid": "omlet.door",
@@ -966,6 +1044,36 @@
           "xl": 12,
           "tooltip": "doorConfigHint"
         },
+        "_iDoorConfigSourceHint": {
+          "type": "staticText",
+          "text": "doorConfigSourceHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "_iDoorConfigImmediateHint": {
+          "type": "staticText",
+          "text": "doorConfigImmediateHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "_iDoorInputError": {
+          "type": "state",
+          "oid": "info.lastErrorHtml",
+          "control": "html",
+          "label": "",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "tooltip": "help_infoLastErrorState"
+        },
         "infoDoorConfigNoticeState": {
           "type": "state",
           "oid": "info.doorConfigNoticeHtml",
@@ -994,7 +1102,8 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omlet_doortimeopen"
+          "tooltip": "help_omlet_doortimeopen",
+          "placeholder": "HH:MM"
         },
         "omlet_doortimeclose": {
           "type": "state",
@@ -1012,7 +1121,8 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omlet_doortimeclose"
+          "tooltip": "help_omlet_doortimeclose",
+          "placeholder": "HH:MM"
         },
         "omlet_doormode": {
           "type": "state",
@@ -1056,43 +1166,49 @@
         "omlet_LightLevelopen": {
           "type": "state",
           "oid": "omlet.LightLevelopen",
-          "control": "input",
+          "control": "number",
           "readOnly": false,
           "label": {
             "en": "Open light level (%)",
-            "de": "Öffnen Lichtwert (%)"
+            "de": "Öffnen: Lichtwert (%)"
           },
           "xs": 12,
           "sm": 12,
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "tooltip": "help_omlet_LightLevelopen",
+          "tooltip": "uiValueImmediate",
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "min": 0,
+          "max": 100,
+          "step": 1
         },
         "omlet_LightLevelclose": {
           "type": "state",
           "oid": "omlet.LightLevelclose",
-          "control": "input",
+          "control": "number",
           "readOnly": false,
           "label": {
             "en": "Close light level (%)",
-            "de": "Schließen Lichtwert (%)"
+            "de": "Schließen: Lichtwert (%)"
           },
           "xs": 12,
           "sm": 12,
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "tooltip": "help_omlet_LightLevelclose",
+          "tooltip": "uiValueImmediate",
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "min": 0,
+          "max": 100,
+          "step": 1
         },
         "omlet_Delayopen": {
           "type": "state",
           "oid": "omlet.Delayopen",
-          "control": "input",
+          "control": "number",
           "readOnly": false,
           "label": {
             "en": "Open delay (seconds)",
@@ -1103,14 +1219,17 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "tooltip": "help_omlet_Delayopen",
+          "tooltip": "uiValueImmediate",
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "min": 0,
+          "max": 3600,
+          "step": 1
         },
         "omlet_Delayclose": {
           "type": "state",
           "oid": "omlet.Delayclose",
-          "control": "input",
+          "control": "number",
           "readOnly": false,
           "label": {
             "en": "Close delay (seconds)",
@@ -1121,9 +1240,12 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "tooltip": "help_omlet_Delayclose",
+          "tooltip": "uiValueImmediate",
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "min": 0,
+          "max": 3600,
+          "step": 1
         }
       },
       "hidden": "!data.omletEnabled || !data.omletAutodoorEnabled"
@@ -1136,6 +1258,15 @@
           "type": "header",
           "size": 5,
           "text": "secAutomationMode",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "_iAutomationModeHint": {
+          "type": "staticText",
+          "text": "automationModeShortHint",
           "xs": 12,
           "sm": 12,
           "md": 12,
@@ -1286,6 +1417,15 @@
           "hidden": "data.automationMode !== 'adapter'",
           "tooltip": "doorRulesHint"
         },
+        "_iDoorRulesSafetyHint": {
+          "type": "staticText",
+          "text": "doorRulesSafetyHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
         "_hEveningRule": {
           "type": "header",
           "size": 4,
@@ -1297,6 +1437,15 @@
           "xl": 12,
           "hidden": "data.automationMode !== 'adapter'",
           "tooltip": "eveningFlowHint"
+        },
+        "_iEveningHint": {
+          "type": "staticText",
+          "text": "eveningFlowShortHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "eveningCloseEnabled": {
           "type": "checkbox",
@@ -1369,6 +1518,15 @@
           "hidden": "data.automationMode !== 'adapter'",
           "tooltip": "morningFlowHint"
         },
+        "_iMorningHint": {
+          "type": "staticText",
+          "text": "morningFlowShortHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
         "morningOpenEnabled": {
           "type": "checkbox",
           "label": "morningOpenEnabled",
@@ -1426,6 +1584,15 @@
           "xl": 12,
           "hidden": "!data.automationMode || data.automationMode === 'manual'",
           "tooltip": "precloseHint"
+        },
+        "_iPrecloseHint": {
+          "type": "staticText",
+          "text": "precloseSafetyHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "precloseHoldEnabled": {
           "type": "checkbox",
@@ -1654,10 +1821,31 @@
           "lg": 12,
           "xl": 12
         },
+        "_iFeederConfigHint": {
+          "type": "staticText",
+          "text": "feederConfigShortHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "_iFeederInputError": {
+          "type": "state",
+          "oid": "info.lastErrorHtml",
+          "control": "html",
+          "label": "",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "tooltip": "help_infoLastErrorState"
+        },
         "omletFeeder_mode": {
           "type": "state",
           "oid": "omletFeeder.mode",
-          "control": "input",
+          "control": "select",
           "readOnly": false,
           "label": {
             "en": "Mode",
@@ -1668,9 +1856,17 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "showEnterButton": true,
-          "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_mode"
+          "tooltip": "help_omletFeeder_mode",
+          "options": [
+            {
+              "label": "uiFeederModeTime",
+              "value": "time"
+            },
+            {
+              "label": "uiFeederModeLight",
+              "value": "light"
+            }
+          ]
         },
         "omletFeeder_opentime1": {
           "type": "state",
@@ -1678,8 +1874,8 @@
           "control": "input",
           "readOnly": false,
           "label": {
-            "en": "Open time 1",
-            "de": "Öffnen Zeit 1"
+            "en": "Open time 1 (HH:MM)",
+            "de": "Öffnungszeit 1 (HH:MM)"
           },
           "xs": 12,
           "sm": 12,
@@ -1688,7 +1884,8 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_opentime1"
+          "tooltip": "help_omletFeeder_opentime1",
+          "placeholder": "HH:MM"
         },
         "omletFeeder_closetime1": {
           "type": "state",
@@ -1696,8 +1893,8 @@
           "control": "input",
           "readOnly": false,
           "label": {
-            "en": "Close time 1",
-            "de": "Schließen Zeit 1"
+            "en": "Close time 1 (HH:MM)",
+            "de": "Schließzeit 1 (HH:MM)"
           },
           "xs": 12,
           "sm": 12,
@@ -1706,7 +1903,8 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_closetime1"
+          "tooltip": "help_omletFeeder_closetime1",
+          "placeholder": "HH:MM"
         },
         "omletFeeder_opentime2": {
           "type": "state",
@@ -1714,8 +1912,8 @@
           "control": "input",
           "readOnly": false,
           "label": {
-            "en": "Open time 2",
-            "de": "Öffnen Zeit 2"
+            "en": "Open time 2 (HH:MM)",
+            "de": "Öffnungszeit 2 (HH:MM)"
           },
           "xs": 12,
           "sm": 12,
@@ -1724,7 +1922,8 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_opentime2"
+          "tooltip": "help_omletFeeder_opentime2",
+          "placeholder": "HH:MM"
         },
         "omletFeeder_closetime2": {
           "type": "state",
@@ -1732,8 +1931,8 @@
           "control": "input",
           "readOnly": false,
           "label": {
-            "en": "Close time 2",
-            "de": "Schließen Zeit 2"
+            "en": "Close time 2 (HH:MM)",
+            "de": "Schließzeit 2 (HH:MM)"
           },
           "xs": 12,
           "sm": 12,
@@ -1742,7 +1941,8 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_closetime2"
+          "tooltip": "help_omletFeeder_closetime2",
+          "placeholder": "HH:MM"
         },
         "omletFeeder_opentime3": {
           "type": "state",
@@ -1750,8 +1950,8 @@
           "control": "input",
           "readOnly": false,
           "label": {
-            "en": "Open time 3",
-            "de": "Öffnen Zeit 3"
+            "en": "Open time 3 (HH:MM)",
+            "de": "Öffnungszeit 3 (HH:MM)"
           },
           "xs": 12,
           "sm": 12,
@@ -1760,7 +1960,8 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_opentime3"
+          "tooltip": "help_omletFeeder_opentime3",
+          "placeholder": "HH:MM"
         },
         "omletFeeder_closetime3": {
           "type": "state",
@@ -1768,8 +1969,8 @@
           "control": "input",
           "readOnly": false,
           "label": {
-            "en": "Close time 3",
-            "de": "Schließen Zeit 3"
+            "en": "Close time 3 (HH:MM)",
+            "de": "Schließzeit 3 (HH:MM)"
           },
           "xs": 12,
           "sm": 12,
@@ -1778,7 +1979,8 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_closetime3"
+          "tooltip": "help_omletFeeder_closetime3",
+          "placeholder": "HH:MM"
         },
         "omletFeeder_opentime4": {
           "type": "state",
@@ -1786,8 +1988,8 @@
           "control": "input",
           "readOnly": false,
           "label": {
-            "en": "Open time 4",
-            "de": "Öffnen Zeit 4"
+            "en": "Open time 4 (HH:MM)",
+            "de": "Öffnungszeit 4 (HH:MM)"
           },
           "xs": 12,
           "sm": 12,
@@ -1796,7 +1998,8 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_opentime4"
+          "tooltip": "help_omletFeeder_opentime4",
+          "placeholder": "HH:MM"
         },
         "omletFeeder_closetime4": {
           "type": "state",
@@ -1804,8 +2007,8 @@
           "control": "input",
           "readOnly": false,
           "label": {
-            "en": "Close time 4",
-            "de": "Schließen Zeit 4"
+            "en": "Close time 4 (HH:MM)",
+            "de": "Schließzeit 4 (HH:MM)"
           },
           "xs": 12,
           "sm": 12,
@@ -1814,7 +2017,8 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_closetime4"
+          "tooltip": "help_omletFeeder_closetime4",
+          "placeholder": "HH:MM"
         },
         "omletFeeder_openlightlevel": {
           "type": "state",
@@ -1823,14 +2027,17 @@
           "readOnly": false,
           "label": {
             "en": "Open light level",
-            "de": "Öffnen Lichtwert"
+            "de": "Öffnen: Lichtwert"
           },
           "xs": 12,
           "sm": 12,
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "tooltip": "help_omletFeeder_openlightlevel"
+          "tooltip": "uiValueImmediate",
+          "min": 0,
+          "max": 100,
+          "step": 1
         },
         "omletFeeder_closelightlevel": {
           "type": "state",
@@ -1839,14 +2046,17 @@
           "readOnly": false,
           "label": {
             "en": "Close light level",
-            "de": "Schließen Lichtwert"
+            "de": "Schließen: Lichtwert"
           },
           "xs": 12,
           "sm": 12,
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "tooltip": "help_omletFeeder_closelightlevel"
+          "tooltip": "uiValueImmediate",
+          "min": 0,
+          "max": 100,
+          "step": 1
         }
       },
       "hidden": "!data.omletEnabled || !data.omletFeederEnabled"
@@ -1865,6 +2075,15 @@
           "lg": 12,
           "xl": 12,
           "tooltip": "notificationsHint"
+        },
+        "_iNotificationsHint": {
+          "type": "staticText",
+          "text": "notificationsShortHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
         "notifyOnSuccess": {
           "type": "checkbox",
