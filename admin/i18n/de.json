@@ -284,5 +284,6 @@
   "configHint": "Weitere Einstellungen folgen in den freigeschalteten Tabs.",
   "secDataset": "Trainingsdaten sammeln",
   "secNotifications": "Benachrichtigungen ℹ️",
-  "help_infoOmletDetailsState": "Fahre mit der Maus über „Gerätedetails“, um Firmware, Betriebszeit, letzte Verbindung/Öffnung/Schließung, Stromversorgung, Geräte-ID und WLAN-Infos zu sehen."
+  "help_infoOmletDetailsState": "Fahre mit der Maus über „Gerätedetails“, um Lichtwert, Firmware, Betriebszeit, letzte Verbindung/Öffnung/Schließung, Stromversorgung, Geräte-ID und WLAN-Infos zu sehen.",
+  "help_infoOmletCardState": "Statuskarte der Omlet-Autodoor: Gerätename, Strom/WLAN/Batterie, Türstatus, Lichtstatus, Türfehler und letztes Türereignis."
 }

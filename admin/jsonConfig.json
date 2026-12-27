@@ -924,97 +924,17 @@
       "type": "panel",
       "label": "tabDoor",
       "items": {
-        "_hDoorStatus": {
-          "type": "header",
-          "size": 5,
-          "text": "secStatus",
+        "infoOmletCardState": {
+          "type": "state",
+          "oid": "info.omletCardHtml",
+          "control": "html",
+          "label": "",
           "xs": 12,
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
-        },
-        "omlet_doorstate": {
-          "type": "state",
-          "oid": "omlet.doorstate",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Door state",
-            "de": "Türstatus"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_omlet_doorstate"
-        },
-        "omlet_doorfault": {
-          "type": "state",
-          "oid": "omlet.doorfault",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Door fault",
-            "de": "Türfehler"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_omlet_doorfault"
-        },
-        "omlet_currentlightlevel": {
-          "type": "state",
-          "oid": "omlet.currentlightlevel",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Current light level",
-            "de": "Aktueller Lichtwert"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_omlet_currentlightlevel"
-        },
-        "omlet_battery": {
-          "type": "state",
-          "oid": "omlet.battery",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Battery",
-            "de": "Batterie"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_omlet_battery"
-        },
-        "omlet_connected": {
-          "type": "state",
-          "oid": "omlet.connected",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "WiFi connected",
-            "de": "WLAN verbunden"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "trueText": "✓",
-          "falseText": "✗",
-          "tooltip": "help_omlet_connected"
+          "xl": 12,
+          "tooltip": "help_infoOmletCardState"
         },
         "infoOmletDetailsState": {
           "type": "state",

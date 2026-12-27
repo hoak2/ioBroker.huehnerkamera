@@ -67,6 +67,7 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 | `info.doorHistoryHtml` | string | kompakte Hover-Anzeige der letzten Türereignisse |
 | `info.omletDetailsHtml` | string | kompakte Hover-Anzeige der Omlet-Gerätedetails |
 | `info.lastErrorHtml` | string | Fehleranzeige im Kamera-Tab (HTML) |
+| `info.omletCardHtml` | string | Omlet-Autodoor-Statuskarte (HTML) |
 ## Omlet-Controller & eigene Türregeln (optional)
 
 - **Tab „Allgemein → Omlet-Verbindung“:** integrierter Omlet-Controller (Autodoor + Feeder) als Ersatz für das ioBroker-JavaScript. Behält die States unter `0_userdata.0.omlet.<Gerät>`. Token, Base-URL, Basis-DP und Polling-Intervall sind konfigurierbar. Bei Aktivierung das alte Script deaktivieren.
@@ -275,16 +276,10 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 > Sichtbarkeit: `!data.omletEnabled || !data.omletAutodoorEnabled`
 
-#### Autodoor-Status (nur lesend)
-
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
-| Türstatus | `omlet_doorstate` | state | Anzeige (`omlet.doorstate`) | Aktueller Türstatus der Omlet-Autodoor (z. B. open/closed). |
-| Türfehler | `omlet_doorfault` | state | Anzeige (`omlet.doorfault`) | Gemeldeter Türfehler der Autodoor (z. B. blockiert). |
-| Aktueller Lichtwert | `omlet_currentlightlevel` | state | Anzeige (`omlet.currentlightlevel`) | Aktueller Lichtwert des Türsensors (für Lichtregeln). |
-| Batterie | `omlet_battery` | state | Anzeige (`omlet.battery`) | Batteriestand/Spannung der Autodoor. |
-| WLAN verbunden | `omlet_connected` | state | Anzeige (`omlet.connected`) | Ob die Autodoor mit dem WLAN verbunden ist. |
-| Gerätedetails (Hover-Popup) | `infoOmletDetailsState` | state | Anzeige (`info.omletDetailsHtml`) | Fahre mit der Maus über „Gerätedetails“, um Firmware, Betriebszeit, letzte Verbindung/Öffnung/Schließung, Stromversorgung, Geräte-ID und WLAN-Infos zu sehen. |
+| Omlet-Autodoor-Statuskarte | `infoOmletCardState` | state | Anzeige (`info.omletCardHtml`) | Statuskarte der Omlet-Autodoor: Gerätename, Strom/WLAN/Batterie, Türstatus, Lichtstatus, Türfehler und letztes Türereignis. |
+| Gerätedetails (Hover-Popup) | `infoOmletDetailsState` | state | Anzeige (`info.omletDetailsHtml`) | Fahre mit der Maus über „Gerätedetails“, um Lichtwert, Firmware, Betriebszeit, letzte Verbindung/Öffnung/Schließung, Stromversorgung, Geräte-ID und WLAN-Infos zu sehen. |
 
 #### Autodoor-Steuerung
 

@@ -228,6 +228,13 @@ const STATE_DEFINITIONS = {
     read: true,
     write: false
   },
+  'info.omletCardHtml': {
+    name: 'Omlet-Autodoor-Karte (HTML)',
+    type: 'string',
+    role: 'html',
+    read: true,
+    write: false
+  },
   'info.omletDetailsHtml': {
     name: 'Omlet-Gerätedetails (Hover)',
     type: 'string',
@@ -394,6 +401,7 @@ const INITIAL_VALUES = {
   'info.nextAction': '',
   'info.doorHistory': '',
   'info.doorHistoryHtml': '',
+  'info.omletCardHtml': '',
   'info.omletDetailsHtml': '',
   'info.lastErrorHtml': '',
   'info.lastDoorOpen': '',
@@ -918,12 +926,70 @@ class Huehnerkamera extends utils.Adapter {
       .replace(/"/g, '&quot;');
   }
 
+  async updateOmletCardHtml() {
+    const get = async id => {
+      const st = await this.getStateAsync(id).catch(() => null);
+      return st && st.val !== undefined && st.val !== null ? st.val : '';
+    };
+    const [doorState, doorFault, lightState, battery, connected] = await Promise.all([
+      get('omlet.doorstate'),
+      get('omlet.doorfault'),
+      get('omlet.light'),
+      get('omlet.battery'),
+      get('omlet.connected')
+    ]);
+    let name = 'Omlet Autodoor';
+    if (this._omlet && this._omlet.devices) {
+      for (const entry of this._omlet.devices.values()) {
+        if (entry.type === 'autodoor' && entry.device && entry.device.name) {
+          name = String(entry.device.name);
+          break;
+        }
+      }
+    }
+    const doorRaw = String(doorState || '').toLowerCase();
+    const isOpen = doorRaw === 'open';
+    const isClosed = doorRaw === 'closed';
+    const doorLabel = isClosed ? 'Geschlossen' : isOpen ? 'Geöffnet' : doorRaw || 'Unbekannt';
+    const doorColor = isClosed ? '#2e5d3a' : isOpen ? '#e07b00' : '#9e9e9e';
+    const lightOn = lightState === true || String(lightState).toLowerCase() === 'on' || String(lightState) === '1';
+    const lightLabel = lightOn ? 'Licht an' : 'Licht aus';
+    const batteryText = battery !== '' ? `🔋 ${battery}%` : '';
+    const wifiText = connected === true || String(connected) === '1' || String(connected).toLowerCase() === 'true' ? '📶' : '📵';
+    const plugText = '🔌';
+    const faultText = doorFault && String(doorFault).toLowerCase() !== 'none' ? String(doorFault) : '';
+    const last = this._doorHistory.length ? this._doorHistory[this._doorHistory.length - 1] : null;
+    let lastEvent = '';
+    if (last) {
+      const d = new Date(last.ts);
+      const p = n => String(n).padStart(2, '0');
+      const label = last.state === 'open' ? 'Geöffnet' : 'Geschlossen';
+      lastEvent = `${p(d.getHours())}:${p(d.getMinutes())}: ${label}${last.reason ? ` (${last.reason})` : ''}`;
+    }
+    const html =
+      '<div style="border:1px solid rgba(0,0,0,0.12);border-radius:14px;padding:16px 18px;background:#fff;color:#1f2d24;width:520px;max-width:100%;box-sizing:border-box">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px">' +
+      `<div style="font-size:19px;font-weight:700">${this.htmlEscape(name)}</div>` +
+      `<div style="font-size:18px;display:flex;gap:10px;align-items:center;white-space:nowrap">${plugText} ${wifiText} ${batteryText}</div>` +
+      '</div>' +
+      '<div style="display:flex;align-items:center;gap:10px;font-size:26px;font-weight:700;margin-bottom:10px">' +
+      `<span style="display:inline-block;width:18px;height:18px;border-radius:3px;background:${doorColor};flex:0 0 auto"></span>${doorLabel}` +
+      '</div>' +
+      `<div style="display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;color:#4b4038;margin-bottom:12px">💡 ${lightLabel}</div>` +
+      (faultText ? `<div style="font-size:14px;font-weight:700;color:#c62828;margin-bottom:10px">Türfehler: ${this.htmlEscape(faultText)}</div>` : '') +
+      (lastEvent
+        ? `<div style="display:flex;align-items:center;gap:10px;background:#f1efe8;border-radius:10px;padding:10px 12px;font-size:14px;color:#3b4a3f">🔔 <span>${this.htmlEscape(lastEvent)}</span></div>`
+        : '') +
+      '</div>';
+    await this.setStateAsync('info.omletCardHtml', { val: html, ack: true }).catch(() => {});
+  }
+
   async updateOmletDetailsHtml() {
     const get = async id => {
       const st = await this.getStateAsync(id).catch(() => null);
       return st && st.val !== undefined && st.val !== null ? st.val : '';
     };
-    const [firmware, uptime, lastConnected, powerSource, deviceId, ssid, wifi, lastOpen, lastClose] = await Promise.all([
+    const [firmware, uptime, lastConnected, powerSource, deviceId, ssid, wifi, lastOpen, lastClose, lightLevel] = await Promise.all([
       get('omlet.firmware'),
       get('omlet.uptime'),
       get('omlet.lastconnected'),
@@ -932,9 +998,11 @@ class Huehnerkamera extends utils.Adapter {
       get('omlet.ssid'),
       get('omlet.wifi'),
       get('omlet.lastopentime'),
-      get('omlet.lastclosetime')
+      get('omlet.lastclosetime'),
+      get('omlet.currentlightlevel')
     ]);
     const lines = [];
+    if (lightLevel !== '') lines.push(`Aktueller Lichtwert: ${lightLevel}`);
     if (firmware) lines.push(`Firmware: ${firmware}`);
     if (uptime !== '' && Number.isFinite(Number(uptime))) {
       const sec = Math.max(0, Number(uptime));
@@ -1225,6 +1293,7 @@ class Huehnerkamera extends utils.Adapter {
     await this.setStateAsync('info.nextAction', { val: nextAction, ack: true }).catch(() => {});
     await this.setStateAsync('info.precloseStatusText', { val: statusText, ack: true }).catch(() => {});
     await this.setStateAsync('info.doorHistoryHtml', { val: this.formatDoorHistoryHtml(), ack: true }).catch(() => {});
+    await this.updateOmletCardHtml().catch(() => {});
     await this.updateOmletDetailsHtml().catch(() => {});
     await this.updateLastErrorHtml().catch(() => {});
     await this.updateLastDoorTimes().catch(() => {});

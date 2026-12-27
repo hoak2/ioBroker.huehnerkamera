@@ -284,5 +284,6 @@
   "configHint": "Further settings are in the unlocked tabs.",
   "secDataset": "Collect training data",
   "secNotifications": "Notifications ℹ️",
-  "help_infoOmletDetailsState": "Hover over “Gerätedetails” to see firmware, uptime, last connection/open/close, power source, device ID and Wi-Fi info."
+  "help_infoOmletDetailsState": "Hover over “Gerätedetails” to see light level, firmware, uptime, last connection/open/close, power source, device ID and Wi-Fi info.",
+  "help_infoOmletCardState": "Status card of the Omlet Autodoor: device name, power/Wi-Fi/battery, door state, light state, door fault and last door event."
 }
