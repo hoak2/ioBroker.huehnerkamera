@@ -69,6 +69,7 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 | `info.lastErrorHtml` | string | Fehleranzeige im Kamera-Tab (HTML) |
 | `info.omletCardHtml` | string | Omlet-Autodoor-Statuskarte (HTML) |
 | `info.modelStatusHtml` | string | kompakte Modellstatus-Anzeige (HTML) |
+| `info.automationCardHtml` | string | Statuskarte der Automatisierung (HTML) |
 ## Omlet-Controller & eigene Türregeln (optional)
 
 - **Tab „Allgemein → Omlet-Verbindung“:** integrierter Omlet-Controller (Autodoor + Feeder) als Ersatz für das ioBroker-JavaScript. Behält die States unter `0_userdata.0.omlet.<Gerät>`. Token, Base-URL, Basis-DP und Polling-Intervall sind konfigurierbar. Bei Aktivierung das alte Script deaktivieren.
@@ -308,28 +309,8 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
-| Automatik-Modus | `automationMode` | select | wird beim Start aus alter Konfiguration abgeleitet | Legt fest, wer die Tür automatisch steuert. Adapter-Automatik: eigene Licht-/Zeitregeln, Omlet-Tür-Automatik wird auf manuell gestellt. Omlet-Automatik + Sicherung: Omlet bleibt Herr der Tür, der Adapter prüft vor/nach dem Schließen und kann Retry ausführen. Nur manuell: keine automatische Tür-/Lichtsteuerung. |
-
-#### Status & nächste Aktion
-
-| Feld | Key | Typ | Standard | Beschreibung |
-|---|---|---|---|---|
-| Verzögerungsstatus | `infoPrecloseStatusTextState` | state | Anzeige (`info.precloseStatusText`) | Verständlicher Status der Schließverzögerung (z. B. bereit, prüft Hühner, Tür wird offen gehalten). |
-| Nächste Aktion | `infoAutomationNextActionState` | state | Anzeige (`info.nextAction`) | Zeigt, welche Aktion als Nächstes geplant ist bzw. gerade läuft. |
-
-#### Lichtwert
-
-| Feld | Key | Typ | Standard | Beschreibung |
-|---|---|---|---|---|
-| Aktuell | `infoLightLevelSummaryState` | state | Anzeige (`info.lightLevelSummary`) | Aktueller Lichtwert in Prozent, Rohwert und Quelle in einer Zeile. |
-
-#### Letzte Öffnungs-/Schließzeiten
-
-| Feld | Key | Typ | Standard | Beschreibung |
-|---|---|---|---|---|
-| Zuletzt geöffnet | `infoLastDoorOpenState` | state | Anzeige (`info.lastDoorOpen`) | Zuletzt bekannte Öffnungszeit der Tür (aus Omlet bzw. Ereignisverlauf). |
-| Zuletzt geschlossen | `infoLastDoorCloseState` | state | Anzeige (`info.lastDoorClose`) | Zuletzt bekannte Schließzeit der Tür (aus Omlet bzw. Ereignisverlauf). |
-| Letzte Türereignisse (Hover-Popup) | `infoDoorHistoryState` | state | Anzeige (`info.doorHistoryHtml`) | Fahre mit der Maus über „Letzte Türereignisse“, um die letzten bis zu 8 Öffnungs-/Schließereignisse mit Datum, Uhrzeit und Auslöser zu sehen. |
+| Modus | `automationMode` | select | wird beim Start aus alter Konfiguration abgeleitet | Legt fest, wer die Tür automatisch steuert. Adapter-Automatik: eigene Licht-/Zeitregeln, Omlet-Tür-Automatik wird auf manuell gestellt. Omlet-Automatik + Sicherung: Omlet bleibt Herr der Tür, der Adapter prüft vor/nach dem Schließen und kann Retry ausführen. Nur manuell: keine automatische Tür-/Lichtsteuerung. |
+| Automatisierungs-Statuskarte | `infoAutomationCardState` | state | Anzeige (`info.automationCardHtml`) | Statuskarte: aktiver Modus, Verzögerungsstatus, nächste Aktion, Lichtwert sowie letzte Öffnungs-/Schließzeiten inkl. Hover-Historie. |
 
 #### Retry
 

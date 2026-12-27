@@ -252,8 +252,8 @@
   "help_lightLevelSource": "Source of the light level for door rules, light-sensor closing and manual close detection: built-in Omlet light sensor (0–100%) or a custom ioBroker datapoint (scaled to 0–100% via “Max value at 100%”).",
   "lightLevelExternalMax": "External max value at 100% (e.g. 1000 lux)",
   "help_lightLevelExternalMax": "Raw value of the external sensor corresponding to 100% (e.g. 1000 for a lux sensor). Converted linearly to 0–100% and capped at 100%; 0 maps to 0%.",
-  "secAutomationMode": "Automation mode",
-  "automationMode": "Automation mode",
+  "secAutomationMode": "Automation",
+  "automationMode": "Mode",
   "automationModeAdapter": "Adapter automation (rules control door, Omlet set to manual)",
   "automationModeOmlet": "Omlet automation + safety (preclose/retry)",
   "automationModeManual": "Manual only (no automation)",
@@ -290,5 +290,6 @@
   "help_refreshAction": "Immediately requests the current device status from Omlet.",
   "help_omlet_doormode": "Shared mode for opening and closing: Manual = only on command, light sensor = automatically at the configured light level, schedule = at the fixed open/close time. Always sets open and close mode together.",
   "help_infoDoorConfigNoticeState": "Shows whether the Omlet configuration is currently active or inactive depending on the automation mode.",
-  "help_infoModelStatusState": "Compact model status: loaded, version, recognition rate, Blablador agreement and checks."
+  "help_infoModelStatusState": "Compact model status: loaded, version, recognition rate, Blablador agreement and checks.",
+  "help_infoAutomationCardState": "Status card: active mode, hold status, next action, light level and recent open/close times incl. hover history."
 }

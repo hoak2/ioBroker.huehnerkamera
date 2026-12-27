@@ -252,8 +252,8 @@
   "help_lightLevelSource": "Woher der Lichtwert für Türregeln, Lichtsensor-Schließung und manuelle Schließung kommt: integrierter Omlet-Lichtsensor (0–100 %) oder ein eigener ioBroker-Datenpunkt (wird über „Maximalwert bei 100 %“ auf 0–100 % skaliert).",
   "lightLevelExternalMax": "Externer Maximalwert bei 100 % (z. B. 1000 lux)",
   "help_lightLevelExternalMax": "Rohwert des externen Sensors, der 100 % entspricht (z. B. 1000 bei einem Lux-Sensor). Der Wert wird linear auf 0–100 % umgerechnet und bei 100 % begrenzt; 0 entspricht 0 %.",
-  "secAutomationMode": "Automatik-Modus",
-  "automationMode": "Automatik-Modus",
+  "secAutomationMode": "Automatik",
+  "automationMode": "Modus",
   "automationModeAdapter": "Adapter-Automatik (Regeln steuern Tür, Omlet auf manuell)",
   "automationModeOmlet": "Omlet-Automatik + Sicherung (Preclose/Retry)",
   "automationModeManual": "Nur manuell (keine Automatik)",
@@ -290,5 +290,6 @@
   "help_refreshAction": "Fragt den aktuellen Gerätestatus sofort bei Omlet ab.",
   "help_omlet_doormode": "Gemeinsamer Modus für Öffnen und Schließen: Manuell = nur auf Befehl, Lichtsensor = automatisch ab eingestelltem Lichtwert, Zeitplan = zur festen Öffnungs-/Schließzeit. Setzt Öffnungs- und Schließmodus immer zusammen.",
   "help_infoDoorConfigNoticeState": "Zeigt je nach Automatik-Modus an, ob die Omlet-Konfiguration aktuell aktiv oder inaktiv ist.",
-  "help_infoModelStatusState": "Kompakte Modellstatus-Anzeige: geladen, Version, Erkennungsrate, Blablador-Übereinstimmung und Prüfungen."
+  "help_infoModelStatusState": "Kompakte Modellstatus-Anzeige: geladen, Version, Erkennungsrate, Blablador-Übereinstimmung und Prüfungen.",
+  "help_infoAutomationCardState": "Statuskarte: aktiver Modus, Verzögerungsstatus, nächste Aktion, Lichtwert sowie letzte Öffnungs-/Schließzeiten inkl. Hover-Historie."
 }

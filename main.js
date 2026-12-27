@@ -249,6 +249,13 @@ const STATE_DEFINITIONS = {
     read: true,
     write: false
   },
+  'info.automationCardHtml': {
+    name: 'Automatisierungs-Statuskarte (HTML)',
+    type: 'string',
+    role: 'html',
+    read: true,
+    write: false
+  },
   'info.omletDetailsHtml': {
     name: 'Omlet-Gerätedetails (Hover)',
     type: 'string',
@@ -418,6 +425,7 @@ const INITIAL_VALUES = {
   'info.omletCardHtml': '',
   'info.doorConfigNoticeHtml': '',
   'info.modelStatusHtml': '',
+  'info.automationCardHtml': '',
   'info.omletDetailsHtml': '',
   'info.lastErrorHtml': '',
   'info.lastDoorOpen': '',
@@ -1217,6 +1225,59 @@ class Huehnerkamera extends utils.Adapter {
     await this.updateLastDoorTimes().catch(() => {});
   }
 
+  async updateAutomationCardHtml(modeLabel, statusText, nextAction) {
+    const get = async id => {
+      const st = await this.getStateAsync(id).catch(() => null);
+      return st && st.val !== undefined && st.val !== null ? String(st.val) : '';
+    };
+    const [lightSummary, lastOpen, lastClose] = await Promise.all([
+      get('info.lightLevelSummary'),
+      get('info.lastDoorOpen'),
+      get('info.lastDoorClose')
+    ]);
+    const statusRaw = await get('info.precloseStatus');
+    const styleMap = {
+      holding: ['#e65100', '#fff3e0'],
+      checking: ['#0d47a1', '#e3f2fd'],
+      timeout: ['#c62828', '#ffebee'],
+      error: ['#c62828', '#ffebee'],
+      released: ['#2e7d32', '#e8f5e9'],
+      idle: ['#2e7d32', '#e8f5e9']
+    };
+    const [statusColor, statusBg] = styleMap[statusRaw] || ['#455a64', '#eceff1'];
+    const nextIsNotice = /manuell geschlossen|nachtruhe/i.test(nextAction);
+    const nextStyle = nextIsNotice
+      ? 'background:#fff8e1;border:1px solid #ffe08a;color:#5c4300;border-radius:8px;padding:9px 11px;'
+      : 'background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.08);border-radius:8px;padding:9px 11px;color:#1f2d24;';
+    const entries = this._doorHistory.slice().reverse();
+    const histLines = entries.map(e => {
+      const d = new Date(e.ts);
+      const p = n => String(n).padStart(2, '0');
+      const label = e.state === 'open' ? 'geöffnet' : 'geschlossen';
+      return `${p(d.getDate())}.${p(d.getMonth() + 1)}. ${p(d.getHours())}:${p(d.getMinutes())} ${label}${e.reason ? ` (${e.reason})` : ''}`;
+    });
+    const histTitle = histLines.map(l => this.htmlEscape(l)).join('&#10;');
+    const histLink = entries.length
+      ? `<span title="${histTitle}" style="cursor:help;border-bottom:1px dotted rgba(0,0,0,0.4)">Türereignisse (${entries.length}) ⓘ</span>`
+      : '<span>Türereignisse: keine</span>';
+    const html =
+      '<div style="border:1px solid rgba(0,0,0,0.12);border-radius:14px;padding:14px 16px;background:#fff;color:#1f2d24;max-width:820px;box-sizing:border-box">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">' +
+      `<div style="font-size:15px;font-weight:700">${this.htmlEscape(modeLabel)}</div>` +
+      `<div style="font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:${statusBg};color:${statusColor};white-space:nowrap">Status: ${this.htmlEscape(statusText)}</div>` +
+      '</div>' +
+      `<div style="display:flex;gap:8px;align-items:flex-start;font-size:14px;font-weight:600;line-height:1.4;margin-bottom:10px;${nextStyle}">` +
+      `<span>⏭️</span><span>${this.htmlEscape(nextAction)}</span></div>` +
+      `<div style="font-size:13px;color:rgba(0,0,0,0.72);margin-bottom:6px">💡 ${this.htmlEscape(lightSummary || 'Lichtwert: –')}</div>` +
+      '<div style="display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:rgba(0,0,0,0.72)">' +
+      `<span>Zuletzt geöffnet: <b>${this.htmlEscape(lastOpen || '–')}</b></span>` +
+      `<span>Zuletzt geschlossen: <b>${this.htmlEscape(lastClose || '–')}</b></span>` +
+      histLink +
+      '</div>' +
+      '</div>';
+    await this.setStateAsync('info.automationCardHtml', { val: html, ack: true }).catch(() => {});
+  }
+
   async statusLoop() {
     while (!this._shuttingDown) {
       await this.sleep(15000);
@@ -1370,6 +1431,7 @@ class Huehnerkamera extends utils.Adapter {
     await this.updateOmletDetailsHtml().catch(() => {});
     await this.updateLastErrorHtml().catch(() => {});
     await this.updateLastDoorTimes().catch(() => {});
+    await this.updateAutomationCardHtml(modeLabel, statusText, nextAction).catch(() => {});
   }
 
   async checkCameraConnectionOnStart() {

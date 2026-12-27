@@ -1166,119 +1166,9 @@
           "xl": 6,
           "tooltip": "help_automationMode"
         },
-        "_hAutomationStatus": {
-          "type": "header",
-          "size": 5,
-          "text": "secAutomationStatus",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "infoPrecloseStatusTextState": {
+        "infoAutomationCardState": {
           "type": "state",
-          "oid": "info.precloseStatusText",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Hold status",
-            "de": "Verzögerungsstatus"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoPrecloseStatusTextState"
-        },
-        "infoAutomationNextActionState": {
-          "type": "state",
-          "oid": "info.nextAction",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Next action",
-            "de": "Nächste Aktion"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "tooltip": "help_infoAutomationNextActionState"
-        },
-        "_hStatusLight": {
-          "type": "header",
-          "size": 4,
-          "text": "secStatusLight",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "infoLightLevelSummaryState": {
-          "type": "state",
-          "oid": "info.lightLevelSummary",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Current",
-            "de": "Aktuell"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "tooltip": "help_infoLightLevelSummaryState"
-        },
-        "_hStatusHistory": {
-          "type": "header",
-          "size": 4,
-          "text": "secStatusHistory",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "infoLastDoorOpenState": {
-          "type": "state",
-          "oid": "info.lastDoorOpen",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Last opened",
-            "de": "Zuletzt geöffnet"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoLastDoorOpenState"
-        },
-        "infoLastDoorCloseState": {
-          "type": "state",
-          "oid": "info.lastDoorClose",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Last closed",
-            "de": "Zuletzt geschlossen"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoLastDoorCloseState"
-        },
-        "infoDoorHistoryState": {
-          "type": "state",
-          "oid": "info.doorHistoryHtml",
+          "oid": "info.automationCardHtml",
           "control": "html",
           "label": "",
           "xs": 12,
@@ -1286,7 +1176,7 @@
           "md": 12,
           "lg": 12,
           "xl": 12,
-          "tooltip": "help_infoDoorHistoryState"
+          "tooltip": "help_infoAutomationCardState"
         },
         "_hRetry": {
           "type": "header",
