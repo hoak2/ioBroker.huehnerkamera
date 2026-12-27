@@ -14,7 +14,8 @@
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "tooltip": "configHint"
         },
         "cameraEnabled": {
           "type": "checkbox",
@@ -173,18 +174,6 @@
           "xl": 4,
           "hidden": "!data.omletEnabled || !data.omletAutodoorEnabled || data.lightLevelSource !== 'external'",
           "tooltip": "help_lightLevelExternalMax"
-        },
-        "configHint": {
-          "type": "staticText",
-          "label": {
-            "en": "Further settings are in the unlocked tabs.",
-            "de": "Weitere Einstellungen folgen in den freigeschalteten Tabs."
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
         }
       }
     },
@@ -375,30 +364,16 @@
           "tooltip": "help_checkDelayMin",
           "newLine": true
         },
-        "_hStatus": {
-          "type": "header",
-          "size": 5,
-          "text": "secStatus",
+        "infoLastErrorState": {
+          "type": "state",
+          "oid": "info.lastErrorHtml",
+          "control": "html",
+          "label": "",
           "xs": 12,
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
-        },
-        "infoLastErrorState": {
-          "type": "state",
-          "oid": "info.lastError",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Last error",
-            "de": "Letzter Fehler"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
+          "xl": 12,
           "tooltip": "help_infoLastErrorState"
         }
       },
@@ -416,7 +391,8 @@
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "tooltip": "countingHint"
         },
         "countingBackend": {
           "type": "select",
@@ -437,15 +413,6 @@
           "lg": 4,
           "xl": 4,
           "tooltip": "help_countingBackend"
-        },
-        "countingHint": {
-          "type": "staticText",
-          "label": "countingHint",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
         },
         "_hLocalModel": {
           "type": "header",
@@ -625,16 +592,8 @@
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
-        },
-        "blabladorHint": {
-          "type": "staticText",
-          "label": "blabladorHint",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "tooltip": "blabladorHint"
         },
         "blabladorApiKey": {
           "type": "password",
@@ -715,6 +674,92 @@
           "xl": 4,
           "tooltip": "help_blabladorMinSpacingSec"
         },
+        "_hDataset": {
+          "type": "header",
+          "size": 5,
+          "text": "secDataset",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "collectSnapshots": {
+          "type": "checkbox",
+          "label": "collectSnapshots",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "tooltip": "help_collectSnapshots"
+        },
+        "autoLabelSnapshots": {
+          "type": "checkbox",
+          "label": "autoLabelSnapshots",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "tooltip": "help_autoLabelSnapshots"
+        },
+        "datasetKeepDays": {
+          "type": "number",
+          "label": "datasetKeepDays",
+          "min": 0,
+          "max": 3650,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "tooltip": "help_datasetKeepDays"
+        },
+        "datasetMaxMB": {
+          "type": "number",
+          "label": "datasetMaxMB",
+          "min": 0,
+          "max": 100000,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "tooltip": "help_datasetMaxMB"
+        },
+        "infoLabeledCountState": {
+          "type": "state",
+          "oid": "info.labeledCount",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Labeled training images",
+            "de": "Gelabelte Trainingsbilder"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "tooltip": "help_infoLabeledCountState"
+        },
+        "infoDatasetSizeMBState": {
+          "type": "state",
+          "oid": "info.datasetSizeMB",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Training images size (MB)",
+            "de": "Trainingsbilder-Größe (MB)"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "tooltip": "help_infoDatasetSizeMBState"
+        },
         "_hTraining": {
           "type": "header",
           "size": 5,
@@ -723,16 +768,8 @@
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
-        },
-        "trainingHint": {
-          "type": "staticText",
-          "label": "trainingHint",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "tooltip": "trainingHint"
         },
         "devTrainingEnabled": {
           "type": "checkbox",
@@ -824,26 +861,6 @@
           "xl": 4,
           "tooltip": "help_trainImgsz"
         },
-        "collectSnapshots": {
-          "type": "checkbox",
-          "label": "collectSnapshots",
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_collectSnapshots"
-        },
-        "autoLabelSnapshots": {
-          "type": "checkbox",
-          "label": "autoLabelSnapshots",
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_autoLabelSnapshots"
-        },
         "autoTrainEnabled": {
           "type": "checkbox",
           "label": "autoTrainEnabled",
@@ -868,30 +885,6 @@
           "xl": 4,
           "tooltip": "help_autoTrainEveryN"
         },
-        "datasetKeepDays": {
-          "type": "number",
-          "label": "datasetKeepDays",
-          "min": 0,
-          "max": 3650,
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_datasetKeepDays"
-        },
-        "datasetMaxMB": {
-          "type": "number",
-          "label": "datasetMaxMB",
-          "min": 0,
-          "max": 100000,
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_datasetMaxMB"
-        },
         "infoTrainingActiveState": {
           "type": "state",
           "oid": "info.trainingActive",
@@ -910,40 +903,6 @@
           "trueText": "✓",
           "falseText": "✗",
           "tooltip": "help_infoTrainingActiveState"
-        },
-        "infoLabeledCountState": {
-          "type": "state",
-          "oid": "info.labeledCount",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Labeled training images",
-            "de": "Gelabelte Trainingsbilder"
-          },
-          "hidden": "!data.devTrainingEnabled",
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoLabeledCountState"
-        },
-        "infoDatasetSizeMBState": {
-          "type": "state",
-          "oid": "info.datasetSizeMB",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Training images size (MB)",
-            "de": "Trainingsbilder-Größe (MB)"
-          },
-          "hidden": "!data.devTrainingEnabled",
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoDatasetSizeMBState"
         },
         "trainModelBtn": {
           "type": "sendTo",
@@ -1057,149 +1016,17 @@
           "falseText": "✗",
           "tooltip": "help_omlet_connected"
         },
-        "omlet_ssid": {
+        "infoOmletDetailsState": {
           "type": "state",
-          "oid": "omlet.ssid",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "WiFi SSID",
-            "de": "WLAN SSID"
-          },
+          "oid": "info.omletDetailsHtml",
+          "control": "html",
+          "label": "",
           "xs": 12,
           "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_omlet_ssid"
-        },
-        "omlet_wifi": {
-          "type": "state",
-          "oid": "omlet.wifi",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "WiFi signal %",
-            "de": "WLAN Signal %"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_omlet_wifi"
-        },
-        "omlet_firmware": {
-          "type": "state",
-          "oid": "omlet.firmware",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Firmware",
-            "de": "Firmware"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_omlet_firmware"
-        },
-        "omlet_uptime": {
-          "type": "state",
-          "oid": "omlet.uptime",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Uptime",
-            "de": "Betriebszeit"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_omlet_uptime"
-        },
-        "omlet_lastconnected": {
-          "type": "state",
-          "oid": "omlet.lastconnected",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Last connected",
-            "de": "Zuletzt verbunden"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_omlet_lastconnected"
-        },
-        "omlet_lastopentime": {
-          "type": "state",
-          "oid": "omlet.lastopentime",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Last opened",
-            "de": "Letzte Öffnung"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_omlet_lastopentime"
-        },
-        "omlet_lastclosetime": {
-          "type": "state",
-          "oid": "omlet.lastclosetime",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Last closed",
-            "de": "Letzte Schließung"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_omlet_lastclosetime"
-        },
-        "omlet_powersource": {
-          "type": "state",
-          "oid": "omlet.powersource",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Power source",
-            "de": "Stromversorgung"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_omlet_powersource"
-        },
-        "omlet_deviceid": {
-          "type": "state",
-          "oid": "omlet.deviceid",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Device ID",
-            "de": "Geräte-ID"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_omlet_deviceid"
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "tooltip": "help_infoOmletDetailsState"
         },
         "_hDoorControl": {
           "type": "header",
@@ -1209,16 +1036,8 @@
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
-        },
-        "doorManualHint": {
-          "type": "staticText",
-          "label": "doorManualHint",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "tooltip": "doorManualHint"
         },
         "omlet_door": {
           "type": "state",
@@ -1483,22 +1302,6 @@
           "lg": 12,
           "xl": 12
         },
-        "infoAutomationModeState": {
-          "type": "state",
-          "oid": "info.automationMode",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Active mode",
-            "de": "Aktiver Modus"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoAutomationModeState"
-        },
         "infoPrecloseStatusTextState": {
           "type": "state",
           "oid": "info.precloseStatusText",
@@ -1547,8 +1350,8 @@
           "control": "text",
           "readOnly": true,
           "label": {
-            "en": "Light level",
-            "de": "Lichtwert"
+            "en": "Current",
+            "de": "Aktuell"
           },
           "xs": 12,
           "sm": 12,
@@ -2288,14 +2091,16 @@
       "type": "panel",
       "label": "tabTelegram",
       "items": {
-        "notificationsHint": {
-          "type": "staticText",
-          "label": "notificationsHint",
+        "_hNotifications": {
+          "type": "header",
+          "size": 5,
+          "text": "secNotifications",
           "xs": 12,
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "tooltip": "notificationsHint"
         },
         "notifyOnSuccess": {
           "type": "checkbox",

@@ -228,6 +228,20 @@ const STATE_DEFINITIONS = {
     read: true,
     write: false
   },
+  'info.omletDetailsHtml': {
+    name: 'Omlet-Gerätedetails (Hover)',
+    type: 'string',
+    role: 'html',
+    read: true,
+    write: false
+  },
+  'info.lastErrorHtml': {
+    name: 'Letzter Fehler (HTML)',
+    type: 'string',
+    role: 'html',
+    read: true,
+    write: false
+  },
   'info.lastDoorOpen': {
     name: 'Zuletzt geöffnet',
     type: 'string',
@@ -380,6 +394,8 @@ const INITIAL_VALUES = {
   'info.nextAction': '',
   'info.doorHistory': '',
   'info.doorHistoryHtml': '',
+  'info.omletDetailsHtml': '',
+  'info.lastErrorHtml': '',
   'info.lastDoorOpen': '',
   'info.lastDoorClose': '',
   'info.precloseStatusText': '',
@@ -894,6 +910,66 @@ class Huehnerkamera extends utils.Adapter {
       .join(' | ');
   }
 
+  htmlEscape(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  async updateOmletDetailsHtml() {
+    const get = async id => {
+      const st = await this.getStateAsync(id).catch(() => null);
+      return st && st.val !== undefined && st.val !== null ? st.val : '';
+    };
+    const [firmware, uptime, lastConnected, powerSource, deviceId, ssid, wifi, lastOpen, lastClose] = await Promise.all([
+      get('omlet.firmware'),
+      get('omlet.uptime'),
+      get('omlet.lastconnected'),
+      get('omlet.powersource'),
+      get('omlet.deviceid'),
+      get('omlet.ssid'),
+      get('omlet.wifi'),
+      get('omlet.lastopentime'),
+      get('omlet.lastclosetime')
+    ]);
+    const lines = [];
+    if (firmware) lines.push(`Firmware: ${firmware}`);
+    if (uptime !== '' && Number.isFinite(Number(uptime))) {
+      const sec = Math.max(0, Number(uptime));
+      const days = Math.floor(sec / 86400);
+      const hours = Math.floor((sec % 86400) / 3600);
+      const mins = Math.floor((sec % 3600) / 60);
+      lines.push(`Betriebszeit: ${days} Tage ${hours} Std.${days === 0 ? ` ${mins} Min.` : ''}`);
+    }
+    if (lastConnected) lines.push(`Zuletzt verbunden: ${lastConnected}`);
+    if (lastOpen) lines.push(`Letzte Öffnung: ${lastOpen}`);
+    if (lastClose) lines.push(`Letzte Schließung: ${lastClose}`);
+    if (powerSource) lines.push(`Stromversorgung: ${powerSource}`);
+    if (deviceId) lines.push(`Geräte-ID: ${deviceId}`);
+    if (ssid) lines.push(`WLAN SSID: ${ssid}`);
+    if (wifi !== '') lines.push(`WLAN Signal: ${wifi} %`);
+    if (!lines.length) {
+      await this.setStateAsync('info.omletDetailsHtml', { val: '', ack: true }).catch(() => {});
+      return;
+    }
+    const tooltip = lines.map(line => this.htmlEscape(line)).join('&#10;');
+    const html =
+      `<span title="${tooltip}" style="cursor:help;font-size:13px;color:rgba(0,0,0,0.7);border-bottom:1px dotted rgba(0,0,0,0.4)">` +
+      'Gerätedetails ⓘ</span>';
+    await this.setStateAsync('info.omletDetailsHtml', { val: html, ack: true }).catch(() => {});
+  }
+
+  async updateLastErrorHtml() {
+    const st = await this.getStateAsync('info.lastError').catch(() => null);
+    const err = st && st.val ? String(st.val) : '';
+    const html = err
+      ? `<div style="font-size:13px;line-height:1.4;font-weight:600;color:#c62828">⚠ Letzter Fehler: ${this.htmlEscape(err)}</div>`
+      : '';
+    await this.setStateAsync('info.lastErrorHtml', { val: html, ack: true }).catch(() => {});
+  }
+
   formatDoorHistoryHtml() {
     const entries = this._doorHistory.slice().reverse();
     if (!entries.length) {
@@ -906,7 +982,7 @@ class Huehnerkamera extends utils.Adapter {
       const label = e.state === 'open' ? 'geöffnet' : 'geschlossen';
       return `${date} ${time} ${label}${e.reason ? ` (${e.reason})` : ''}`;
     });
-    const tooltip = lines.join('&#10;').replace(/\n/g, '&#10;');
+    const tooltip = lines.map(line => this.htmlEscape(line)).join('&#10;');
     return (
       `<span title="${tooltip}" style="cursor:help;font-size:13px;color:rgba(0,0,0,0.7);border-bottom:1px dotted rgba(0,0,0,0.4)">` +
       `Letzte Türereignisse (${entries.length}) ⓘ</span>`
@@ -1149,6 +1225,8 @@ class Huehnerkamera extends utils.Adapter {
     await this.setStateAsync('info.nextAction', { val: nextAction, ack: true }).catch(() => {});
     await this.setStateAsync('info.precloseStatusText', { val: statusText, ack: true }).catch(() => {});
     await this.setStateAsync('info.doorHistoryHtml', { val: this.formatDoorHistoryHtml(), ack: true }).catch(() => {});
+    await this.updateOmletDetailsHtml().catch(() => {});
+    await this.updateLastErrorHtml().catch(() => {});
     await this.updateLastDoorTimes().catch(() => {});
   }
 
@@ -1195,7 +1273,21 @@ class Huehnerkamera extends utils.Adapter {
   }
 
   async setModelVersionState() {
-    await this.setStateAsync('info.modelVersion', { val: this.getModelVersion(), ack: true });
+    const raw = this.getModelVersion();
+    let display = raw;
+    if (raw.startsWith('blablador:')) {
+      display = `Blablador · ${raw.slice('blablador:'.length)}`;
+    } else if (raw === 'local:none') {
+      display = 'Lokal (kein Modell)';
+    } else if (raw.startsWith('local:')) {
+      const [, mtime, size] = raw.split(':');
+      const ts = Number(mtime);
+      display =
+        Number.isFinite(ts) && ts > 0
+          ? `Lokal · ${new Date(ts).toLocaleString('de-DE')} · ${Math.round(Number(size) / 1024)} KB`
+          : 'Lokal';
+    }
+    await this.setStateAsync('info.modelVersion', { val: display, ack: true });
   }
 
   async tryDownloadModel() {

@@ -65,6 +65,8 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 | `info.precloseStatusText` | string | Verzögerungsstatus im Klartext |
 | `info.lightLevelSummary` | string | Lichtwert, Rohwert und Quelle in einer Zeile |
 | `info.doorHistoryHtml` | string | kompakte Hover-Anzeige der letzten Türereignisse |
+| `info.omletDetailsHtml` | string | kompakte Hover-Anzeige der Omlet-Gerätedetails |
+| `info.lastErrorHtml` | string | Fehleranzeige im Kamera-Tab (HTML) |
 ## Omlet-Controller & eigene Türregeln (optional)
 
 - **Tab „Allgemein → Omlet-Verbindung“:** integrierter Omlet-Controller (Autodoor + Feeder) als Ersatz für das ioBroker-JavaScript. Behält die States unter `0_userdata.0.omlet.<Gerät>`. Token, Base-URL, Basis-DP und Polling-Intervall sind konfigurierbar. Bei Aktivierung das alte Script deaktivieren.
@@ -156,7 +158,7 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
 | Omlet API-Token | `omletToken` | password | leer (verschlüsselt) | Persönlicher Omlet-API-Token (wird verschlüsselt gespeichert). |
-| Omlet Base-URL | `omletBaseUrl` | text | `https://x107.omlet.co.uk/api/v1` | Basis-URL der Omlet-Cloud-API; normalerweise unverändert lassen. |
+| Omlet-Basis-URL | `omletBaseUrl` | text | `https://x107.omlet.co.uk/api/v1` | Basis-URL der Omlet-Cloud-API; normalerweise unverändert lassen. |
 | Omlet Abfrageintervall (Sekunden) | `omletRefreshSec` | number | `300` | Abstand zwischen zwei Omlet-Abfragen in Sekunden. Kleiner = schneller, aber mehr API-Aufrufe. |
 
 #### Lichtstärke-Quelle
@@ -166,8 +168,6 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 | Lichtwert-Quelle | `lightLevelSource` | select | `omlet` | Woher der Lichtwert für Türregeln, Lichtsensor-Schließung und manuelle Schließung kommt: integrierter Omlet-Lichtsensor (0–100 %) oder ein eigener ioBroker-Datenpunkt (wird über „Maximalwert bei 100 %“ auf 0–100 % skaliert). |
 | Externer Lichtwert-Datenpunkt (Rohwert, z. B. lux) | `lightLevelStateId` | objectId | `huehnerkamera.0.omlet.currentlightlevel` | ioBroker-State mit dem aktuellen Roh-Lichtwert (z. B. Lux), z. B. ein externer Helligkeitssensor. Wird nur bei Quelle „Externer Datenpunkt“ verwendet und über „Maximalwert bei 100 %“ umgerechnet. |
 | Externer Maximalwert bei 100 % (z. B. 1000 lux) | `lightLevelExternalMax` | number | `1000` | Rohwert des externen Sensors, der 100 % entspricht (z. B. 1000 bei einem Lux-Sensor). Der Wert wird linear auf 0–100 % umgerechnet und bei 100 % begrenzt; 0 entspricht 0 %. |
-
-> Weitere Einstellungen folgen in den freigeschalteten Tabs.
 
 ### Kamera (`tabCamera`)
 
@@ -199,12 +199,7 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 | Erkannte Zahl (aktuelles Bild) | `infoCountState` | state | Anzeige (`info.countHtml`) | Vom Modell auf dem aktuellen Snapshot erkannte Hühneranzahl – grün und fett bei Erreichen der Sollzahl, sonst rot und fett. Rechts daneben: letzte Prüfung und Status „Alle Hühner im Stall“ mit grünem Haken bzw. rotem X. |
 | Sollzahl Hühner | `targetCount` | number | `6` | Wie viele Hühner normalerweise im Stall sein sollen. Weniger erkannte Hühner lösen Alarm/Retry aus. |
 | Wartezeit nach Türschluss (Minuten) | `checkDelayMin` | number | `3` | Wartezeit nach Türschluss in Minuten, bevor die Zählung startet. |
-
-#### Status (nur lesend)
-
-| Feld | Key | Typ | Standard | Beschreibung |
-|---|---|---|---|---|
-| Letzter Fehler | `infoLastErrorState` | state | Anzeige (`info.lastError`) | Letzte Fehlermeldung (z. B. Kamera nicht erreichbar oder Modellfehler). |
+| Letzter Fehler (nur bei Problemen) | `infoLastErrorState` | state | Anzeige (`info.lastErrorHtml`) | Letzte Fehlermeldung; wird nur bei Problemen angezeigt. |
 
 ### KI & Modell (`tabModel`)
 
@@ -216,15 +211,13 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 |---|---|---|---|---|
 | Zählmethode | `countingBackend` | select | `local` | Wählt die Zählmethode: local = ONNX-Modell auf dem Adapter-Host (offline), blablador = multimodale Cloud-API. |
 
-> Lokal: ONNX-Modell (model.onnx) im Adapter, keine Cloud. Blablador: Snapshot wird an die Blablador-API (multimodales Modell) geschickt und dort gezählt – praktisch als Alternative oder Übergangslösung, solange das lokale Modell noch trainiert wird. Trainingsbilder werden in beiden Modi gesammelt.
-
 #### Lokales Modell
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
 | Pfad zur model.onnx (leer = Instanz-Datenverzeichnis) | `modelPath` | text | leer | Eigener Pfad zu model.onnx; leer = model.onnx im Instanz-Datenverzeichnis. |
 | Zählmodell beim Start automatisch herunterladen, falls es fehlt | `autoDownloadModel` | checkbox | `true` | Lädt model.onnx beim Start automatisch von der Download-URL, falls die Datei fehlt. |
-| Download-URL für model.onnx (GitHub-Release-Asset) | `modelUrl` | text | `https://github.com/hoak2/ioBroker.huehnerkamera/releases/latest/download/model.onnx` | URL für den automatischen Download des ONNX-Modells (z. B. GitHub-Release-Asset). |
+| Modell-Download-URL (GitHub-Release) | `modelUrl` | text | `https://github.com/hoak2/ioBroker.huehnerkamera/releases/latest/download/model.onnx` | URL für den automatischen Download des ONNX-Modells (z. B. GitHub-Release-Asset). |
 | Modell-Eingabegröße (px) | `modelInputSize` | number | `640` | Quadratische Eingabegröße des ONNX-Modells in Pixeln; muss zur trainierten Modellauflösung passen. |
 | Confidence-Schwelle | `confThreshold` | number | `0.25` | Mindest-Confidence (0–1), ab der eine Erkennung als Huhn zählt. |
 | NMS-IoU-Schwelle | `iouThreshold` | number | `0.3` | IoU-Schwelle für Non-Maximum-Suppression zur Entfernung doppelter Boxen (0–1). |
@@ -241,21 +234,28 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 #### Blablador VLM-API
 
-> API-Key von https://token.blablador.fz-juelich.de. Empfohlen für den Adapter: alias-qwen4-35b (Qwen4 35B – schnell, multimodal, Bilder; eigenes Limit-Bucket default 20/min → 16/min sicher + 3 s Mindestabstand, getrennt von alias-code/alias-fast). Fallback: alias-code (40/min). Pro Türschluss fällt nur 1 Anfrage an; bei HTTP 429 wird Retry-After abgewartet.
-
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
 | Blablador API-Key | `blabladorApiKey` | password | leer (verschlüsselt) | API-Key für Blablador (https://token.blablador.fz-juelich.de), verschlüsselt gespeichert. |
-| Blablador-Modell (Alias, multimodal) | `blabladorModel` | text | `alias-qwen4-35b` | Multimodaler Modell-Alias für Blablador; empfohlen alias-qwen4-35b (Fallback alias-code). |
+| Blablador-Modell (Alias) | `blabladorModel` | text | `alias-qwen4-35b` | Multimodaler Modell-Alias für Blablador; empfohlen alias-qwen4-35b (Fallback alias-code). |
 | Blablador Base-URL | `blabladorBaseUrl` | text | `https://api.blablador.fz-juelich.de` | Basis-URL der Blablador-API, standardmäßig https://api.blablador.fz-juelich.de. |
 | Blablador Timeout (Sekunden) | `blabladorTimeoutSec` | number | `120` | Zeitlimit in Sekunden für eine Blablador-Anfrage. |
-| Blablador max_tokens | `blabladorMaxTokens` | number | `3000` | Maximale Anzahl Antwort-Token für die Blablador-Anfrage. |
+| Blablador: Max. Tokens | `blabladorMaxTokens` | number | `3000` | Maximale Anzahl Antwort-Token für die Blablador-Anfrage. |
 | Blablador max. Anfragen pro Minute (Sicherheitsgrenze) | `blabladorMaxRequestsPerMin` | number | `16` | Selbst gesetzte Obergrenze für Blablador-Anfragen pro Minute (schont das Rate-Limit). |
 | Blablador Mindestabstand zwischen Anfragen (Sekunden) | `blabladorMinSpacingSec` | number | `3` | Mindestabstand in Sekunden zwischen zwei Blablador-Anfragen. |
 
-#### Training (Entwicklungs-Feature)
+#### Trainingsdaten sammeln
 
-> Entwicklungs-Feature für Systeme mit mindestens 3 GB RAM: Der Adapter sammelt Snapshots unter info.datasetDir (dataset/images). Mit tools/autolabel.py vorlabeln, Labels prüfen/korrigieren und unter dataset/labels ablegen. Dann Trainingsumgebung einrichten (installiert ein isoliertes venv mit CPU-PyTorch + Ultralytics) und „Lokales Modell jetzt nachtrainieren“ klicken (oder State control.trainModel auf true setzen). Ist trainScript leer, wird das mitgelieferte tools/train.py verwendet. Das trainierte ONNX-Modell wird automatisch geladen.
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Snapshots als Trainingsbilder sammeln | `collectSnapshots` | checkbox | `true` | Speichert Snapshots als Trainingsbilder unter dataset/images (mit Tage-/Größenlimit). |
+| Neue Trainingsbilder automatisch per Blablador labeln | `autoLabelSnapshots` | checkbox | `false` | Lässt neue Trainingsbilder automatisch per Blablador-VLM vorlabeln und legt YOLO-Labels ab. |
+| Trainingsbilder aufbewahren (Tage, 0 = unbegrenzt) | `datasetKeepDays` | number | `90` | Maximales Alter der Trainingsbilder in Tagen; 0 = unbegrenzt. |
+| Max. Größe Trainingsbilder (MB, 0 = unbegrenzt) | `datasetMaxMB` | number | `200` | Maximale Gesamtgröße der Trainingsbilder in MB; älteste Bilder werden zuerst entfernt; 0 = unbegrenzt. |
+| Gelabelte Trainingsbilder | `infoLabeledCountState` | state | Anzeige (`info.labeledCount`) | Anzahl der gelabelten Trainingsbilder im Label-Verzeichnis. |
+| Trainingsbilder-Größe (MB) | `infoDatasetSizeMBState` | state | Anzeige (`info.datasetSizeMB`) | Aktuelle Größe der Trainingsbilder in MB. |
+
+#### Training (Entwicklungs-Feature)
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
@@ -266,15 +266,9 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 | Python-Interpreter für Training (python3 = automatisch training_venv im Instanzverzeichnis) | `trainPython` | text | `python3` | Python-Interpreter für das Training; bei python3 wird automatisch training_venv im Instanzverzeichnis genutzt, falls vorhanden. |
 | Trainings-Epochen | `trainEpochs` | number | `80` | Anzahl der Trainings-Epochen für das Feintuning. |
 | Trainings-Bildgröße (px) | `trainImgsz` | number | `640` | Trainings-Bildgröße in Pixeln (RAM-Verbrauch steigt mit der Größe). |
-| Snapshots als Trainingsbilder sammeln | `collectSnapshots` | checkbox | `true` | Speichert Snapshots als Trainingsbilder unter dataset/images (mit Tage-/Größenlimit). |
-| Neue Trainingsbilder automatisch per Blablador labeln | `autoLabelSnapshots` | checkbox | `false` | Lässt neue Trainingsbilder automatisch per Blablador-VLM vorlabeln und legt YOLO-Labels ab. |
 | Lokales Modell automatisch nachtrainieren | `autoTrainEnabled` | checkbox | `false` | Startet automatisch ein Nachttraining, sobald genügend neue gelabelte Bilder vorliegen (nur mit Entwicklungs-Feature). |
 | Auto-Training: alle N neuen gelabelten Bilder | `autoTrainEveryN` | number | `20` | Anzahl neuer gelabelter Bilder, die ein automatisches Training auslösen. |
-| Trainingsbilder aufbewahren (Tage, 0 = unbegrenzt) | `datasetKeepDays` | number | `90` | Maximales Alter der Trainingsbilder in Tagen; 0 = unbegrenzt. |
-| Max. Größe Trainingsbilder (MB, 0 = unbegrenzt) | `datasetMaxMB` | number | `200` | Maximale Gesamtgröße der Trainingsbilder in MB; älteste Bilder werden zuerst entfernt; 0 = unbegrenzt. |
 | Training läuft | `infoTrainingActiveState` | state | Anzeige (`info.trainingActive`) | Zeigt an, ob gerade ein Training läuft. |
-| Gelabelte Trainingsbilder | `infoLabeledCountState` | state | Anzeige (`info.labeledCount`) | Anzahl der gelabelten Trainingsbilder im Label-Verzeichnis. |
-| Trainingsbilder-Größe (MB) | `infoDatasetSizeMBState` | state | Anzeige (`info.datasetSizeMB`) | Aktuelle Größe der Trainingsbilder in MB. |
 | Lokales Modell jetzt nachtrainieren | `trainModelBtn` | sendTo | Button (`trainModel`) | Startet das Training mit den vorhandenen gelabelten Bildern; das neue ONNX-Modell wird bei Erfolg automatisch geladen (Backup .bak bei Fehler). |
 
 ### Tür (Autodoor) (`tabDoor`)
@@ -290,19 +284,9 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 | Aktueller Lichtwert | `omlet_currentlightlevel` | state | Anzeige (`omlet.currentlightlevel`) | Aktueller Lichtwert des Türsensors (für Lichtregeln). |
 | Batterie | `omlet_battery` | state | Anzeige (`omlet.battery`) | Batteriestand/Spannung der Autodoor. |
 | WLAN verbunden | `omlet_connected` | state | Anzeige (`omlet.connected`) | Ob die Autodoor mit dem WLAN verbunden ist. |
-| WLAN SSID | `omlet_ssid` | state | Anzeige (`omlet.ssid`) | Name des WLANs, mit dem die Autodoor verbunden ist. |
-| WLAN Signal % | `omlet_wifi` | state | Anzeige (`omlet.wifi`) | WLAN-Signalstärke in Prozent. |
-| Firmware | `omlet_firmware` | state | Anzeige (`omlet.firmware`) | Firmware-Version der Autodoor. |
-| Betriebszeit | `omlet_uptime` | state | Anzeige (`omlet.uptime`) | Betriebszeit der Autodoor seit dem letzten Neustart. |
-| Zuletzt verbunden | `omlet_lastconnected` | state | Anzeige (`omlet.lastconnected`) | Zeitpunkt der letzten Verbindung zur Omlet-Cloud. |
-| Letzte Öffnung | `omlet_lastopentime` | state | Anzeige (`omlet.lastopentime`) | Letzte gemeldete Öffnungszeit. |
-| Letzte Schließung | `omlet_lastclosetime` | state | Anzeige (`omlet.lastclosetime`) | Letzte gemeldete Schließzeit. |
-| Stromversorgung | `omlet_powersource` | state | Anzeige (`omlet.powersource`) | Art der Stromversorgung (z. B. Batterie/Netzteil). |
-| Geräte-ID | `omlet_deviceid` | state | Anzeige (`omlet.deviceid`) | Eindeutige Geräte-ID der Autodoor. |
+| Gerätedetails (Hover-Popup) | `infoOmletDetailsState` | state | Anzeige (`info.omletDetailsHtml`) | Fahre mit der Maus über „Gerätedetails“, um Firmware, Betriebszeit, letzte Verbindung/Öffnung/Schließung, Stromversorgung, Geräte-ID und WLAN-Infos zu sehen. |
 
 #### Autodoor-Steuerung
-
-> Direkte Gerätesteuerung über die Omlet-API – jederzeit verfügbar, unabhängig von den Automatisierungen. Änderungen werden sofort an das Gerät gesendet.
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
@@ -338,7 +322,6 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
-| Aktiver Modus | `infoAutomationModeState` | state | Anzeige (`info.automationMode`) | Zeigt den aktuell wirksamen Automatikmodus. |
 | Verzögerungsstatus | `infoPrecloseStatusTextState` | state | Anzeige (`info.precloseStatusText`) | Verständlicher Status der Schließverzögerung (z. B. bereit, prüft Hühner, Tür wird offen gehalten). |
 | Nächste Aktion | `infoAutomationNextActionState` | state | Anzeige (`info.nextAction`) | Zeigt, welche Aktion als Nächstes geplant ist bzw. gerade läuft. |
 
@@ -346,7 +329,7 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
-| Lichtwert | `infoLightLevelSummaryState` | state | Anzeige (`info.lightLevelSummary`) | Aktueller Lichtwert in Prozent, Rohwert und Quelle in einer Zeile. |
+| Aktuell | `infoLightLevelSummaryState` | state | Anzeige (`info.lightLevelSummary`) | Aktueller Lichtwert in Prozent, Rohwert und Quelle in einer Zeile. |
 
 #### Letzte Öffnungs-/Schließzeiten
 
@@ -437,7 +420,7 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 > Sichtbarkeit: `!data.notificationsEnabled`
 
-> Solange Benachrichtigungen deaktiviert sind, werden keine Telegram-Nachrichten gesendet. Bei aktivierten Benachrichtigungen werden Abweichungen und Fehler mit Snapshot-Bild gemeldet.
+#### Benachrichtigungen
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
