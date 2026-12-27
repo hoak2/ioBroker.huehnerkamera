@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.10.5",
+    "version": "0.10.6",
     "news": {
+      "0.10.6": {
+        "en": "Make manual actual-count field editable (number input with set button)",
+        "de": "Ist-Zahl-Feld bearbeitbar gemacht (Zahleneingabe mit Set-Button)"
+      },
       "0.10.5": {
         "en": "Fix missing callBlablador method in v0.10.4 (counting failed)",
         "de": "Fehlende callBlablador-Methode in v0.10.4 behoben (Zählung schlug fehl)"

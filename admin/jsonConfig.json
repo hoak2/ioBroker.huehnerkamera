@@ -315,7 +315,10 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "controlled": true,
+          "showEnterButton": true,
+          "setOnEnterKey": true
         },
         "saveActualBtn": {
           "type": "sendTo",
