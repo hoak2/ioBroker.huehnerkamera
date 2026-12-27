@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.10.9",
+    "version": "0.10.10",
     "news": {
+      "0.10.10": {
+        "en": "Remove automatic page reload after snapshot fetch; switch tab to refresh image",
+        "de": "Automatischen Seiten-Reload nach Bildabruf entfernt; Tab-Wechsel aktualisiert das Bild"
+      },
       "0.10.9": {
         "en": "Reload config page after fetching a new snapshot so the image refreshes immediately",
         "de": "Konfig-Seite nach Bildabruf neu laden, damit das Bild sofort aktualisiert wird"

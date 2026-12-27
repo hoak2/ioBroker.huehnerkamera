@@ -521,7 +521,7 @@ class Huehnerkamera extends utils.Adapter {
     await this.setStateAsync('info.lastSnapshot', { val: snapshotPath, ack: true });
     this.log.info('Neues Kamerabild über Admin abgerufen (noch nicht ausgewertet)');
     if (obj.callback) {
-      this.sendTo(obj.from, obj.command, { result: 'Neues Bild geladen', reloadBrowser: true }, obj.callback);
+      this.sendTo(obj.from, obj.command, { result: 'Neues Bild geladen – zum Anzeigen Tab wechseln', reloadBrowser: false }, obj.callback);
     }
   }
 
