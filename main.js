@@ -218,6 +218,28 @@ const STATE_DEFINITIONS = {
     read: true,
     write: true
   },
+  'control.manualCount': {
+    name: 'Ist-Zahl (manuelle Bewertung)',
+    type: 'number',
+    role: 'value',
+    read: true,
+    write: true
+  },
+  'info.actualAccuracyRate': {
+    name: 'Trefferquote vs. manuell (%)',
+    type: 'number',
+    role: 'value',
+    unit: '%',
+    read: true,
+    write: false
+  },
+  'info.manualEvaluations': {
+    name: 'Manuelle Bewertungen',
+    type: 'number',
+    role: 'value',
+    read: true,
+    write: false
+  },
   'control.doorAutoMode': {
     name: 'Tür-Automatikmodus',
     type: 'string',
@@ -262,6 +284,9 @@ const INITIAL_VALUES = {
   'control.door': false,
   'control.light': false,
   'control.doorAutoMode': 'auto',
+  'control.manualCount': 0,
+  'info.actualAccuracyRate': 0,
+  'info.manualEvaluations': 0,
   'info.lightLevel': 0
 };
 
@@ -340,6 +365,15 @@ class Huehnerkamera extends utils.Adapter {
       });
       return;
     }
+    if (obj.command === 'saveActualCount') {
+      this.handleSaveActualCountMessage(obj).catch(err => {
+        this.log.warn(`Manuelle Bewertung fehlgeschlagen: ${err.message}`);
+        if (obj.callback) {
+          this.sendTo(obj.from, obj.command, { result: `Fehler: ${err.message}` }, obj.callback);
+        }
+      });
+      return;
+    }
     if (obj.command === 'trainModel') {
       if (!String(this.config.trainScript || '').trim()) {
         if (obj.callback) {
@@ -351,6 +385,64 @@ class Huehnerkamera extends utils.Adapter {
       if (obj.callback) {
         this.sendTo(obj.from, obj.command, { result: 'Training gestartet – Details im Log' }, obj.callback);
       }
+    }
+  }
+
+  async handleSaveActualCountMessage(obj) {
+    const manualState = await this.getStateAsync('control.manualCount');
+    const actual = manualState ? Number(manualState.val) : NaN;
+    if (!Number.isInteger(actual) || actual < 0) {
+      if (obj.callback) {
+        this.sendTo(obj.from, obj.command, { result: 'Bitte zuerst eine gültige Ist-Zahl eintragen' }, obj.callback);
+      }
+      return;
+    }
+    const snapshotPath = path.join(this._instanceDir, 'snapshot.jpg');
+    if (!fs.existsSync(snapshotPath)) {
+      if (obj.callback) {
+        this.sendTo(obj.from, obj.command, { result: 'Kein Bild vorhanden – bitte zuerst ein Bild abrufen' }, obj.callback);
+      }
+      return;
+    }
+    const predState = await this.getStateAsync('info.count');
+    const predicted = predState && Number.isFinite(Number(predState.val)) ? Number(predState.val) : null;
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const evalDir = path.join(this._instanceDir, 'manual_eval');
+    await fs.promises.mkdir(evalDir, { recursive: true });
+    const imgName = `manual_${stamp}.jpg`;
+    await fs.promises.copyFile(snapshotPath, path.join(evalDir, imgName));
+    const record = {
+      ts: new Date().toISOString(),
+      image: imgName,
+      actualCount: actual,
+      predictedCount: predicted,
+      modelVersion: this.getModelVersion(),
+      backend: this.getCountingBackend()
+    };
+    await fs.promises.appendFile(path.join(evalDir, 'ratings.jsonl'), JSON.stringify(record) + '\n');
+    // rolling accuracy vs manual evaluations
+    let entries = [];
+    try {
+      const raw = await fs.promises.readFile(path.join(evalDir, 'ratings.jsonl'), 'utf8');
+      entries = raw.trim().split('\n').filter(Boolean).map(l => JSON.parse(l)).slice(-50);
+    } catch {
+      entries = [record];
+    }
+    const curModel = this.getModelVersion();
+    const relevant = entries.filter(e => e.modelVersion === curModel && e.predictedCount !== null);
+    const rate = relevant.length
+      ? Math.round((relevant.filter(e => e.predictedCount === e.actualCount).length / relevant.length) * 1000) / 10
+      : 0;
+    await this.setStateAsync('info.actualAccuracyRate', { val: rate, ack: true });
+    await this.setStateAsync('info.manualEvaluations', { val: entries.length, ack: true });
+    this.log.info(`Manuelle Bewertung gespeichert: Ist=${actual}, Modell=${predicted === null ? '?' : predicted} (Trefferquote ${rate}%)`);
+    if (obj.callback) {
+      this.sendTo(
+        obj.from,
+        obj.command,
+        { result: `Ist-Zahl ${actual} gespeichert (Modell zählte ${predicted === null ? '?' : predicted}) – Trefferquote ${rate}%` },
+        obj.callback
+      );
     }
   }
 

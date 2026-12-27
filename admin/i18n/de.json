@@ -101,5 +101,7 @@
   "omletAutodoorEnabled": "Omlet Autodoor aktiv (Tab Door freischalten)",
   "omletFeederEnabled": "Omlet Feeder aktiv (Tab Feeder freischalten)",
   "trainModelBtn": "Lokales Modell jetzt nachtrainieren",
-  "countSnapshot": "Aktuelles Bild auswerten"
+  "countSnapshot": "Aktuelles Bild auswerten",
+  "manualCount": "Ist-Zahl (tatsächlich im Stall)",
+  "saveActualBtn": "Ist-Zahl speichern & bewerten"
 }

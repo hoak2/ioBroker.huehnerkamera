@@ -101,5 +101,7 @@
   "omletAutodoorEnabled": "Omlet Autodoor enabled (unlock Door tab)",
   "omletFeederEnabled": "Omlet Feeder enabled (unlock Feeder tab)",
   "trainModelBtn": "Retrain local model now",
-  "countSnapshot": "Evaluate current image"
+  "countSnapshot": "Evaluate current image",
+  "manualCount": "Actual count (manual)",
+  "saveActualBtn": "Save actual count & rate"
 }

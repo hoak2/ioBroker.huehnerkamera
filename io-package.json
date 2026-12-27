@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.10.2",
+    "version": "0.10.3",
     "news": {
+      "0.10.3": {
+        "en": "Manual rating: enter actual chicken count per snapshot and track accuracy per model version",
+        "de": "Manuelle Bewertung: Ist-Zahl pro Snapshot eingeben und Trefferquote pro Modellversion verfolgen"
+      },
       "0.10.2": {
         "en": "Camera tab: separate buttons to evaluate the current snapshot without fetching a new one",
         "de": "Kamera-Tab: separater Button zum Auswerten des aktuellen Bildes ohne neues Abrufen"

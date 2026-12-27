@@ -302,6 +302,32 @@
           "lg": 4,
           "xl": 4
         },
+        "controlManualCountState": {
+          "type": "state",
+          "oid": "control.manualCount",
+          "control": "number",
+          "readOnly": false,
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "label": "manualCount",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "saveActualBtn": {
+          "type": "sendTo",
+          "command": "saveActualCount",
+          "label": "saveActualBtn",
+          "variant": "contained",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
         "infoAllInsideState": {
           "type": "state",
           "oid": "info.allInside",
@@ -318,6 +344,36 @@
           "xl": 4,
           "trueText": "✓",
           "falseText": "✗"
+        },
+        "infoActualAccuracyRateState": {
+          "type": "state",
+          "oid": "info.actualAccuracyRate",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Accuracy vs. manual ratings %",
+            "de": "Trefferquote vs. manuell %"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "infoManualEvaluationsState": {
+          "type": "state",
+          "oid": "info.manualEvaluations",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Manual ratings saved",
+            "de": "Manuelle Bewertungen gespeichert"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
         },
         "infoStatusState": {
           "type": "state",
