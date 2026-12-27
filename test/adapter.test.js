@@ -12,12 +12,19 @@ test('adapter event handlers referenced in constructor are defined', () => {
   }
 });
 
+test('door safety guards are present', () => {
+  assert.match(src, /isNightLockActive\s*\(/, 'night lock guard must exist');
+  assert.match(src, /minutes >= earliest\s*&&\s*minutes <= morningLatest/, 'morning rule must be bounded to its window');
+  assert.match(src, /Automatisches Öffnen blockiert/, 'central automatic open guard must exist');
+  assert.match(src, /_manualClosedDay === this\.todayKey\(\)/, 'manual close must pause automation for the day');
+});
+
 test('critical lifecycle methods exist', () => {
   for (const name of [
     'performCheck', 'evaluateJpeg', 'callBlablador', 'handleFetchSnapshotMessage', 'handleCountSnapshotMessage', 'handleSaveActualCountMessage', 'runCycle', 'runPrecloseHold', 'checkDoorRules',
     'isManualDoorClose', 'isExternalLightSource', 'getLightLevelStateId', 'normalizeExternalLightLevel', 'readLightLevel',
     'resolveAutomationMode', 'persistAutomationMode', 'getAutomationMode', 'ensureAdapterDoorModes', 'restoreOmletDoorModes', 'loadDoorHistory',
-    'formatDoorHistory', 'seedDoorHistoryFromOmlet', 'updateLastDoorTimes', 'markManualClosedToday', 'clearManualClosedToday', 'recordDoorEvent', 'statusLoop', 'updateAutomationStatus', 'runTraining', 'resolveTrainingScript', 'trainingPreconditions', 'getTrainingPython', 'setupTrainingDependencies',
+    'formatDoorHistory', 'seedDoorHistoryFromOmlet', 'updateLastDoorTimes', 'todayKey', 'markManualClosedToday', 'clearManualClosedToday', 'isNightLockActive', 'recordDoorEvent', 'statusLoop', 'updateAutomationStatus', 'runTraining', 'resolveTrainingScript', 'trainingPreconditions', 'getTrainingPython', 'setupTrainingDependencies',
     'ensureStates', 'loadDetector', 'migratePrefixedConfig', 'migrateDoorStateIds'
   ]) {
     assert.match(src, new RegExp(`^\\s+(async\\s+)?${name}\\s*\\(`, 'm'), `${name} must be defined`);
