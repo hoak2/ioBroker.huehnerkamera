@@ -197,7 +197,7 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
-| Erkannte Zahl (aktuelles Bild) | `infoCountState` | state | Anzeige (`info.count`) | Vom Modell auf dem aktuellen Snapshot erkannte Hühneranzahl (nur lesend). |
+| Erkannte Zahl (aktuelles Bild) | `infoCountState` | state | Anzeige (`info.countHtml`) | Vom Modell auf dem aktuellen Snapshot erkannte Hühneranzahl – grün und fett bei Erreichen der Sollzahl, sonst rot und fett. |
 | Sollzahl Hühner | `targetCount` | number | `6` | Wie viele Hühner normalerweise im Stall sein sollen. Weniger erkannte Hühner lösen Alarm/Retry aus. |
 | Ist-Zahl (tatsächlich im Stall) | `manualActualCount` | number | `0` | Tatsächlich im Stall befindliche Anzahl für die manuelle Bewertung der Zählung. |
 | Wartezeit nach Türschluss (Minuten) | `checkDelayMin` | number | `3` | Wartezeit nach Türschluss in Minuten, bevor die Zählung startet. |

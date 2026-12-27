@@ -150,7 +150,7 @@
   "help_saveActualBtn": "Speichert die Ist-Zahl samt aktuellem Snapshot und gleicht sie mit der Modell-Vorhersage ab.",
   "help_discardLastRatingBtn": "Entfernt die zuletzt gespeicherte manuelle Bewertung (z. B. bei Fehleingabe).",
   "help_infoStatusState": "Aktueller Prüfstatus des Adapters (z. B. idle, waiting, done, failed).",
-  "help_infoCountState": "Vom Modell auf dem aktuellen Snapshot erkannte Hühneranzahl (nur lesend).",
+  "help_infoCountState": "Vom Modell auf dem aktuellen Snapshot erkannte Hühneranzahl – grün und fett bei Erreichen der Sollzahl, sonst rot und fett.",
   "help_infoAllInsideState": "Zeigt an, ob die Sollzahl erreicht wurde und alle Hühner als im Stall gelten.",
   "help_infoLastCheckState": "Zeitstempel der letzten abgeschlossenen Prüfung.",
   "help_infoLastErrorState": "Letzte Fehlermeldung (z. B. Kamera nicht erreichbar oder Modellfehler).",

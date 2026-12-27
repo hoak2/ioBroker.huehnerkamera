@@ -43,6 +43,13 @@ const STATE_DEFINITIONS = {
     read: true,
     write: false
   },
+  'info.countHtml': {
+    name: 'Erkannte Zahl (farbig, HTML)',
+    type: 'string',
+    role: 'html',
+    read: true,
+    write: false
+  },
   'info.allInside': {
     name: 'Alle Hühner im Stall',
     type: 'boolean',
@@ -346,6 +353,7 @@ const INITIAL_VALUES = {
   'info.connection': false,
   'info.status': 'idle',
   'info.count': 0,
+  'info.countHtml': '',
   'info.allInside': false,
   'info.modelLoaded': false,
   'info.countingBackend': 'local',
@@ -1132,7 +1140,23 @@ class Huehnerkamera extends utils.Adapter {
     }
   }
 
+  async updateCountDisplay() {
+    const countState = await this.getStateAsync('info.count').catch(() => null);
+    const count = countState && countState.val !== null && countState.val !== undefined ? Number(countState.val) : null;
+    const target = Math.max(1, Math.round(this.num('targetCount', 6)));
+    const ok = count !== null && count === target;
+    const color = ok ? '#2e7d32' : '#c62828';
+    const value = count === null || !Number.isFinite(count) ? '–' : String(count);
+    const html =
+      '<div style="display:flex;flex-direction:column;width:100%;text-align:left">' +
+      '<div style="font-size:12px;color:rgba(0,0,0,0.6);line-height:1.2;margin-bottom:2px">Erkannte Zahl (aktuelles Bild)</div>' +
+      `<div style="border-bottom:1px dotted rgba(0,0,0,0.42);padding:4px 0;font-size:16px;line-height:1.5;font-weight:700;color:${color}">${value}</div>` +
+      '</div>';
+    await this.setStateAsync('info.countHtml', { val: html, ack: true }).catch(() => {});
+  }
+
   async updateAutomationStatus() {
+    await this.updateCountDisplay().catch(() => {});
     const mode = this.getAutomationMode();
     const modeLabel =
       mode === 'adapter'
@@ -1878,6 +1902,7 @@ class Huehnerkamera extends utils.Adapter {
       await this.setStateAsync('info.count', { val: result.count, ack: true });
       await this.setStateAsync('info.lastCheck', { val: new Date().toISOString(), ack: true });
       await this.setStateAsync('info.allInside', { val: result.count === target, ack: true });
+      await this.updateCountDisplay();
       await this.recordMetric({
         backend,
         modelVersion: this.getModelVersion(),

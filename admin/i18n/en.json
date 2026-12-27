@@ -150,7 +150,7 @@
   "help_saveActualBtn": "Stores the actual count together with the current snapshot and compares it with the model prediction.",
   "help_discardLastRatingBtn": "Removes the last saved manual rating (e.g. after a wrong entry).",
   "help_infoStatusState": "Current check status of the adapter (e.g. idle, waiting, done, failed).",
-  "help_infoCountState": "Number of chickens detected by the model on the current snapshot (read-only).",
+  "help_infoCountState": "Number of chickens detected by the model on the current snapshot – green and bold when the target count is reached, otherwise red and bold.",
   "help_infoAllInsideState": "Shows whether the target count was reached and all chickens are considered inside.",
   "help_infoLastCheckState": "Timestamp of the last completed check.",
   "help_infoLastErrorState": "Last error message (e.g. camera unreachable or model error).",
