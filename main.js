@@ -1009,14 +1009,14 @@ class Huehnerkamera extends utils.Adapter {
     const color = ok ? '#2e7d32' : '#c62828';
     const value = count === null || !Number.isFinite(count) ? '–' : String(count);
     const statusColor = ok ? '#2e7d32' : '#c62828';
-    const statusIcon = ok ? '✓' : '✗';
+    const statusText = ok ? 'Alle Hühner im Stall ✓' : 'Nicht alle Hühner im Stall ✗';
     const html =
       '<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;width:100%;text-align:left">' +
       '<div style="display:flex;flex-direction:column;min-width:0">' +
       '<div style="font-size:12px;color:rgba(0,0,0,0.6);line-height:1.2;margin-bottom:2px;white-space:nowrap">Erkannte Zahl (aktuelles Bild)</div>' +
       `<div style="border-bottom:1px dotted rgba(0,0,0,0.42);padding:4px 0;font-size:16px;line-height:1.5;font-weight:700;color:${color}">${value}</div>` +
       '</div>' +
-      `<div style="font-size:13px;font-weight:700;color:${statusColor};white-space:nowrap;padding-bottom:4px">Alle Hühner im Stall ${statusIcon}</div>` +
+      `<div style="font-size:17px;font-weight:700;color:${statusColor};white-space:nowrap;padding-bottom:4px">${statusText}</div>` +
       '</div>';
     await this.setStateAsync('info.countHtml', { val: html, ack: true }).catch(() => {});
   }
