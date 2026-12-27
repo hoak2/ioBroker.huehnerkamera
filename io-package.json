@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.10.7",
+    "version": "0.10.8",
     "news": {
+      "0.10.8": {
+        "en": "Manual actual count is now an editable config number field in Camera tab",
+        "de": "Ist-Zahl ist jetzt ein editierbares Zahlenfeld in der Konfig-Oberfläche im Kamera-Tab"
+      },
       "0.10.7": {
         "en": "Allow discarding the last manual rating (fixes wrong 0 rating)",
         "de": "Letzte manuelle Bewertung verwerfbar (behebt falsche 0-Bewertung)"
@@ -212,7 +216,8 @@
     "notifyOnSuccess": false,
     "cameraEnabled": true,
     "omletAutodoorEnabled": false,
-    "omletFeederEnabled": false
+    "omletFeederEnabled": false,
+    "manualActualCount": 0
   },
   "encryptedNative": [
     "cameraPassword",

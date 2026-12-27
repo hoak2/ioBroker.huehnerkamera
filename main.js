@@ -398,8 +398,19 @@ class Huehnerkamera extends utils.Adapter {
   }
 
   async handleSaveActualCountMessage(obj) {
-    const manualState = await this.getStateAsync('control.manualCount');
-    const actual = manualState ? Number(manualState.val) : NaN;
+    let msg = obj.message;
+    if (typeof msg === 'string') {
+      try {
+        msg = JSON.parse(msg);
+      } catch {
+        msg = {};
+      }
+    }
+    let actual = msg && msg.count !== undefined ? Number(msg.count) : NaN;
+    if (!Number.isFinite(actual)) {
+      const manualState = await this.getStateAsync('control.manualCount');
+      actual = manualState ? Number(manualState.val) : NaN;
+    }
     if (!Number.isInteger(actual) || actual < 0) {
       if (obj.callback) {
         this.sendTo(obj.from, obj.command, { result: 'Bitte zuerst eine gültige Ist-Zahl eintragen' }, obj.callback);
@@ -429,6 +440,7 @@ class Huehnerkamera extends utils.Adapter {
       backend: this.getCountingBackend()
     };
     await fs.promises.appendFile(path.join(evalDir, 'ratings.jsonl'), JSON.stringify(record) + '\n');
+    await this.setStateAsync('control.manualCount', { val: actual, ack: true }).catch(() => {});
     // rolling accuracy vs manual evaluations
     let entries = [];
     try {

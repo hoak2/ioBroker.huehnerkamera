@@ -302,23 +302,17 @@
           "lg": 4,
           "xl": 4
         },
-        "controlManualCountState": {
-          "type": "state",
-          "oid": "control.manualCount",
-          "control": "number",
-          "readOnly": false,
+        "manualActualCount": {
+          "type": "number",
+          "label": "manualCount",
           "min": 0,
           "max": 100,
           "step": 1,
-          "label": "manualCount",
           "xs": 12,
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4,
-          "controlled": true,
-          "showEnterButton": true,
-          "setOnEnterKey": true
+          "xl": 4
         },
         "saveActualBtn": {
           "type": "sendTo",
@@ -329,7 +323,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "jsonData": "{\"count\": \"${data.manualActualCount}\"}"
         },
         "discardLastRatingBtn": {
           "type": "sendTo",
