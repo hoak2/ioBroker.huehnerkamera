@@ -401,32 +401,6 @@
           "xl": 4,
           "tooltip": "help_infoStatusState"
         },
-        "infoAllInsideState": {
-          "type": "state",
-          "oid": "info.allInside",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "All chickens inside",
-            "de": "Alle Hühner im Stall"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "trueText": "✓",
-          "falseText": "✗",
-          "tooltip": "help_infoAllInsideState",
-          "trueTextStyle": {
-            "color": "#2e7d32",
-            "fontWeight": "bold"
-          },
-          "falseTextStyle": {
-            "color": "#c62828",
-            "fontWeight": "bold"
-          }
-        },
         "infoLastCheckState": {
           "type": "state",
           "oid": "info.lastCheck",

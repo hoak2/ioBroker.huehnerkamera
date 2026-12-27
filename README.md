@@ -204,7 +204,6 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
 | Prüfstatus | `infoStatusState` | state | Anzeige (`info.status`) | Aktueller Prüfstatus des Adapters (z. B. idle, waiting, done, failed). |
-| Alle Hühner im Stall | `infoAllInsideState` | state | Anzeige (`info.allInside`) | Zeigt an, ob die Sollzahl erreicht wurde und alle Hühner als im Stall gelten. |
 | Letzte Prüfung | `infoLastCheckState` | state | Anzeige (`info.lastCheck`) | Zeitstempel der letzten abgeschlossenen Prüfung. |
 | Letzter Fehler | `infoLastErrorState` | state | Anzeige (`info.lastError`) | Letzte Fehlermeldung (z. B. Kamera nicht erreichbar oder Modellfehler). |
 

@@ -145,7 +145,6 @@
   "help_checkDelayMin": "Wartezeit nach Türschluss in Minuten, bevor die Zählung startet.",
   "help_infoStatusState": "Aktueller Prüfstatus des Adapters (z. B. idle, waiting, done, failed).",
   "help_infoCountState": "Vom Modell auf dem aktuellen Snapshot erkannte Hühneranzahl – grün und fett bei Erreichen der Sollzahl, sonst rot und fett.",
-  "help_infoAllInsideState": "Zeigt an, ob die Sollzahl erreicht wurde und alle Hühner als im Stall gelten.",
   "help_infoLastCheckState": "Zeitstempel der letzten abgeschlossenen Prüfung.",
   "help_infoLastErrorState": "Letzte Fehlermeldung (z. B. Kamera nicht erreichbar oder Modellfehler).",
   "help_countingBackend": "Wählt die Zählmethode: local = ONNX-Modell auf dem Adapter-Host (offline), blablador = multimodale Cloud-API.",
