@@ -15,7 +15,7 @@ test('adapter event handlers referenced in constructor are defined', () => {
 test('critical lifecycle methods exist', () => {
   for (const name of [
     'performCheck', 'evaluateJpeg', 'callBlablador', 'handleFetchSnapshotMessage', 'handleCountSnapshotMessage', 'handleSaveActualCountMessage', 'runCycle', 'runPrecloseHold', 'checkDoorRules',
-    'runTraining', 'ensureStates', 'loadDetector', 'migratePrefixedConfig', 'migrateDoorStateIds'
+    'runTraining', 'resolveTrainingScript', 'ensureStates', 'loadDetector', 'migratePrefixedConfig', 'migrateDoorStateIds'
   ]) {
     assert.match(src, new RegExp(`^\\s+(async\\s+)?${name}\\s*\\(`, 'm'), `${name} must be defined`);
   }

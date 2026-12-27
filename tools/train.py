@@ -28,7 +28,8 @@ def main():
     ap.add_argument("--model", default="yolo11n.pt", help="base weights")
     ap.add_argument("--epochs", type=int, default=80)
     ap.add_argument("--imgsz", type=int, default=640)
-    ap.add_argument("--batch", type=int, default=8)
+    ap.add_argument("--batch", type=int, default=4, help="low-RAM default (raise if enough memory)")
+    ap.add_argument("--workers", type=int, default=1, help="dataloader workers (low-RAM default)")
     ap.add_argument("--val-ratio", type=float, default=0.2)
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--device", default=None, help="e.g. cpu, 0 (default: auto)")
@@ -89,7 +90,7 @@ def main():
         exist_ok=True,
         seed=args.seed,
         patience=args.patience,
-        workers=2,
+        workers=args.workers,
         plots=True,
     )
     if args.device:

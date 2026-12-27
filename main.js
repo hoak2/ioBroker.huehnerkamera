@@ -385,9 +385,27 @@ class Huehnerkamera extends utils.Adapter {
       return;
     }
     if (obj.command === 'trainModel') {
-      if (!String(this.config.trainScript || '').trim()) {
+      const script = this.resolveTrainingScript();
+      if (!script) {
+        const configured = String(this.config.trainScript || '').trim();
+        const message = configured
+          ? `Trainingsskript nicht gefunden: ${configured}`
+          : 'Trainingsskript tools/train.py nicht gefunden – bitte Adapter neu installieren oder trainScript im Tab „KI & Modell“ setzen';
         if (obj.callback) {
-          this.sendTo(obj.from, obj.command, { result: 'Kein Trainingsskript konfiguriert (KI-Tab)' }, obj.callback);
+          this.sendTo(obj.from, obj.command, { result: message }, obj.callback);
+        }
+        return;
+      }
+      const dirs = this.getDatasetDirs();
+      if (!fs.existsSync(dirs.labels)) {
+        if (obj.callback) {
+          this.sendTo(obj.from, obj.command, { result: 'Keine gelabelten Trainingsbilder gefunden – zuerst Bilder labeln (z. B. per Blablador-Vorlabeln)' }, obj.callback);
+        }
+        return;
+      }
+      if (this._trainProcess) {
+        if (obj.callback) {
+          this.sendTo(obj.from, obj.command, { result: 'Training läuft bereits – Details im Log' }, obj.callback);
         }
         return;
       }
@@ -1397,18 +1415,37 @@ class Huehnerkamera extends utils.Adapter {
     await this.setStateAsync(stateId, { val: value, ack: true });
   }
 
+  resolveTrainingScript() {
+    const configured = String(this.config.trainScript || '').trim();
+    const candidates = [];
+    if (configured) {
+      candidates.push(configured);
+      if (!path.isAbsolute(configured)) {
+        candidates.push(path.resolve(__dirname, configured));
+      }
+    } else {
+      candidates.push(path.join(__dirname, 'tools', 'train.py'));
+    }
+    for (const candidate of candidates) {
+      try {
+        if (fs.statSync(candidate).isFile()) {
+          return candidate;
+        }
+      } catch {
+        // candidate does not exist – try next
+      }
+    }
+    return '';
+  }
+
   async runTraining() {
     if (this._trainProcess) {
       this.log.warn('Modell-Training läuft bereits');
       return;
     }
-    const script = String(this.config.trainScript || '').trim();
+    const script = this.resolveTrainingScript();
     if (!script) {
-      this.log.warn('Kein Trainingsskript konfiguriert (trainScript in der Konfiguration)');
-      return;
-    }
-    if (!fs.existsSync(script)) {
-      this.log.warn(`Trainingsskript nicht gefunden: ${script}`);
+      this.log.warn('Kein Trainingsskript gefunden (trainScript in der Konfiguration oder mitgeliefertes tools/train.py)');
       return;
     }
     const dirs = this.getDatasetDirs();
