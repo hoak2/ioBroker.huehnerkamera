@@ -157,6 +157,7 @@
     "omletToken": "",
     "omletBaseUrl": "https://x107.omlet.co.uk/api/v1",
     "omletRefreshSec": 300,
+    "automationMode": "",
     "doorRulesEnabled": false,
     "lightLevelSource": "omlet",
     "lightLevelStateId": "huehnerkamera.0.omlet.currentlightlevel",

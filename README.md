@@ -7,9 +7,12 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 - **Tür-Trigger:** beobachtet einen fremden Türstatus-Datenpunkt (z. B. `0_userdata.0.omlet.Lotta_s_autodoor.doorstate`). Sobald die Tür von `open` auf `closed` wechselt, startet die Prüfung.
 - **Snapshot:** holt per ISAPI (`/ISAPI/Streaming/channels/<channel>/picture`, HTTP-Digest) ein Bild von der Kamera und speichert es im Instanz-Datenverzeichnis (`snapshot.jpg`).
 - **Lokale Zählung:** zählt Hühner mit einem lokalen YOLO-ONNX-Modell (`onnxruntime-node`, kein Cloud-Zwang).
+- **Lichtstärke-Quelle:** integrierter Omlet-Lichtsensor oder externer ioBroker-Datenpunkt (z. B. Lux-Sensor), linear auf 0–100 % skaliert über `lightLevelExternalMax`.
 - **Manuelle Steuerung jederzeit:** Die Gerätesteuerung im Tab „Tür (Autodoor)“ (Tür auf/zu, Licht, Stopp, Aktualisieren, Geräte-Konfiguration) ist immer verfügbar, sofern Omlet aktiviert und die API erreichbar ist. Zusätzlich: States `control.door` (true = auf) und `control.light` (true = an).
-- **Türschließung verzögern (optional, separat schaltbar über `precloseHoldEnabled`):** X Minuten vor der geplanten Schließzeit (State `precloseCloseTimeStateId` oder feste `precloseTime`) wird gezählt. Fehlen Hühner, schaltet der Adapter das Licht ein und hält die Tür offen (bis Sollzahl erreicht oder `precloseHoldMin` abgelaufen). Wird sie von Hand geschlossen (während der Verzögerung oder außerhalb des Automatikfensters), erkennt der Adapter das und die Tür bleibt geschlossen; die Verzögerung wird beendet. Danach schließt er die Tür und schaltet das Licht aus.
-- **Retry (optional, separat schaltbar über `retryEnabled`):** sind nicht alle Hühner drin, kann der Adapter nach Wartezeit Licht einschalten, die Tür öffnen, nach Lichtdauer schließen und erneut prüfen (begrenzte Versuche + Zeitfenster).
+- **Automatik-Modus (`automationMode`):** `Adapter-Automatik` (eigene Licht-/Zeitregeln; Omlet-Tür-Automatik wird automatisch auf manuell gestellt und beim Abschalten wiederhergestellt), `Omlet-Automatik + Sicherung` (Omlet bleibt Herr der Tür, Adapter sichert mit Schließverzögerung/Retry ab) oder `Nur manuell`. Alte Konfigurationen werden beim Start automatisch aus `doorRulesEnabled`/`precloseHoldEnabled`/`retryEnabled` abgeleitet.
+- **Schließverzögerung:** Fehlen beim Schließen Hühner, schaltet der Adapter das Licht ein, öffnet die Tür und hält sie offen (bis Sollzahl erreicht oder `precloseHoldMin` abgelaufen), zählt alle `precloseCheckIntervalMin` Minuten neu. In der Omlet-Sicherung zusätzlich X Minuten vor der geplanten Schließzeit (`precloseCloseTimeStateId`/`precloseTime`). Wird die Tür von Hand geschlossen, bleibt sie geschlossen; die Verzögerung endet.
+- **Retry (nur im Modus Omlet-Automatik + Sicherung, `retryEnabled`):** sind nicht alle Hühner drin, kann der Adapter nach Wartezeit Licht einschalten, die Tür öffnen, nach Lichtdauer schließen und erneut prüfen (begrenzte Versuche + Zeitfenster).
+- **Live-Status & Türhistorie:** States `info.automationMode`, `info.nextAction`, `info.lightLevel`, `info.lightLevelRaw`, `info.lightLevelSource`, `info.precloseStatus` und `info.doorHistory` (letzte 8 Öffnungs-/Schließereignisse mit Uhrzeit und Auslöser, persistent in `door_history.json`).
 - **Benachrichtigungen schaltbar:** Telegram-Nachrichten werden nur bei `notificationsEnabled = true` gesendet (Abweichung/Fehler mit Bild; optional auch Erfolg).
 - **Trainingsdaten:** Adapter sammelt Snapshots unter `<Instanz>/dataset/images`, mit Tage- und Größenlimit (`datasetMaxMB`, Schutz vor Überlauf; älteste Bilder werden entfernt).
 - **Modell-Management:** lädt `model.onnx` automatisch aus dem GitHub-Release (URL konfigurierbar), Button-State `control.updateModel`.
@@ -55,6 +58,11 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 | `info.manualEvaluations` | number | Anzahl gespeicherter manueller Bewertungen |
 | `control.doorAutoMode` | string | Tür-Automatikmodus (`auto` / `force_open` / `force_close` / `hold_open`) |
 
+| `info.lightLevelRaw` | number | Rohwert der Lichtquelle (z. B. lux) |
+| `info.lightLevelSource` | string | aktive Lichtquelle (Omlet oder externer Datenpunkt) |
+| `info.automationMode` | string | aktiver Automatikmodus (Adapter / Omlet + Sicherung / Nur manuell) |
+| `info.nextAction` | string | nächste geplante oder laufende Aktion |
+| `info.doorHistory` | string | letzte Öffnungs-/Schließereignisse (max. 8) |
 ## Omlet-Controller & eigene Türregeln (optional)
 
 - **Tab „Allgemein → Omlet-Verbindung“:** integrierter Omlet-Controller (Autodoor + Feeder) als Ersatz für das ioBroker-JavaScript. Behält die States unter `0_userdata.0.omlet.<Gerät>`. Token, Base-URL, Basis-DP und Polling-Intervall sind konfigurierbar. Bei Aktivierung das alte Script deaktivieren.
@@ -331,9 +339,27 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 > Sichtbarkeit: `!data.omletEnabled || !data.omletAutodoorEnabled`
 
+#### Automatik-Modus
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Automatik-Modus | `automationMode` | select | wird beim Start aus alter Konfiguration abgeleitet | Legt fest, wer die Tür automatisch steuert. Adapter-Automatik: eigene Licht-/Zeitregeln, Omlet-Tür-Automatik wird auf manuell gestellt. Omlet-Automatik + Sicherung: Omlet bleibt Herr der Tür, der Adapter prüft vor/nach dem Schließen und kann Retry ausführen. Nur manuell: keine automatische Tür-/Lichtsteuerung. |
+
+#### Status & nächste Aktion
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Aktiver Automatikmodus | `infoAutomationModeState` | state | Anzeige (`info.automationMode`) | Zeigt den aktuell wirksamen Automatikmodus. |
+| Nächste Aktion | `infoAutomationNextActionState` | state | Anzeige (`info.nextAction`) | Zeigt, welche Aktion als Nächstes geplant ist bzw. gerade läuft. |
+| Lichtquelle | `infoLightLevelSourceState` | state | Anzeige (`info.lightLevelSource`) | Zeigt, woher der aktuell verwendete Lichtwert kommt. |
+| Lichtwert (%) | `infoLightLevelState` | state | Anzeige (`info.lightLevel`) | Aktueller Lichtwert in Prozent (bei externer Quelle aus Rohwert umgerechnet). |
+| Rohwert (z. B. lux) | `infoLightLevelRawState` | state | Anzeige (`info.lightLevelRaw`) | Unverarbeiteter Wert der Lichtquelle (bei externem Datenpunkt z. B. Lux). |
+| Verzögerungsstatus | `infoPrecloseStatusState` | state | Anzeige (`info.precloseStatus`) | Status der Schließverzögerung: idle, checking, holding, released, timeout oder error. |
+| Letzte Öffnungs-/Schließzeiten (max. 8) | `infoDoorHistoryState` | state | Anzeige (`info.doorHistory`) | Die letzten bis zu 8 erkannten Öffnungs- und Schließereignisse mit Uhrzeit und Auslöser (Adapter, Regel, Verzögerung, Retry, Manuell, Omlet/Extern). |
+
 #### Tür- & Zählsteuerung
 
-> Manuell schalten geht jederzeit direkt im Tab „Tür (Autodoor)“ oder über die States control.door und control.light. Die Automatisierungen (Retry, Türregeln, Schließverzögerung) werden jeweils separat über ihre eigenen Schalter aktiviert.
+> Manuell schalten geht jederzeit direkt im Tab „Tür (Autodoor)“ oder über die States control.door und control.light. Welche Automatik greift, bestimmt der Automatik-Modus oben.
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
@@ -358,11 +384,7 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 #### Türregeln (Licht & Zeiten)
 
-| Feld | Key | Typ | Standard | Beschreibung |
-|---|---|---|---|---|
-| Eigene Türregeln aktiv | `doorRulesEnabled` | checkbox | `false` | Aktiviert eigene Licht-/Zeitregeln für das Öffnen und Schließen der Tür; sie übersteuern die Lichtautomatik der Tür. |
-
-> Eigene Türregeln, die die Lichtautomatik der Tür übersteuern. Abends: schließen wenn Licht ≤ yy %, nicht vor xx Uhr, spätestens zz Uhr, Licht N Minuten vorher an. Morgens: öffnen wenn Licht ≥ xx %, frühestens uu Uhr, spätestens oo Uhr. Die Lichtwert-Quelle wird im Tab „Allgemein → Lichtstärke-Quelle“ gewählt. Fehlen beim Schließen Hühner, greift die Hold-Logik aus dem Abschnitt „Türschließung verzögern“. Manueller Override: State control.doorAutoMode (auto / force_open / force_close / hold_open).
+> Eigene Türregeln, die die Lichtautomatik der Tür übersteuern (im Modus „Adapter-Automatik“ wird die Omlet-Tür-Automatik auf manuell gestellt). Abends: schließen wenn Licht ≤ yy %, nicht vor xx Uhr, spätestens zz Uhr, Licht N Minuten vorher an. Morgens: öffnen wenn Licht ≥ xx %, frühestens uu Uhr, spätestens oo Uhr. Die Lichtwert-Quelle wird im Tab „Allgemein → Lichtstärke-Quelle“ gewählt. Fehlen beim Schließen Hühner, greift die Hold-Logik aus dem Abschnitt „Türschließung verzögern“. Manueller Override: State control.doorAutoMode (auto / force_open / force_close / hold_open).
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
@@ -382,7 +404,7 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 |---|---|---|---|---|
 | Türschließung verzögern, wenn nicht alle Hühner im Stall sind (auch nach automatischem Türschluss) | `precloseHoldEnabled` | checkbox | `false` | Verzögert das Schließen, wenn vor der geplanten Schließzeit (oder nach automatischem Schluss) noch Hühner fehlen. Wird die Tür von Hand geschlossen, bleibt sie geschlossen. |
 
-> Wird vor der geplanten Schließzeit (State precloseCloseTimeStateId oder feste precloseTime) sowie bei automatischem Türschluss (z. B. Lichtsensor-Modus der Omlet-Tür) geprüft, ob alle Hühner im Stall sind. Fehlen welche, schaltet der Adapter das Licht ein und hält die Tür bis zur konfigurierten Höchstdauer offen – wird zwischendurch die Sollzahl erreicht, schließt er sofort. Wird die Tür nach einem automatischen Schluss wieder geöffnet, meldet der Adapter das per Telegram (wenn Benachrichtigungen aktiv sind). Während der Verlängerung stellt der Adapter die Omlet-Tür-Automatik (Öffnungs-/Schließmodus) auf „manuell“ und danach wieder zurück, damit der Lichtsensor die Tür nicht erneut schließt. Schließt jemand die Tür währenddessen von Hand, bleibt sie geschlossen. Schließzeit aus State (z. B. Omlet doortimeclose) oder als feste Uhrzeit (überschreibt den State).
+> Prüft vor der geplanten Schließzeit (nur Modus „Omlet-Automatik + Sicherung“: State precloseCloseTimeStateId oder feste precloseTime) sowie bei jedem Türschluss, ob alle Hühner im Stall sind. Fehlen welche, schaltet der Adapter das Licht ein und hält die Tür bis zur konfigurierten Höchstdauer offen – wird zwischendurch die Sollzahl erreicht, schließt er sofort. Schließt jemand die Tür von Hand, bleibt sie geschlossen. Schließzeit aus State (z. B. Omlet doortimeclose) oder als feste Uhrzeit (überschreibt den State).
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|

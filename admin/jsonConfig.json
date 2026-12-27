@@ -1570,6 +1570,162 @@
       "type": "panel",
       "label": "tabAutomation",
       "items": {
+        "_hAutomationMode": {
+          "type": "header",
+          "size": 5,
+          "text": "secAutomationMode",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "automationMode": {
+          "type": "select",
+          "label": "automationMode",
+          "options": [
+            {
+              "label": "automationModeAdapter",
+              "value": "adapter"
+            },
+            {
+              "label": "automationModeOmlet",
+              "value": "omlet"
+            },
+            {
+              "label": "automationModeManual",
+              "value": "manual"
+            }
+          ],
+          "xs": 12,
+          "sm": 12,
+          "md": 8,
+          "lg": 6,
+          "xl": 6,
+          "tooltip": "help_automationMode"
+        },
+        "_hAutomationStatus": {
+          "type": "header",
+          "size": 5,
+          "text": "secAutomationStatus",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "infoAutomationModeState": {
+          "type": "state",
+          "oid": "info.automationMode",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Active automation mode",
+            "de": "Aktiver Automatikmodus"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "tooltip": "help_infoAutomationModeState"
+        },
+        "infoAutomationNextActionState": {
+          "type": "state",
+          "oid": "info.nextAction",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Next action",
+            "de": "Nächste Aktion"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 8,
+          "xl": 8,
+          "tooltip": "help_infoAutomationNextActionState"
+        },
+        "infoLightLevelSourceState": {
+          "type": "state",
+          "oid": "info.lightLevelSource",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Light level source",
+            "de": "Lichtquelle"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "tooltip": "help_infoLightLevelSourceState"
+        },
+        "infoLightLevelState": {
+          "type": "state",
+          "oid": "info.lightLevel",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Light level (%)",
+            "de": "Lichtwert (%)"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "tooltip": "help_infoLightLevelState"
+        },
+        "infoLightLevelRawState": {
+          "type": "state",
+          "oid": "info.lightLevelRaw",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Raw value (e.g. lux)",
+            "de": "Rohwert (z. B. lux)"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "tooltip": "help_infoLightLevelRawState"
+        },
+        "infoPrecloseStatusState": {
+          "type": "state",
+          "oid": "info.precloseStatus",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Hold status",
+            "de": "Verzögerungsstatus"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "tooltip": "help_infoPrecloseStatusState"
+        },
+        "infoDoorHistoryState": {
+          "type": "state",
+          "oid": "info.doorHistory",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Recent open/close times (max. 8)",
+            "de": "Letzte Öffnungs-/Schließzeiten (max. 8)"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "tooltip": "help_infoDoorHistoryState"
+        },
         "_hAutomationControl": {
           "type": "header",
           "size": 5,
@@ -1681,7 +1837,8 @@
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "hidden": "data.automationMode !== 'omlet'"
         },
         "retryEnabled": {
           "type": "checkbox",
@@ -1691,7 +1848,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "tooltip": "help_retryEnabled"
+          "tooltip": "help_retryEnabled",
+          "hidden": "data.automationMode !== 'omlet'"
         },
         "maxRetries": {
           "type": "number",
@@ -1703,7 +1861,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.retryEnabled",
+          "hidden": "data.automationMode !== 'omlet' || !data.retryEnabled",
           "tooltip": "help_maxRetries"
         },
         "retryDelayMin": {
@@ -1716,7 +1874,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.retryEnabled",
+          "hidden": "data.automationMode !== 'omlet' || !data.retryEnabled",
           "tooltip": "help_retryDelayMin"
         },
         "lightDurationMin": {
@@ -1729,7 +1887,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.retryEnabled",
+          "hidden": "data.automationMode !== 'omlet' || !data.retryEnabled",
           "tooltip": "help_lightDurationMin"
         },
         "settleDelayMin": {
@@ -1742,7 +1900,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.retryEnabled",
+          "hidden": "data.automationMode !== 'omlet' || !data.retryEnabled",
           "tooltip": "help_settleDelayMin"
         },
         "retryWindowFrom": {
@@ -1753,7 +1911,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.retryEnabled",
+          "hidden": "data.automationMode !== 'omlet' || !data.retryEnabled",
           "tooltip": "help_retryWindowFrom"
         },
         "retryWindowTo": {
@@ -1764,7 +1922,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.retryEnabled",
+          "hidden": "data.automationMode !== 'omlet' || !data.retryEnabled",
           "tooltip": "help_retryWindowTo"
         },
         "_hDoorRules": {
@@ -1775,17 +1933,8 @@
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
-        },
-        "doorRulesEnabled": {
-          "type": "checkbox",
-          "label": "doorRulesEnabled",
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_doorRulesEnabled"
+          "xl": 12,
+          "hidden": "data.automationMode !== 'adapter'"
         },
         "doorRulesHint": {
           "type": "staticText",
@@ -1794,7 +1943,8 @@
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "hidden": "data.automationMode !== 'adapter'"
         },
         "eveningCloseEnabled": {
           "type": "checkbox",
@@ -1804,7 +1954,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled",
+          "hidden": "data.automationMode !== 'adapter'",
           "tooltip": "help_eveningCloseEnabled"
         },
         "eveningCloseLightPct": {
@@ -1817,7 +1967,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled || !data.eveningCloseEnabled",
+          "hidden": "data.automationMode !== 'adapter' || !data.eveningCloseEnabled",
           "tooltip": "help_eveningCloseLightPct"
         },
         "eveningNotBefore": {
@@ -1828,7 +1978,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled || !data.eveningCloseEnabled",
+          "hidden": "data.automationMode !== 'adapter' || !data.eveningCloseEnabled",
           "tooltip": "help_eveningNotBefore"
         },
         "eveningLatest": {
@@ -1839,7 +1989,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled || !data.eveningCloseEnabled",
+          "hidden": "data.automationMode !== 'adapter' || !data.eveningCloseEnabled",
           "tooltip": "help_eveningLatest"
         },
         "eveningLightBeforeMin": {
@@ -1852,7 +2002,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled || !data.eveningCloseEnabled",
+          "hidden": "data.automationMode !== 'adapter' || !data.eveningCloseEnabled",
           "tooltip": "help_eveningLightBeforeMin"
         },
         "morningOpenEnabled": {
@@ -1863,7 +2013,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled",
+          "hidden": "data.automationMode !== 'adapter'",
           "tooltip": "help_morningOpenEnabled"
         },
         "morningOpenLightPct": {
@@ -1876,7 +2026,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled || !data.morningOpenEnabled",
+          "hidden": "data.automationMode !== 'adapter' || !data.morningOpenEnabled",
           "tooltip": "help_morningOpenLightPct"
         },
         "morningEarliest": {
@@ -1887,7 +2037,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled || !data.morningOpenEnabled",
+          "hidden": "data.automationMode !== 'adapter' || !data.morningOpenEnabled",
           "tooltip": "help_morningEarliest"
         },
         "morningLatest": {
@@ -1898,7 +2048,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled || !data.morningOpenEnabled",
+          "hidden": "data.automationMode !== 'adapter' || !data.morningOpenEnabled",
           "tooltip": "help_morningLatest"
         },
         "_hPreclose": {
@@ -1909,7 +2059,8 @@
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "hidden": "!data.automationMode || data.automationMode === 'manual'"
         },
         "precloseHoldEnabled": {
           "type": "checkbox",
@@ -1919,7 +2070,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "tooltip": "help_precloseHoldEnabled"
+          "tooltip": "help_precloseHoldEnabled",
+          "hidden": "data.automationMode !== 'omlet'"
         },
         "precloseHint": {
           "type": "staticText",
@@ -1928,7 +2080,8 @@
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "hidden": "!data.automationMode || data.automationMode === 'manual'"
         },
         "precloseLightOn": {
           "type": "checkbox",
@@ -1938,7 +2091,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.precloseHoldEnabled",
+          "hidden": "!data.automationMode || data.automationMode === 'manual' || (data.automationMode === 'omlet' && !data.precloseHoldEnabled)",
           "tooltip": "help_precloseLightOn"
         },
         "precloseCloseTimeStateId": {
@@ -1952,7 +2105,7 @@
           "md": 12,
           "lg": 8,
           "xl": 8,
-          "hidden": "!data.precloseHoldEnabled",
+          "hidden": "data.automationMode !== 'omlet' || !data.precloseHoldEnabled",
           "tooltip": "help_precloseCloseTimeStateId"
         },
         "precloseTime": {
@@ -1963,7 +2116,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.precloseHoldEnabled",
+          "hidden": "data.automationMode !== 'omlet' || !data.precloseHoldEnabled",
           "tooltip": "help_precloseTime"
         },
         "precloseLeadMin": {
@@ -1976,7 +2129,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.precloseHoldEnabled",
+          "hidden": "data.automationMode !== 'omlet' || !data.precloseHoldEnabled",
           "tooltip": "help_precloseLeadMin"
         },
         "precloseHoldMin": {
@@ -1989,7 +2142,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.precloseHoldEnabled",
+          "hidden": "!data.automationMode || data.automationMode === 'manual' || (data.automationMode === 'omlet' && !data.precloseHoldEnabled)",
           "tooltip": "help_precloseHoldMin"
         },
         "precloseCheckIntervalMin": {
@@ -2002,7 +2155,7 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.precloseHoldEnabled",
+          "hidden": "!data.automationMode || data.automationMode === 'manual' || (data.automationMode === 'omlet' && !data.precloseHoldEnabled)",
           "tooltip": "help_precloseCheckIntervalMin"
         }
       },
