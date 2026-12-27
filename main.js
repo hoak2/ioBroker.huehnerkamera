@@ -1020,15 +1020,11 @@ class Huehnerkamera extends utils.Adapter {
       }
     }
     const html =
-      '<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px;width:100%;text-align:left">' +
-      '<div style="display:flex;flex-direction:column;min-width:0">' +
-      '<div style="font-size:12px;color:rgba(0,0,0,0.6);line-height:1.2;margin-bottom:2px;white-space:nowrap">Erkannte Zahl (aktuelles Bild)</div>' +
-      `<div style="border-bottom:1px dotted rgba(0,0,0,0.42);padding:4px 0;font-size:16px;line-height:1.5;font-weight:700;color:${color}">${value}</div>` +
-      '</div>' +
-      '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left">' +
+      '<div style="display:grid;grid-template-columns:auto auto;column-gap:12px;row-gap:2px;align-items:start;justify-items:start;width:100%;text-align:left">' +
+      '<div style="font-size:12px;color:rgba(0,0,0,0.6);line-height:1.2;white-space:nowrap">Erkannte Zahl (aktuelles Bild)</div>' +
       `<div style="font-size:12px;color:rgba(0,0,0,0.6);line-height:1.2;white-space:nowrap">${lastCheck}</div>` +
-      `<div style="font-size:17px;font-weight:700;color:${statusColor};white-space:nowrap;padding-bottom:4px">${statusText}</div>` +
-      '</div>' +
+      `<div style="border-bottom:1px dotted rgba(0,0,0,0.42);padding:2px 0;font-size:16px;line-height:1.5;font-weight:700;color:${color}">${value}</div>` +
+      `<div style="font-size:17px;font-weight:700;color:${statusColor};white-space:nowrap;line-height:1.4">${statusText}</div>` +
       '</div>';
     await this.setStateAsync('info.countHtml', { val: html, ack: true }).catch(() => {});
   }
