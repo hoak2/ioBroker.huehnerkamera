@@ -207,6 +207,7 @@
     "collectSnapshots": true,
     "datasetKeepDays": 90,
     "datasetMaxMB": 200,
+    "devTrainingEnabled": false,
     "trainScript": "",
     "trainPython": "python3",
     "trainEpochs": 80,

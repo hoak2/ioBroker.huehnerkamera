@@ -758,9 +758,49 @@
           "lg": 12,
           "xl": 12
         },
+        "devTrainingEnabled": {
+          "type": "checkbox",
+          "label": "devTrainingEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "installTrainingDepsBtn": {
+          "type": "sendTo",
+          "command": "installTrainingDeps",
+          "label": "installTrainingDepsBtn",
+          "variant": "contained",
+          "hidden": "!data.devTrainingEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 8
+        },
+        "infoTrainingSetupActiveState": {
+          "type": "state",
+          "oid": "info.trainingSetupActive",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Training setup running",
+            "de": "Trainingsumgebung wird eingerichtet"
+          },
+          "hidden": "!data.devTrainingEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "trueText": "✓",
+          "falseText": "✗"
+        },
         "trainScript": {
           "type": "text",
           "label": "trainScript",
+          "hidden": "!data.devTrainingEnabled",
           "xs": 12,
           "sm": 12,
           "md": 12,
@@ -770,6 +810,7 @@
         "trainPython": {
           "type": "text",
           "label": "trainPython",
+          "hidden": "!data.devTrainingEnabled",
           "xs": 12,
           "sm": 12,
           "md": 6,
@@ -781,6 +822,7 @@
           "label": "trainEpochs",
           "min": 1,
           "max": 1000,
+          "hidden": "!data.devTrainingEnabled",
           "xs": 12,
           "sm": 12,
           "md": 6,
@@ -792,6 +834,7 @@
           "label": "trainImgsz",
           "min": 128,
           "max": 1280,
+          "hidden": "!data.devTrainingEnabled",
           "xs": 12,
           "sm": 12,
           "md": 6,
@@ -819,6 +862,7 @@
         "autoTrainEnabled": {
           "type": "checkbox",
           "label": "autoTrainEnabled",
+          "hidden": "!data.devTrainingEnabled",
           "xs": 12,
           "sm": 12,
           "md": 6,
@@ -830,6 +874,7 @@
           "label": "autoTrainEveryN",
           "min": 1,
           "max": 1000,
+          "hidden": "!data.devTrainingEnabled",
           "xs": 12,
           "sm": 12,
           "md": 6,
@@ -867,6 +912,7 @@
             "en": "Training running",
             "de": "Training läuft"
           },
+          "hidden": "!data.devTrainingEnabled",
           "xs": 12,
           "sm": 12,
           "md": 6,
@@ -884,6 +930,7 @@
             "en": "Labeled training images",
             "de": "Gelabelte Trainingsbilder"
           },
+          "hidden": "!data.devTrainingEnabled",
           "xs": 12,
           "sm": 12,
           "md": 6,
@@ -899,6 +946,7 @@
             "en": "Training images size (MB)",
             "de": "Trainingsbilder-Größe (MB)"
           },
+          "hidden": "!data.devTrainingEnabled",
           "xs": 12,
           "sm": 12,
           "md": 6,
@@ -910,6 +958,7 @@
           "command": "trainModel",
           "label": "trainModelBtn",
           "variant": "contained",
+          "hidden": "!data.devTrainingEnabled",
           "xs": 12,
           "sm": 12,
           "md": 6,

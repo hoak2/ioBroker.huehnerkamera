@@ -13,7 +13,7 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 - **Benachrichtigungen schaltbar:** Telegram-Nachrichten werden nur bei `notificationsEnabled = true` gesendet (Abweichung/Fehler mit Bild; optional auch Erfolg).
 - **Trainingsdaten:** Adapter sammelt Snapshots unter `<Instanz>/dataset/images`, mit Tage- und Größenlimit (`datasetMaxMB`, Schutz vor Überlauf; älteste Bilder werden entfernt).
 - **Modell-Management:** lädt `model.onnx` automatisch aus dem GitHub-Release (URL konfigurierbar), Button-State `control.updateModel`.
-- **Training:** `tools/autolabel.py` (YOLO-World-Vorlabeln), `tools/autolabel_blablador.py` (VLM-Vorlabeln), `tools/train.py` (YOLO-nano finetunen + ONNX-Export, RAM-schonend mit `--batch 4 --workers 1`; nur bei Bedarf starten, `autoTrainEnabled` bleibt standardmäßig aus), `tools/publish_model.sh` (Release-Asset). Über den Button im Tab „KI & Modell“ (bzw. State `control.trainModel`, optional mit eigenem `trainScript`) kann der Adapter das Training auch direkt anstoßen.
+- **Training (Entwicklungs-Feature, Standard aus):** Nur für Systeme mit mindestens 3 GB RAM. Im Tab „KI & Modell“ über `devTrainingEnabled` freischalten; der Adapter lehnt Training sonst mit Hinweis ab. `tools/setup_training.sh` richtet ein isoliertes venv (`<Instanz>/training_venv`, CPU-PyTorch + Ultralytics) ein — per Button „Trainingsumgebung einrichten“ oder manuell. Danach über den Button (bzw. State `control.trainModel`, optional mit eigenem `trainScript`) das Training starten; `tools/train.py` exportiert ONNX (RAM-schonend mit `--batch 4 --workers 1`), `tools/autolabel.py` / `tools/autolabel_blablador.py` labeln vor, `tools/publish_model.sh` veröffentlicht das Release-Asset. `autoTrainEnabled` bleibt standardmäßig aus.
 - **Weitertrainieren im Echtbetrieb (optional):** `autoLabelSnapshots` labelt neue Trainingsbilder per Blablador (Boxen → YOLO-Labels), `autoTrainEnabled` + `autoTrainEveryN` startet automatisch ein Nachttraining, sobald N neue gelabelte Bilder vorliegen. Vor dem Training wird `model.onnx` gesichert (`.bak`) und bei Fehler automatisch wiederhergestellt.
 
 ## States
@@ -40,9 +40,11 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 | `info.metricsFile` | string | Pfad zum JSON-Messprotokoll (`metrics.json`, letzte 500 Prüfungen) |
 | `info.doorState` | string | gespiegelter Türstatus (open/closed) |
 | `info.trainingActive` | boolean | Training läuft |
+| `info.trainingSetupActive` | boolean | Trainingsumgebung wird eingerichtet |
 | `control.checkNow` | boolean | manuelle Prüfung starten |
 | `control.updateModel` | boolean | Modell erneut herunterladen/laden |
-| `control.trainModel` | boolean | Training starten (ohne `trainScript` wird das mitgelieferte `tools/train.py` verwendet) |
+| `control.trainModel` | boolean | Training starten (Entwicklungs-Feature; ohne `trainScript` wird das mitgelieferte `tools/train.py` verwendet) |
+| `control.installTrainingDeps` | boolean | Trainingsumgebung einrichten (venv + Abhängigkeiten) |
 | `control.door` | boolean | Tür steuern (jederzeit) |
 | `control.light` | boolean | Licht steuern (jederzeit) |
 
@@ -77,8 +79,15 @@ Ohne Modell laufen Trigger/Snapshot weiter, die Zählung bleibt deaktiviert.
 
 ### Trainings-Workflow
 
+> Training ist ein Entwicklungs-Feature für Hosts mit mindestens 3 GB RAM (`devTrainingEnabled` im Tab „KI & Modell“ aktivieren).
+
 1. Adapter sammelt Snapshots unter `/opt/iobroker/iobroker-data/huehnerkamera.0/dataset/images/`.
-2. Bilder auf einen Rechner mit Python/Ultralytics kopieren:
+2. Trainingsumgebung einrichten (Button „Trainingsumgebung einrichten“ oder auf dem Host):
+   ```bash
+   bash tools/setup_training.sh --venv /opt/iobroker/iobroker-data/huehnerkamera.0/training_venv
+   # Debian/Ubuntu ggf. vorher: sudo apt-get install python3-venv
+   ```
+3. Bilder auf einen Rechner mit Python/Ultralytics kopieren:
    ```bash
    pip install -r tools/requirements.txt
    # Variante A: lokales YOLO-World-Vorlabeln
@@ -88,11 +97,11 @@ Ohne Modell laufen Trigger/Snapshot weiter, die Zählung bleibt deaktiviert.
        --images dataset/images --labels dataset/labels --previews previews
    ```
    Previews prüfen und Labels ggf. korrigieren (leere `.txt` = keine Hühner).
-3. Trainieren und ONNX exportieren:
+4. Trainieren und ONNX exportieren:
    ```bash
    python tools/train.py --images dataset/images --labels dataset/labels --output dist/model.onnx
    ```
-4. Als GitHub-Release-Asset veröffentlichen (wird vom Adapter automatisch geladen):
+5. Als GitHub-Release-Asset veröffentlichen (wird vom Adapter automatisch geladen):
    ```bash
    tools/publish_model.sh model-v1
    ```

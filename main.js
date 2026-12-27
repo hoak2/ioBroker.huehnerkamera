@@ -18,6 +18,9 @@ const { ChickenDetector } = require('./lib/detector');
 const { countWithBlablador } = require('./lib/vlm');
 const { OmletController } = require('./lib/omlet');
 
+// Local model training is a development feature and needs a host with enough RAM.
+const MIN_TRAINING_RAM_MB = 3000;
+
 const STATE_DEFINITIONS = {
   'info.connection': {
     name: 'Kamera verbunden',
@@ -183,6 +186,20 @@ const STATE_DEFINITIONS = {
     read: true,
     write: false
   },
+  'info.trainingSetupActive': {
+    name: 'Trainingsumgebung wird eingerichtet',
+    type: 'boolean',
+    role: 'indicator',
+    read: true,
+    write: false
+  },
+  'control.installTrainingDeps': {
+    name: 'Trainingsumgebung einrichten',
+    type: 'boolean',
+    role: 'button',
+    read: true,
+    write: true
+  },
   'control.checkNow': {
     name: 'Jetzt prüfen',
     type: 'boolean',
@@ -278,6 +295,8 @@ const INITIAL_VALUES = {
   'info.doorState': '',
   'info.precloseStatus': 'idle',
   'info.trainingActive': false,
+  'info.trainingSetupActive': false,
+  'control.installTrainingDeps': false,
   'control.checkNow': false,
   'control.updateModel': false,
   'control.trainModel': false,
@@ -313,6 +332,7 @@ class Huehnerkamera extends utils.Adapter {
     this._instanceDir = '';
     this._modelPath = '';
     this._trainProcess = null;
+    this._trainSetupProcess = null;
     this._shuttingDown = false;
     this._precloseActive = false;
     this._precloseHolding = false;
@@ -384,7 +404,34 @@ class Huehnerkamera extends utils.Adapter {
       });
       return;
     }
+    if (obj.command === 'installTrainingDeps') {
+      const pre = this.trainingPreconditions();
+      if (pre) {
+        if (obj.callback) {
+          this.sendTo(obj.from, obj.command, { result: pre }, obj.callback);
+        }
+        return;
+      }
+      if (this._trainSetupProcess) {
+        if (obj.callback) {
+          this.sendTo(obj.from, obj.command, { result: 'Einrichtung läuft bereits – Details im Log' }, obj.callback);
+        }
+        return;
+      }
+      this.setupTrainingDependencies().catch(err => this.log.error(`Training-Setup fehlgeschlagen: ${err.message}`));
+      if (obj.callback) {
+        this.sendTo(obj.from, obj.command, { result: 'Einrichtung der Trainingsumgebung gestartet – Details im Log' }, obj.callback);
+      }
+      return;
+    }
     if (obj.command === 'trainModel') {
+      const pre = this.trainingPreconditions();
+      if (pre) {
+        if (obj.callback) {
+          this.sendTo(obj.from, obj.command, { result: pre }, obj.callback);
+        }
+        return;
+      }
       const script = this.resolveTrainingScript();
       if (!script) {
         const configured = String(this.config.trainScript || '').trim();
@@ -923,6 +970,17 @@ class Huehnerkamera extends utils.Adapter {
       return;
     }
 
+    if (id === `${this.namespace}.control.installTrainingDeps`) {
+      if (state.ack) {
+        return;
+      }
+      if (state.val) {
+        this.setState('control.installTrainingDeps', { val: false, ack: true });
+        this.setupTrainingDependencies().catch(err => this.log.error(`Training-Setup fehlgeschlagen: ${err.message}`));
+      }
+      return;
+    }
+
     if (id === `${this.namespace}.control.door` || id === `${this.namespace}.control.light`) {
       if (state.ack) {
         return;
@@ -1324,11 +1382,11 @@ class Huehnerkamera extends utils.Adapter {
   }
 
   async maybeAutoTrain() {
-    if (!this.config.autoTrainEnabled || this._trainProcess) {
+    if (!this.config.autoTrainEnabled || this._trainProcess || this.trainingPreconditions()) {
       return;
     }
-    const script = String(this.config.trainScript || '').trim();
-    if (!script || !fs.existsSync(script)) {
+    const script = this.resolveTrainingScript();
+    if (!script) {
       return;
     }
     const everyN = Math.max(1, Math.round(this.num('autoTrainEveryN', 20)));
@@ -1415,6 +1473,85 @@ class Huehnerkamera extends utils.Adapter {
     await this.setStateAsync(stateId, { val: value, ack: true });
   }
 
+  getSystemMemoryMB() {
+    try {
+      const meminfo = fs.readFileSync('/proc/meminfo', 'utf8');
+      const match = meminfo.match(/^MemTotal:\s+(\d+)\s+kB$/m);
+      return match ? Math.round(Number(match[1]) / 1024) : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  trainingPreconditions() {
+    if (!this.config.devTrainingEnabled) {
+      return 'Training ist ein Entwicklungs-Feature – bitte zuerst im Tab „KI & Modell“ aktivieren';
+    }
+    const ramMB = this.getSystemMemoryMB();
+    if (ramMB > 0 && ramMB < MIN_TRAINING_RAM_MB) {
+      return `Zu wenig RAM für Training (${ramMB} MB erkannt, mindestens ${MIN_TRAINING_RAM_MB} MB nötig)`;
+    }
+    return '';
+  }
+
+  getTrainingPython() {
+    const configured = String(this.config.trainPython || '').trim() || 'python3';
+    const venvPython = path.join(this._instanceDir, 'training_venv', 'bin', 'python');
+    if (configured === 'python3' && fs.existsSync(venvPython)) {
+      return venvPython;
+    }
+    return configured;
+  }
+
+  async setupTrainingDependencies() {
+    if (this._trainSetupProcess) {
+      this.log.warn('Einrichtung der Trainingsumgebung läuft bereits');
+      return;
+    }
+    const pre = this.trainingPreconditions();
+    if (pre) {
+      this.log.warn(pre);
+      return;
+    }
+    const script = path.join(__dirname, 'tools', 'setup_training.sh');
+    if (!fs.existsSync(script)) {
+      this.log.warn(`Setup-Skript nicht gefunden: ${script}`);
+      return;
+    }
+    const venvDir = path.join(this._instanceDir, 'training_venv');
+    const args = [script, '--venv', venvDir, '--python', 'python3'];
+    this.log.info(`Starte Einrichtung der Trainingsumgebung: bash ${args.join(' ')}`);
+    await this.setStateAsync('info.trainingSetupActive', { val: true, ack: true });
+    const child = spawn('bash', args, { cwd: path.dirname(script) });
+    this._trainSetupProcess = child;
+    const logChunk = (chunk, level) => {
+      for (const line of String(chunk).split(/\r?\n/)) {
+        if (line.trim()) {
+          this.log[level](`[training-setup] ${line.trim()}`);
+        }
+      }
+    };
+    child.stdout.on('data', chunk => logChunk(chunk, 'info'));
+    child.stderr.on('data', chunk => logChunk(chunk, 'warn'));
+    child.on('error', err => {
+      this.log.error(`Training-Setup konnte nicht gestartet werden: ${err.message}`);
+    });
+    child.on('close', async code => {
+      this._trainSetupProcess = null;
+      await this.setStateAsync('info.trainingSetupActive', { val: false, ack: true }).catch(() => {});
+      if (this._shuttingDown) {
+        return;
+      }
+      if (code === 0) {
+        this.log.info('Trainingsumgebung eingerichtet – Abhängigkeiten installiert');
+      } else {
+        const message = `Einrichtung der Trainingsumgebung fehlgeschlagen (Exit-Code ${code}) – Details im Log`;
+        this.log.error(message);
+        await this.setStateAsync('info.lastError', { val: message, ack: true }).catch(() => {});
+      }
+    });
+  }
+
   resolveTrainingScript() {
     const configured = String(this.config.trainScript || '').trim();
     const candidates = [];
@@ -1443,6 +1580,11 @@ class Huehnerkamera extends utils.Adapter {
       this.log.warn('Modell-Training läuft bereits');
       return;
     }
+    const pre = this.trainingPreconditions();
+    if (pre) {
+      this.log.warn(pre);
+      return;
+    }
     const script = this.resolveTrainingScript();
     if (!script) {
       this.log.warn('Kein Trainingsskript gefunden (trainScript in der Konfiguration oder mitgeliefertes tools/train.py)');
@@ -1453,7 +1595,7 @@ class Huehnerkamera extends utils.Adapter {
       this.log.warn(`Kein Label-Verzeichnis gefunden: ${dirs.labels} (zuerst Bilder labeln)`);
       return;
     }
-    const python = String(this.config.trainPython || 'python3').trim() || 'python3';
+    const python = this.getTrainingPython();
     const output = this._modelPath || this.resolveModelPath();
     const args = [
       script,
@@ -2114,6 +2256,14 @@ class Huehnerkamera extends utils.Adapter {
           // ignore
         }
         this._trainProcess = null;
+      }
+      if (this._trainSetupProcess) {
+        try {
+          this._trainSetupProcess.kill('SIGTERM');
+        } catch {
+          // ignore
+        }
+        this._trainSetupProcess = null;
       }
       if (this._doorOpenedByAdapter) {
         try {
