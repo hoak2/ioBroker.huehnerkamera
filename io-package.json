@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.10.1",
+    "version": "0.10.2",
     "news": {
+      "0.10.2": {
+        "en": "Camera tab: separate buttons to evaluate the current snapshot without fetching a new one",
+        "de": "Kamera-Tab: separater Button zum Auswerten des aktuellen Bildes ohne neues Abrufen"
+      },
       "0.10.1": {
         "en": "Move counting config, current count states and local training to Camera tab; AI tab only holds model/provider settings",
         "de": "Zählkonfiguration, aktuellen Zählerstand und lokales Training in den Kamera-Tab verschoben; KI-Tab enthält nur Modell-/Provider-Einstellungen"

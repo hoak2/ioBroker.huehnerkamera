@@ -92,7 +92,7 @@
   "tabOmletDoor": "Omlet door",
   "tabOmletFeeder": "Omlet feeder",
   "tabControl": "Door & control",
-  "fetchSnapshot": "Fetch snapshot now",
+  "fetchSnapshot": "Fetch new snapshot",
   "showOmletDoor": "Show \"Omlet door\" tab",
   "showOmletFeeder": "Show \"Omlet feeder\" tab",
   "tabConfig": "Config",
@@ -100,5 +100,6 @@
   "cameraEnabled": "Camera enabled (unlock tab)",
   "omletAutodoorEnabled": "Omlet Autodoor enabled (unlock Door tab)",
   "omletFeederEnabled": "Omlet Feeder enabled (unlock Feeder tab)",
-  "trainModelBtn": "Retrain local model now"
+  "trainModelBtn": "Retrain local model now",
+  "countSnapshot": "Evaluate current image"
 }

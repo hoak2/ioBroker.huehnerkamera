@@ -92,7 +92,7 @@
   "tabOmletDoor": "Omlet Tür",
   "tabOmletFeeder": "Omlet Feeder",
   "tabControl": "Tür & Steuerung",
-  "fetchSnapshot": "Bild jetzt abrufen",
+  "fetchSnapshot": "Neues Bild abrufen",
   "showOmletDoor": "Tab „Omlet Tür“ anzeigen",
   "showOmletFeeder": "Tab „Omlet Feeder“ anzeigen",
   "tabConfig": "Konfig",
@@ -100,5 +100,6 @@
   "cameraEnabled": "Kamera aktiv (Tab freischalten)",
   "omletAutodoorEnabled": "Omlet Autodoor aktiv (Tab Door freischalten)",
   "omletFeederEnabled": "Omlet Feeder aktiv (Tab Feeder freischalten)",
-  "trainModelBtn": "Lokales Modell jetzt nachtrainieren"
+  "trainModelBtn": "Lokales Modell jetzt nachtrainieren",
+  "countSnapshot": "Aktuelles Bild auswerten"
 }

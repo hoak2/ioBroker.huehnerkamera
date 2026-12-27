@@ -217,6 +217,18 @@
           "lg": 12,
           "xl": 12
         },
+        "countSnapshotBtn": {
+          "type": "sendTo",
+          "command": "countSnapshot",
+          "label": "countSnapshot",
+          "variant": "contained",
+          "icon": "search",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
         "fetchSnapshotBtn": {
           "type": "sendTo",
           "command": "fetchSnapshot",
