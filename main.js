@@ -486,6 +486,203 @@ class Huehnerkamera extends utils.Adapter {
     }
   }
 
+  isOwnId(id) {
+    return String(id || '').startsWith(`${this.namespace}.`);
+  }
+
+  async getAnyStateAsync(id) {
+    return this.isOwnId(id) ? this.getStateAsync(id) : this.getForeignStateAsync(id);
+  }
+
+  subscribeAnyState(id) {
+    if (this.isOwnId(id)) {
+      this.subscribeStates(id);
+    } else {
+      this.subscribeForeignStates(id);
+    }
+  }
+
+  migratePrefixedConfig() {
+    for (const key of Object.keys(this.config || {})) {
+      const m = /^(bl_|preclose_|doorRules_)(.+)$/.exec(key);
+      if (!m) {
+        continue;
+      }
+      const base = m[2];
+      const current = this.config[base];
+      if ((current === undefined || current === null || current === '') && this.config[key] !== undefined) {
+        this.config[base] = this.config[key];
+        this.log.info(`Konfigurationswert ${key} nach ${base} übernommen (Migrationshilfe)`);
+      }
+    }
+  }
+
+  migrateDoorStateIds() {
+    if (!this.config.omletEnabled) {
+      return;
+    }
+    const ns = `${this.namespace}.omlet.`;
+    const map = {
+      doorStateId: 'doorstate',
+      doorControlId: 'door',
+      lightControlId: 'light',
+      lightLevelStateId: 'currentlightlevel',
+      precloseCloseTimeStateId: 'doortimeclose'
+    };
+    for (const [key, suffix] of Object.entries(map)) {
+      const cur = String(this.config[key] || '').trim();
+      if (!cur || cur.startsWith('0_userdata.0.omlet.')) {
+        this.config[key] = ns + suffix;
+      }
+    }
+  }
+
+  async onReady() {
+    this._instanceDir = utils.getAbsoluteInstanceDataDir(this);
+    this.migratePrefixedConfig();
+    this.migrateDoorStateIds();
+    await this.ensureStates();
+    this._omlet = new OmletController(this);
+    await this._omlet.ensureMirrorStates().catch(() => {});
+    if (this.config.omletEnabled) {
+      try {
+        await this._omlet.start();
+      } catch (err) {
+        this.log.warn(`Omlet-Controller konnte nicht gestartet werden: ${err.message}`);
+      }
+    }
+    this._modelPath = this.resolveModelPath();
+    const backend = this.getCountingBackend();
+    await this.setStateAsync('info.countingBackend', { val: backend, ack: true });
+    await this.setStateAsync('info.modelPath', { val: this._modelPath, ack: true });
+    await this.setStateAsync('info.metricsFile', { val: path.join(this._instanceDir, 'metrics.json'), ack: true });
+    await this.setModelVersionState().catch(() => {});
+    await this.setStateAsync('info.datasetDir', {
+      val: path.join(this._instanceDir, 'dataset', 'images'),
+      ack: true
+    });
+
+    if (this.config.autoDownloadModel && !fs.existsSync(this._modelPath)) {
+      await this.tryDownloadModel().catch(err =>
+        this.log.info(`Kein Zählmodell verfügbar (${err.message}) – Snapshots laufen weiter, Zählung bleibt deaktiviert`)
+      );
+    }
+    await this.loadDetector();
+
+    const doorStateId = String(this.config.doorStateId || '').trim();
+    if (doorStateId) {
+      try {
+        const current = await this.getAnyStateAsync(doorStateId);
+        this._lastDoorState =
+          current && current.val !== undefined && current.val !== null ? String(current.val).toLowerCase() : null;
+        this.subscribeAnyState(doorStateId);
+        await this.setStateAsync('info.doorState', { val: this._lastDoorState ?? '', ack: true });
+        this.log.info(`Überwache Türstatus ${doorStateId} (aktuell: ${this._lastDoorState ?? 'unbekannt'})`);
+      } catch (err) {
+        this.log.warn(`Türstatus ${doorStateId} konnte nicht gelesen werden: ${err.message}`);
+        this.subscribeAnyState(doorStateId);
+      }
+    } else {
+      this.log.warn('Kein Tür-Datenpunkt konfiguriert – Prüfung nur manuell über control.checkNow möglich');
+    }
+
+    for (const controlState of [
+      'control.checkNow',
+      'control.updateModel',
+      'control.trainModel',
+      'control.door',
+      'control.light',
+      'control.doorAutoMode'
+    ]) {
+      this.subscribeStates(controlState);
+    }
+    await this.updateDatasetSize().catch(() => {});
+    await this.updateLabeledCount().catch(() => {});
+    await this.setStateAsync('info.precloseStatus', { val: 'idle', ack: true });
+    if (this.config.doorRulesEnabled && this.config.controlEnabled) {
+      this.log.info('Eigene Türregeln aktiv (Abend/Morgen Licht + Zeiten)');
+      this.doorRulesLoop().catch(err => this.log.debug(`Türregeln: ${err.message}`));
+    } else if (this.config.doorRulesEnabled && !this.config.controlEnabled) {
+      this.log.warn('Eigene Türregeln konfiguriert, aber Steuerung ist deaktiviert (read-only)');
+    }
+    if (this.config.precloseHoldEnabled && this.config.controlEnabled && !this.config.doorRulesEnabled) {
+      this.log.info('Türschließ-Verzögerung aktiv');
+      this.precloseSchedulerLoop().catch(err => this.log.debug(`Preclose-Scheduler: ${err.message}`));
+    } else if (this.config.precloseHoldEnabled && !this.config.controlEnabled) {
+      this.log.warn('Türschließ-Verzögerung konfiguriert, aber Steuerung ist deaktiviert (read-only)');
+    }
+    await this.setStatus('idle');
+    this.log.info(
+      `Hühnerkamera-Adapter gestartet (Steuerung: ${this.config.controlEnabled ? 'aktiv' : 'deaktiviert/read-only'}, Benachrichtigungen: ${this.config.notificationsEnabled ? 'an' : 'aus'})`
+    );
+  }
+
+  resolveModelPath() {
+    const configured = String(this.config.modelPath || '').trim();
+    return configured || path.join(this._instanceDir, 'model.onnx');
+  }
+
+  getCountingBackend() {
+    return String(this.config.countingBackend || 'local').trim() === 'blablador' ? 'blablador' : 'local';
+  }
+
+  getModelVersion() {
+    if (this.getCountingBackend() === 'blablador') {
+      return `blablador:${String(this.config.blabladorModel || 'alias-qwen4-35b').trim()}`;
+    }
+    try {
+      const stat = fs.statSync(this._modelPath || this.resolveModelPath());
+      return `local:${stat.mtimeMs}:${stat.size}`;
+    } catch {
+      return 'local:none';
+    }
+  }
+
+  async setModelVersionState() {
+    await this.setStateAsync('info.modelVersion', { val: this.getModelVersion(), ack: true });
+  }
+
+  async tryDownloadModel() {
+    const url = String(this.config.modelUrl || '').trim();
+    if (!url) {
+      throw new Error('Keine Modell-URL konfiguriert');
+    }
+    if (!/^https?:\/\//i.test(url)) {
+      throw new Error(`Ungültige Modell-URL: ${url}`);
+    }
+    this.log.info(`Lade Zählmodell von ${url}`);
+    const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(120000) });
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status} beim Modell-Download`);
+    }
+    const buffer = Buffer.from(await res.arrayBuffer());
+    if (buffer.length < 1024) {
+      throw new Error('Modell-Datei ist zu klein/ungültig');
+    }
+    await fs.promises.mkdir(path.dirname(this._modelPath), { recursive: true });
+    const tmpPath = `${this._modelPath}.download`;
+    await fs.promises.writeFile(tmpPath, buffer);
+    await fs.promises.rename(tmpPath, this._modelPath);
+    this.log.info(`Zählmodell heruntergeladen (${(buffer.length / 1024 / 1024).toFixed(2)} MB) nach ${this._modelPath}`);
+  }
+
+  async updateModel() {
+    const reason = 'Modell-Update angefordert';
+    this.log.info(reason);
+    this._detector = null;
+    await this.setStateAsync('info.modelLoaded', { val: false, ack: true }).catch(() => {});
+    try {
+      this._modelPath = this.resolveModelPath();
+      await this.setStateAsync('info.modelPath', { val: this._modelPath, ack: true });
+      await this.tryDownloadModel();
+      await this.loadDetector();
+    } catch (err) {
+      this.log.warn(`Modell-Update fehlgeschlagen: ${err.message}`);
+      await this.setStateAsync('info.lastError', { val: `Modell-Update: ${err.message}`, ack: true }).catch(() => {});
+      await this.loadDetector();
+    }
+  }
+
   async ensureStates() {
     for (const [id, common] of Object.entries(STATE_DEFINITIONS)) {
       await this.setObjectNotExistsAsync(id, {

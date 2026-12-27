@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.10.3",
+    "version": "0.10.4",
     "news": {
+      "0.10.4": {
+        "en": "Fix crash on startup (missing onReady handler after refactor); add lifecycle sanity tests",
+        "de": "Absturz beim Start behoben (onReady-Handler war beim Refactoring verloren gegangen); Lifecycle-Tests ergänzt"
+      },
       "0.10.3": {
         "en": "Manual rating: enter actual chicken count per snapshot and track accuracy per model version",
         "de": "Manuelle Bewertung: Ist-Zahl pro Snapshot eingeben und Trefferquote pro Modellversion verfolgen"
