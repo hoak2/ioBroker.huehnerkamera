@@ -203,7 +203,6 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
-| Prüfstatus | `infoStatusState` | state | Anzeige (`info.status`) | Aktueller Prüfstatus des Adapters (z. B. idle, waiting, done, failed). |
 | Letzter Fehler | `infoLastErrorState` | state | Anzeige (`info.lastError`) | Letzte Fehlermeldung (z. B. Kamera nicht erreichbar oder Modellfehler). |
 
 ### KI & Modell (`tabModel`)

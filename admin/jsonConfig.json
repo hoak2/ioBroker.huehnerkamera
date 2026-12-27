@@ -385,22 +385,6 @@
           "lg": 12,
           "xl": 12
         },
-        "infoStatusState": {
-          "type": "state",
-          "oid": "info.status",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Check status",
-            "de": "Prüfstatus"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoStatusState"
-        },
         "infoLastErrorState": {
           "type": "state",
           "oid": "info.lastError",

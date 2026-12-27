@@ -143,7 +143,6 @@
   "help_countSnapshotBtn": "Lässt das zuletzt abgerufene Bild durch die gewählte Zählmethode (lokal oder Blablador) auswerten.",
   "help_targetCount": "Wie viele Hühner normalerweise im Stall sein sollen. Weniger erkannte Hühner lösen Alarm/Retry aus.",
   "help_checkDelayMin": "Wartezeit nach Türschluss in Minuten, bevor die Zählung startet.",
-  "help_infoStatusState": "Aktueller Prüfstatus des Adapters (z. B. idle, waiting, done, failed).",
   "help_infoCountState": "Vom Modell auf dem aktuellen Snapshot erkannte Hühneranzahl – grün und fett bei Erreichen der Sollzahl, sonst rot und fett. Rechts daneben: letzte Prüfung und Status „Alle Hühner im Stall“ mit grünem Haken bzw. rotem X.",
   "help_infoLastErrorState": "Letzte Fehlermeldung (z. B. Kamera nicht erreichbar oder Modellfehler).",
   "help_countingBackend": "Wählt die Zählmethode: local = ONNX-Modell auf dem Adapter-Host (offline), blablador = multimodale Cloud-API.",
