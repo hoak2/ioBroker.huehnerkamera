@@ -235,6 +235,13 @@ const STATE_DEFINITIONS = {
     read: true,
     write: false
   },
+  'info.doorConfigNoticeHtml': {
+    name: 'Hinweis zur Omlet-Konfiguration (HTML)',
+    type: 'string',
+    role: 'html',
+    read: true,
+    write: false
+  },
   'info.omletDetailsHtml': {
     name: 'Omlet-Gerätedetails (Hover)',
     type: 'string',
@@ -402,6 +409,7 @@ const INITIAL_VALUES = {
   'info.doorHistory': '',
   'info.doorHistoryHtml': '',
   'info.omletCardHtml': '',
+  'info.doorConfigNoticeHtml': '',
   'info.omletDetailsHtml': '',
   'info.lastErrorHtml': '',
   'info.lastDoorOpen': '',
@@ -926,6 +934,32 @@ class Huehnerkamera extends utils.Adapter {
       .replace(/"/g, '&quot;');
   }
 
+  async updateDoorConfigNoticeHtml() {
+    const mode = this.getAutomationMode();
+    let html;
+    if (mode === 'adapter') {
+      html =
+        '<div style="display:flex;gap:10px;align-items:flex-start;max-width:900px;background:#fff3cd;border:1px solid #ffe08a;color:#5c4300;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45">' +
+        '<span style="font-size:16px">⚠️</span>' +
+        '<span><b>Diese Einstellungen gelten nur, wenn Omlet die Tür steuert – nicht für die Adapter-Automatik.</b><br>' +
+        'Im aktiven Modus „Adapter-Automatik“ sind sie <b>derzeit inaktiv</b> (Omlet-Türsteuerung ist auf manuell gestellt). Änderungen sind möglich, wirken aber erst, wenn Omlet wieder steuert (Modus „Omlet-Automatik + Sicherung“).</span>' +
+        '</div>';
+    } else if (mode === 'omlet') {
+      html =
+        '<div style="display:flex;gap:10px;align-items:flex-start;max-width:900px;background:#e8f5e9;border:1px solid #a5d6a7;color:#1b5e20;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45">' +
+        '<span style="font-size:16px">ℹ️</span>' +
+        '<span><b>Diese Omlet-Einstellungen sind aktiv:</b> Im Modus „Omlet-Automatik + Sicherung“ steuert Omlet die Tür, der Adapter greift nur mit Schließverzögerung/Retry ein.</span>' +
+        '</div>';
+    } else {
+      html =
+        '<div style="display:flex;gap:10px;align-items:flex-start;max-width:900px;background:#e3f2fd;border:1px solid #90caf9;color:#0d3c61;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.45">' +
+        '<span style="font-size:16px">ℹ️</span>' +
+        '<span><b>Diese Einstellungen gelten, wenn Omlet die Tür steuert.</b> Die Adapter-Automatik ist derzeit aus; steuert Omlet die Tür nicht automatisch, bleiben diese Werte ohne Wirkung.</span>' +
+        '</div>';
+    }
+    await this.setStateAsync('info.doorConfigNoticeHtml', { val: html, ack: true }).catch(() => {});
+  }
+
   async updateOmletCardHtml() {
     const get = async id => {
       const st = await this.getStateAsync(id).catch(() => null);
@@ -1294,6 +1328,7 @@ class Huehnerkamera extends utils.Adapter {
     await this.setStateAsync('info.precloseStatusText', { val: statusText, ack: true }).catch(() => {});
     await this.setStateAsync('info.doorHistoryHtml', { val: this.formatDoorHistoryHtml(), ack: true }).catch(() => {});
     await this.updateOmletCardHtml().catch(() => {});
+    await this.updateDoorConfigNoticeHtml().catch(() => {});
     await this.updateOmletDetailsHtml().catch(() => {});
     await this.updateLastErrorHtml().catch(() => {});
     await this.updateLastDoorTimes().catch(() => {});

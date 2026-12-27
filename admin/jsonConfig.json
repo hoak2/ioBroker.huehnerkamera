@@ -1036,6 +1036,18 @@
           "xl": 12,
           "tooltip": "doorConfigHint"
         },
+        "infoDoorConfigNoticeState": {
+          "type": "state",
+          "oid": "info.doorConfigNoticeHtml",
+          "control": "html",
+          "label": "",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "tooltip": "help_infoDoorConfigNoticeState"
+        },
         "omlet_doortimeopen": {
           "type": "state",
           "oid": "omlet.doortimeopen",

@@ -117,7 +117,7 @@
   "secBlablador": "Blablador VLM API ℹ️",
   "secTraining": "Training (local model) ℹ️",
   "secDoorControl": "Autodoor – control ℹ️",
-  "secDoorConfig": "Autodoor – configuration ℹ️",
+  "secDoorConfig": "Autodoor – Omlet configuration ℹ️",
   "secAutomationControl": "Door & counting control",
   "secRetry": "Retry",
   "secDoorRules": "Door rules (light & times) ℹ️",
@@ -286,12 +286,13 @@
   "secNotifications": "Notifications ℹ️",
   "help_infoOmletDetailsState": "Hover over “Gerätedetails” to see light level, firmware, uptime, last connection/open/close, power source, device ID and Wi-Fi info.",
   "help_infoOmletCardState": "Status card of the Omlet Autodoor: device name, power/Wi-Fi/battery, door state, light state, door fault and last door event.",
-  "doorConfigHint": "Autodoor settings. Open/close mode: Manual = only on command, light sensor = automatically at the configured light level, schedule = at the fixed open/close time.",
+  "doorConfigHint": "Omlet Autodoor settings (open/close time, mode, light levels, delays). They apply when Omlet controls the door – not for the adapter door rules.",
   "help_doorOpenAction": "Opens the door immediately via the Omlet API.",
   "help_doorCloseAction": "Closes the door immediately via the Omlet API.",
   "help_lightOnAction": "Turns the Autodoor light on.",
   "help_lightOffAction": "Turns the Autodoor light off.",
   "help_doorStopAction": "Stops any running door movement.",
   "help_refreshAction": "Immediately requests the current device status from Omlet.",
-  "help_omlet_doormode": "Shared mode for opening and closing: Manual = only on command, light sensor = automatically at the configured light level, schedule = at the fixed open/close time. Always sets open and close mode together."
+  "help_omlet_doormode": "Shared mode for opening and closing: Manual = only on command, light sensor = automatically at the configured light level, schedule = at the fixed open/close time. Always sets open and close mode together.",
+  "help_infoDoorConfigNoticeState": "Shows whether the Omlet configuration is currently active or inactive depending on the automation mode."
 }

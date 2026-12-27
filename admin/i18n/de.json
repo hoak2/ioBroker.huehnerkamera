@@ -117,7 +117,7 @@
   "secBlablador": "Blablador VLM-API ℹ️",
   "secTraining": "Training (lokales Modell) ℹ️",
   "secDoorControl": "Autodoor – Steuerung ℹ️",
-  "secDoorConfig": "Autodoor – Konfiguration ℹ️",
+  "secDoorConfig": "Autodoor – Omlet-Konfiguration ℹ️",
   "secAutomationControl": "Tür- & Zählsteuerung",
   "secRetry": "Retry",
   "secDoorRules": "Türregeln (Licht & Zeiten) ℹ️",
@@ -286,12 +286,13 @@
   "secNotifications": "Benachrichtigungen ℹ️",
   "help_infoOmletDetailsState": "Fahre mit der Maus über „Gerätedetails“, um Lichtwert, Firmware, Betriebszeit, letzte Verbindung/Öffnung/Schließung, Stromversorgung, Geräte-ID und WLAN-Infos zu sehen.",
   "help_infoOmletCardState": "Statuskarte der Omlet-Autodoor: Gerätename, Strom/WLAN/Batterie, Türstatus, Lichtstatus, Türfehler und letztes Türereignis.",
-  "doorConfigHint": "Einstellungen der Autodoor. Öffnungs-/Schließmodus: Manuell = nur auf Befehl, Lichtsensor = automatisch ab dem eingestellten Lichtwert, Zeitplan = zur festen Öffnungs-/Schließzeit.",
+  "doorConfigHint": "Einstellungen der Omlet-Autodoor (Öffnungs-/Schließzeit, Modus, Lichtwerte, Verzögerungen). Sie gelten, wenn Omlet die Tür steuert – nicht für die Adapter-Türregeln.",
   "help_doorOpenAction": "Öffnet die Tür sofort über die Omlet-API.",
   "help_doorCloseAction": "Schließt die Tür sofort über die Omlet-API.",
   "help_lightOnAction": "Schaltet das Licht der Autodoor ein.",
   "help_lightOffAction": "Schaltet das Licht der Autodoor aus.",
   "help_doorStopAction": "Stoppt eine laufende Türbewegung.",
   "help_refreshAction": "Fragt den aktuellen Gerätestatus sofort bei Omlet ab.",
-  "help_omlet_doormode": "Gemeinsamer Modus für Öffnen und Schließen: Manuell = nur auf Befehl, Lichtsensor = automatisch ab eingestelltem Lichtwert, Zeitplan = zur festen Öffnungs-/Schließzeit. Setzt Öffnungs- und Schließmodus immer zusammen."
+  "help_omlet_doormode": "Gemeinsamer Modus für Öffnen und Schließen: Manuell = nur auf Befehl, Lichtsensor = automatisch ab eingestelltem Lichtwert, Zeitplan = zur festen Öffnungs-/Schließzeit. Setzt Öffnungs- und Schließmodus immer zusammen.",
+  "help_infoDoorConfigNoticeState": "Zeigt je nach Automatik-Modus an, ob die Omlet-Konfiguration aktuell aktiv oder inaktiv ist."
 }

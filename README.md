@@ -294,6 +294,7 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
+| Hinweis zur Omlet-Konfiguration | `infoDoorConfigNoticeState` | state | Anzeige (`info.doorConfigNoticeHtml`) | Zeigt je nach Automatik-Modus an, ob die Omlet-Konfiguration aktuell aktiv oder inaktiv ist. |
 | Öffnungszeit (HH:MM) | `omlet_doortimeopen` | state | Anzeige (`omlet.doortimeopen`) | Geplante Öffnungszeit der Autodoor im Format HH:MM. |
 | Schließzeit (HH:MM) | `omlet_doortimeclose` | state | Anzeige (`omlet.doortimeclose`) | Geplante Schließzeit der Autodoor im Format HH:MM. |
 | Öffnungs-/Schließmodus | `omlet_doormode` | state | Anzeige (`omlet.doormode`) | Gemeinsamer Modus für Öffnen und Schließen: Manuell = nur auf Befehl, Lichtsensor = automatisch ab eingestelltem Lichtwert, Zeitplan = zur festen Öffnungs-/Schließzeit. Setzt Öffnungs- und Schließmodus immer zusammen. |
