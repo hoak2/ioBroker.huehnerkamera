@@ -10,9 +10,9 @@
   "omletBaseDp": "Omlet Basis-Datenpunkt",
   "omletRefreshSec": "Omlet Abfrageintervall (Sekunden)",
   "tabDoorRules": "Türregeln (Licht & Zeiten)",
-  "doorRulesHint": "Eigene Türregeln, die die Lichtautomatik der Tür übersteuern (Steuerung muss aktiviert sein). Abends: schließen wenn Licht ≤ yy %, nicht vor xx Uhr, spätestens zz Uhr, Licht N Minuten vorher an. Morgens: öffnen wenn Licht ≥ xx %, frühestens uu Uhr, spätestens oo Uhr. Fehlen beim Schließen Hühner, greift die Hold-Logik aus dem Abschnitt „Türschließung verzögern“. Manueller Override: State control.doorAutoMode (auto / force_open / force_close / hold_open).",
+  "doorRulesHint": "Eigene Türregeln, die die Lichtautomatik der Tür übersteuern. Abends: schließen wenn Licht ≤ yy %, nicht vor xx Uhr, spätestens zz Uhr, Licht N Minuten vorher an. Morgens: öffnen wenn Licht ≥ xx %, frühestens uu Uhr, spätestens oo Uhr. Die Lichtwert-Quelle wird im Tab „Allgemein → Lichtstärke-Quelle“ gewählt. Fehlen beim Schließen Hühner, greift die Hold-Logik aus dem Abschnitt „Türschließung verzögern“. Manueller Override: State control.doorAutoMode (auto / force_open / force_close / hold_open).",
   "doorRulesEnabled": "Eigene Türregeln aktiv",
-  "lightLevelStateId": "State mit aktuellem Lichtwert (z. B. ...currentlightlevel)",
+  "lightLevelStateId": "Externer Lichtwert-Datenpunkt (0–100 %)",
   "eveningCloseEnabled": "Abends schließen aktiv",
   "eveningCloseLightPct": "Abends: schließen ab Licht ≤ %",
   "eveningNotBefore": "Abends: nicht vor (HH:MM)",
@@ -232,7 +232,7 @@
   "help_retryWindowFrom": "Früheste Uhrzeit (HH:MM), ab der Retries erlaubt sind.",
   "help_retryWindowTo": "Späteste Uhrzeit (HH:MM), bis zu der Retries erlaubt sind.",
   "help_doorRulesEnabled": "Aktiviert eigene Licht-/Zeitregeln für das Öffnen und Schließen der Tür; sie übersteuern die Lichtautomatik der Tür.",
-  "help_lightLevelStateId": "State mit dem aktuellen Lichtwert, den die Türregeln auswerten.",
+  "help_lightLevelStateId": "ioBroker-State mit dem aktuellen Lichtwert (0–100 %), z. B. ein externer Helligkeitssensor. Wird nur bei Quelle „Externer Datenpunkt“ verwendet.",
   "help_eveningCloseEnabled": "Abendliche Schließregel aktiv: schließt die Tür, wenn der Lichtwert unter die Schwelle fällt.",
   "help_eveningCloseLightPct": "Lichtwert in Prozent, ab dem die Abend-Schließung ausgelöst wird (≤).",
   "help_eveningNotBefore": "Früheste Uhrzeit (HH:MM) für die Abend-Schließung.",
@@ -269,5 +269,10 @@
   "help_omletFeeder_closelightlevel": "Lichtwert, ab dem der Feeder schließt (Lichtsensor-Modus).",
   "help_notifyOnSuccess": "Sendet auch dann eine Telegram-Nachricht, wenn alle Hühner im Stall sind.",
   "help_telegramInstance": "Name der ioBroker-Telegram-Instanz, z. B. telegram.0.",
-  "help_telegramUser": "Telegram-Empfänger (Benutzername oder Chat-ID), wie in der Telegram-Instanz angelegt."
+  "help_telegramUser": "Telegram-Empfänger (Benutzername oder Chat-ID), wie in der Telegram-Instanz angelegt.",
+  "secLightSource": "Lichtstärke-Quelle",
+  "lightLevelSource": "Lichtwert-Quelle",
+  "lightLevelSourceOmlet": "Omlet (integriert)",
+  "lightLevelSourceExternal": "Externer Datenpunkt",
+  "help_lightLevelSource": "Woher der Lichtwert für Türregeln, Lichtsensor-Schließung und manuelle Schließung kommt: integrierter Omlet-Lichtsensor oder ein eigener ioBroker-Datenpunkt (gleiche Skala wie die Schwellwerte, 0–100 %)."
 }

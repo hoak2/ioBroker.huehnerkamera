@@ -115,6 +115,52 @@
           "hidden": "!data.omletEnabled",
           "tooltip": "help_omletRefreshSec"
         },
+        "_hLightSource": {
+          "type": "header",
+          "size": 5,
+          "text": "secLightSource",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "!data.omletEnabled || !data.omletAutodoorEnabled"
+        },
+        "lightLevelSource": {
+          "type": "select",
+          "label": "lightLevelSource",
+          "options": [
+            {
+              "label": "lightLevelSourceOmlet",
+              "value": "omlet"
+            },
+            {
+              "label": "lightLevelSourceExternal",
+              "value": "external"
+            }
+          ],
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.omletEnabled || !data.omletAutodoorEnabled",
+          "tooltip": "help_lightLevelSource"
+        },
+        "lightLevelStateId": {
+          "type": "objectId",
+          "label": "lightLevelStateId",
+          "types": [
+            "state"
+          ],
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 8,
+          "hidden": "!data.omletEnabled || !data.omletAutodoorEnabled || data.lightLevelSource !== 'external'",
+          "tooltip": "help_lightLevelStateId"
+        },
         "configHint": {
           "type": "staticText",
           "label": {
@@ -1736,20 +1782,6 @@
           "md": 12,
           "lg": 12,
           "xl": 12
-        },
-        "lightLevelStateId": {
-          "type": "objectId",
-          "label": "lightLevelStateId",
-          "types": [
-            "state"
-          ],
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 8,
-          "xl": 8,
-          "hidden": "!data.doorRulesEnabled",
-          "tooltip": "help_lightLevelStateId"
         },
         "eveningCloseEnabled": {
           "type": "checkbox",

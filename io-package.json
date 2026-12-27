@@ -158,6 +158,7 @@
     "omletBaseUrl": "https://x107.omlet.co.uk/api/v1",
     "omletRefreshSec": 300,
     "doorRulesEnabled": false,
+    "lightLevelSource": "omlet",
     "lightLevelStateId": "huehnerkamera.0.omlet.currentlightlevel",
     "eveningCloseEnabled": true,
     "eveningCloseLightPct": 30,

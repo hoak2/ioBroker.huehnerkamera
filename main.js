@@ -1046,6 +1046,32 @@ class Huehnerkamera extends utils.Adapter {
    *
    * @returns {Promise<boolean>} true wenn der Schluss wahrscheinlich manuell war
    */
+  getLightLevelStateId() {
+    const source = String(this.config.lightLevelSource || 'omlet').trim().toLowerCase();
+    if (source === 'external') {
+      const external = String(this.config.lightLevelStateId || '').trim();
+      if (external) {
+        return external;
+      }
+    }
+    return 'omlet.currentlightlevel';
+  }
+
+  async readLightLevel() {
+    const lightStateId = this.getLightLevelStateId();
+    try {
+      const state = await this.getAnyStateAsync(lightStateId);
+      if (state && state.val !== null && state.val !== undefined && Number.isFinite(Number(state.val))) {
+        const lightLevel = Number(state.val);
+        await this.setStateAsync('info.lightLevel', { val: lightLevel, ack: true }).catch(() => {});
+        return lightLevel;
+      }
+    } catch (err) {
+      this.log.debug(`Lichtwert ${lightStateId} nicht lesbar: ${err.message}`);
+    }
+    return null;
+  }
+
   async isManualDoorClose() {
     if (this._lastDoorCommandVal === false && Date.now() - this._lastDoorCommandAt < 30000) {
       return false;
@@ -1080,12 +1106,7 @@ class Huehnerkamera extends utils.Adapter {
         thresholdState && thresholdState.val !== null && Number.isFinite(Number(thresholdState.val))
           ? Number(thresholdState.val)
           : null;
-      const lightStateId = String(this.config.lightLevelStateId || 'omlet.currentlightlevel').trim();
-      const lightState = await this.getAnyStateAsync(lightStateId).catch(() => null);
-      const lightLevel =
-        lightState && lightState.val !== null && Number.isFinite(Number(lightState.val))
-          ? Number(lightState.val)
-          : null;
+      const lightLevel = await this.readLightLevel();
       if (threshold !== null && lightLevel !== null) {
         return lightLevel > threshold;
       }
@@ -1868,10 +1889,7 @@ class Huehnerkamera extends utils.Adapter {
       thresholdState && thresholdState.val !== null && Number.isFinite(Number(thresholdState.val))
         ? Number(thresholdState.val)
         : null;
-    const lightStateId = String(this.config.lightLevelStateId || 'omlet.currentlightlevel').trim();
-    const lightState = await this.getAnyStateAsync(lightStateId).catch(() => null);
-    const lightLevel =
-      lightState && lightState.val !== null && Number.isFinite(Number(lightState.val)) ? Number(lightState.val) : null;
+    const lightLevel = await this.readLightLevel();
     if (threshold === null || lightLevel === null || lightLevel > threshold) {
       return;
     }
@@ -2133,15 +2151,7 @@ class Huehnerkamera extends utils.Adapter {
         doorState = String(st.val).toLowerCase();
       }
     }
-    const lightStateId = String(this.config.lightLevelStateId || '').trim();
-    let lightLevel = null;
-    if (lightStateId) {
-      const st = await this.getAnyStateAsync(lightStateId);
-      if (st && st.val !== undefined && st.val !== null && Number.isFinite(Number(st.val))) {
-        lightLevel = Number(st.val);
-        await this.setStateAsync('info.lightLevel', { val: lightLevel, ack: true }).catch(() => {});
-      }
-    }
+    const lightLevel = await this.readLightLevel();
     const modeState = await this.getStateAsync('control.doorAutoMode');
     const mode = modeState && modeState.val ? String(modeState.val) : 'auto';
     const now = new Date();
