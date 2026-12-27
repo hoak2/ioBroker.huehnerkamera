@@ -242,7 +242,7 @@
   "help_morningOpenLightPct": "Light level in percent at which morning opening triggers (≥).",
   "help_morningEarliest": "Earliest time (HH:MM) for morning opening.",
   "help_morningLatest": "Latest time (HH:MM) at which the door is opened in the morning.",
-  "help_precloseHoldEnabled": "Delays closing if chickens are still missing before the scheduled closing time (or after an automatic close).",
+  "help_precloseHoldEnabled": "Delays closing if chickens are still missing before the scheduled closing time (or after an automatic close). If the door is closed manually, it stays closed.",
   "help_precloseLightOn": "Turns the light on during the closing delay.",
   "help_precloseCloseTimeStateId": "State with the scheduled closing time (e.g. Omlet doortimeclose).",
   "help_precloseTime": "Fixed closing time (HH:MM); overrides the state, empty = use state.",

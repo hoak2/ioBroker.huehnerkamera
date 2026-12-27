@@ -336,6 +336,10 @@ class Huehnerkamera extends utils.Adapter {
     this._shuttingDown = false;
     this._precloseActive = false;
     this._precloseHolding = false;
+    this._manualClosedDuringHold = false;
+    this._manualClosedDuringCycle = false;
+    this._lastDoorCommandAt = 0;
+    this._lastDoorCommandVal = null;
     this._precloseHandledDate = '';
     this._lightPrecloseHandledDate = '';
     this._precloseOpts = {};
@@ -1000,8 +1004,13 @@ class Huehnerkamera extends utils.Adapter {
       this.setState('info.doorState', { val, ack: true }).catch(() => {});
 
       if (val === 'closed' && prev !== 'closed') {
-        if (this._precloseActive || this._precloseHolding || this._ruleBusy) {
-          this.log.debug('Türschluss während Preclose-Hold – ignoriert (wird ggf. wieder geöffnet)');
+        if (this._precloseHolding) {
+          this._manualClosedDuringHold = true;
+          this.log.info('Türschluss während der Verzögerung erkannt – wird als manuell gewertet, Tür bleibt geschlossen');
+          return;
+        }
+        if (this._precloseActive || this._ruleBusy) {
+          this.log.debug('Türschluss während Preclose/Rule – ignoriert');
           return;
         }
         if (this._expectedCloseUntil && Date.now() <= this._expectedCloseUntil) {
@@ -1010,20 +1019,83 @@ class Huehnerkamera extends utils.Adapter {
           return;
         }
         if (this._cycleToken) {
-          this.log.info('Tür geschlossen, aber Prüfzyklus läuft bereits – ignoriert');
+          if (this._doorOpenedByAdapter) {
+            this._manualClosedDuringCycle = true;
+            this.log.info('Türschluss während Retry erkannt – wird als manuell gewertet, Tür bleibt geschlossen');
+          } else {
+            this.log.info('Tür geschlossen, aber Prüfzyklus läuft bereits – ignoriert');
+          }
           return;
         }
-        this.log.info('Tür wurde geschlossen – starte Prüfzyklus');
-        this.runCycle('Tür geschlossen').catch(err =>
-          this.log.error(`Prüfzyklus fehlgeschlagen: ${err.message}`)
-        );
+        this.isManualDoorClose()
+          .then(manualClose => {
+            if (this._cycleToken) {
+              return;
+            }
+            this.log.info(`Tür wurde geschlossen – starte Prüfzyklus${manualClose ? ' (manuell erkannt – bleibt geschlossen)' : ''}`);
+            return this.runCycle('Tür geschlossen', { manualClose });
+          })
+          .catch(err => this.log.error(`Prüfzyklus fehlgeschlagen: ${err.message}`));
       }
     }
   }
 
   /**
+   * Heuristik: Omlet liefert keinen Grund für einen Türschluss. Wir leiten "manuell"
+   * aus Modus/Lichtwert/Uhrzeit ab (nicht vom Adapter befohlen und nicht automatisch ausgelöst).
+   *
+   * @returns {Promise<boolean>} true wenn der Schluss wahrscheinlich manuell war
+   */
+  async isManualDoorClose() {
+    if (this._lastDoorCommandVal === false && Date.now() - this._lastDoorCommandAt < 30000) {
+      return false;
+    }
+    const modeState = await this.getStateAsync('omlet.doormodeclose').catch(() => null);
+    const closeMode = modeState && modeState.val ? String(modeState.val).toLowerCase() : '';
+    if (closeMode === 'manual') {
+      return true;
+    }
+    if (closeMode === 'time') {
+      const stateId = String(this.config.precloseCloseTimeStateId || '').trim();
+      const closeState = stateId ? await this.getAnyStateAsync(stateId).catch(() => null) : null;
+      const closeMinutes = closeState
+        ? this.parseTime(String(closeState.val || ''))
+        : this.parseTime(this.config.precloseTime);
+      if (closeMinutes === null) {
+        return false;
+      }
+      const now = new Date();
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      let diff = nowMinutes - closeMinutes;
+      if (diff < -720) {
+        diff += 1440;
+      } else if (diff > 720) {
+        diff -= 1440;
+      }
+      return diff < -2 || diff > 15;
+    }
+    if (closeMode === 'light') {
+      const thresholdState = await this.getStateAsync('omlet.LightLevelclose').catch(() => null);
+      const threshold =
+        thresholdState && thresholdState.val !== null && Number.isFinite(Number(thresholdState.val))
+          ? Number(thresholdState.val)
+          : null;
+      const lightStateId = String(this.config.lightLevelStateId || 'omlet.currentlightlevel').trim();
+      const lightState = await this.getAnyStateAsync(lightStateId).catch(() => null);
+      const lightLevel =
+        lightState && lightState.val !== null && Number.isFinite(Number(lightState.val))
+          ? Number(lightState.val)
+          : null;
+      if (threshold !== null && lightLevel !== null) {
+        return lightLevel > threshold;
+      }
+    }
+    return false;
+  }
+
+  /**
    * @param {string} reason - why the cycle started
-   * @param {{firstDelayMs?: number}} [opts] - options
+   * @param {{firstDelayMs?: number, manualClose?: boolean}} [opts] - options
    */
   async runCycle(reason, opts = {}) {
     if (this._cycleToken) {
@@ -1032,6 +1104,7 @@ class Huehnerkamera extends utils.Adapter {
     }
     const token = {};
     this._cycleToken = token;
+    this._manualClosedDuringCycle = false;
     const aborted = () => this._cycleToken !== token || this._shuttingDown;
 
     try {
@@ -1067,6 +1140,14 @@ class Huehnerkamera extends utils.Adapter {
 
       // Zu wenige Hühner erkannt
       await this.setStateAsync('info.allInside', { val: false, ack: true });
+
+      if (opts.manualClose) {
+        await this.finishFailed(
+          `Tür wurde manuell geschlossen – bleibt geschlossen (${check.count} von ${target} Hühnern im Stall)`,
+          check
+        );
+        return;
+      }
 
       if (this.config.precloseHoldEnabled) {
         const handled = await this.runPrecloseHold(null, {
@@ -1122,6 +1203,16 @@ class Huehnerkamera extends utils.Adapter {
         await this.sleep(lightDurationMs);
         if (aborted()) {
           await this.closeDoorAndLight();
+          return;
+        }
+        if (this._manualClosedDuringCycle) {
+          this._manualClosedDuringCycle = false;
+          this._doorOpenedByAdapter = false;
+          await this.setControl(this.config.lightControlId, false);
+          await this.finishFailed(
+            `Tür wurde manuell geschlossen – bleibt geschlossen (${check.count} von ${target} Hühnern im Stall)`,
+            check
+          );
           return;
         }
 
@@ -1686,6 +1777,11 @@ class Huehnerkamera extends utils.Adapter {
     if (!target) {
       return;
     }
+    const doorControlId = String(this.config.doorControlId || '').trim();
+    if (doorControlId && target === doorControlId) {
+      this._lastDoorCommandAt = Date.now();
+      this._lastDoorCommandVal = !!value;
+    }
     if (this.isOwnId(target)) {
       await this.setStateAsync(target, { val: value, ack: false });
     } else {
@@ -1857,6 +1953,7 @@ class Huehnerkamera extends utils.Adapter {
       return false;
     }
     this._precloseActive = true;
+    this._manualClosedDuringHold = false;
     const target = Math.max(1, Math.round(this.num('targetCount', 6)));
     const holdMin = Math.max(1, this.num('precloseHoldMin', 20));
     const intervalMin = Math.max(0.25, this.num('precloseCheckIntervalMin', 1));
@@ -1932,22 +2029,24 @@ class Huehnerkamera extends utils.Adapter {
       const start = Date.now();
       const holdMs = holdMin * 60000;
       let success = false;
+      let manualClosed = false;
       while (!this._shuttingDown && Date.now() - start < holdMs) {
         await this.sleep(intervalMin * 60000);
         if (this._shuttingDown) {
           return;
         }
-        // Omlet könnte die Tür trotzdem schließen wollen – während des Holds wieder öffnen
+        if (this._manualClosedDuringHold) {
+          manualClosed = true;
+          break;
+        }
+        // Während des Holds ist die Omlet-Automatik auf manuell gestellt – ein Türschluss kommt also von Hand.
         const doorStateId = String(this.config.doorStateId || '').trim();
         if (doorStateId) {
           try {
             const ds = await this.getAnyStateAsync(doorStateId);
             if (ds && String(ds.val || '').toLowerCase() === 'closed') {
-              this.log.info('Tür wurde während des Holds geschlossen – öffne erneut');
-              await this.setControl(doorControlId, true);
-              if (lightOn) {
-                await this.setControl(this.config.lightControlId, true);
-              }
+              manualClosed = true;
+              break;
             }
           } catch {
             // ignore
@@ -1964,6 +2063,19 @@ class Huehnerkamera extends utils.Adapter {
         if (check.ok) {
           this.log.info(`Hold läuft: ${check.count} von ${target} Hühnern im Stall (${Math.ceil((holdMs - (Date.now() - start)) / 60000)} min übrig)`);
         }
+      }
+
+      if (manualClosed) {
+        this.log.info('Tür wurde während der Verzögerung manuell geschlossen – bleibt geschlossen, Verzögerung beendet');
+        this.sendTelegram('🐔 Tür wurde während der Verzögerung manuell geschlossen – bleibt geschlossen.', '');
+        if (lightOn) {
+          await this.setControl(this.config.lightControlId, false);
+        }
+        this._precloseHolding = false;
+        this._doorOpenedByAdapter = false;
+        await this.setStateAsync('info.precloseStatus', { val: 'released', ack: true });
+        await this.setStatus('idle');
+        return true;
       }
 
       this._expectedCloseUntil = Date.now() + 120000;
