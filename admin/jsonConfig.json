@@ -698,6 +698,24 @@
           "lg": 12,
           "xl": 12
         },
+        "controlEnabled": {
+          "type": "checkbox",
+          "label": "controlEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "controlHint": {
+          "type": "staticText",
+          "label": "controlHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
         "doorStateId": {
           "type": "objectId",
           "label": "doorStateId",
@@ -755,24 +773,6 @@
           "md": 6,
           "lg": 4,
           "xl": 4
-        },
-        "controlEnabled": {
-          "type": "checkbox",
-          "label": "controlEnabled",
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4
-        },
-        "controlHint": {
-          "type": "staticText",
-          "label": "controlHint",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
         },
         "retryEnabled": {
           "type": "checkbox",
