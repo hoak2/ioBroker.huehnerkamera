@@ -1046,15 +1046,22 @@ class Huehnerkamera extends utils.Adapter {
    *
    * @returns {Promise<boolean>} true wenn der Schluss wahrscheinlich manuell war
    */
-  getLightLevelStateId() {
+  isExternalLightSource() {
     const source = String(this.config.lightLevelSource || 'omlet').trim().toLowerCase();
-    if (source === 'external') {
-      const external = String(this.config.lightLevelStateId || '').trim();
-      if (external) {
-        return external;
-      }
+    return source === 'external' && !!String(this.config.lightLevelStateId || '').trim();
+  }
+
+  getLightLevelStateId() {
+    if (this.isExternalLightSource()) {
+      return String(this.config.lightLevelStateId || '').trim();
     }
     return 'omlet.currentlightlevel';
+  }
+
+  normalizeExternalLightLevel(raw) {
+    const max = Math.max(1, this.num('lightLevelExternalMax', 1000));
+    const pct = (Number(raw) / max) * 100;
+    return Math.max(0, Math.min(100, Math.round(pct * 10) / 10));
   }
 
   async readLightLevel() {
@@ -1062,7 +1069,8 @@ class Huehnerkamera extends utils.Adapter {
     try {
       const state = await this.getAnyStateAsync(lightStateId);
       if (state && state.val !== null && state.val !== undefined && Number.isFinite(Number(state.val))) {
-        const lightLevel = Number(state.val);
+        const raw = Number(state.val);
+        const lightLevel = this.isExternalLightSource() ? this.normalizeExternalLightLevel(raw) : raw;
         await this.setStateAsync('info.lightLevel', { val: lightLevel, ack: true }).catch(() => {});
         return lightLevel;
       }

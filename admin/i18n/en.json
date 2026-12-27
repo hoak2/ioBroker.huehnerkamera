@@ -12,7 +12,7 @@
   "tabDoorRules": "Door rules (light & times)",
   "doorRulesHint": "Own door rules overriding the door's light automation. Evening: close when light ≤ yy%, not before xx, at latest zz, light on N minutes before. Morning: open when light ≥ xx%, earliest uu, at latest oo. The light level source is selected in the “General → Light level source” tab. If chickens are missing when closing, the hold logic from the 'Delay door closing' section applies. Manual override: state control.doorAutoMode (auto / force_open / force_close / hold_open).",
   "doorRulesEnabled": "Enable own door rules",
-  "lightLevelStateId": "External light level datapoint (0–100%)",
+  "lightLevelStateId": "External light level datapoint (raw value, e.g. lux)",
   "eveningCloseEnabled": "Evening closing enabled",
   "eveningCloseLightPct": "Evening: close when light ≤ %",
   "eveningNotBefore": "Evening: not before (HH:MM)",
@@ -232,7 +232,7 @@
   "help_retryWindowFrom": "Earliest time (HH:MM) from which retries are allowed.",
   "help_retryWindowTo": "Latest time (HH:MM) until which retries are allowed.",
   "help_doorRulesEnabled": "Enables custom light/time rules for opening and closing the door; they override the door's light automation.",
-  "help_lightLevelStateId": "ioBroker state with the current light level (0–100%), e.g. an external brightness sensor. Only used when source is “External datapoint”.",
+  "help_lightLevelStateId": "ioBroker state with the current raw light level (e.g. lux), e.g. an external brightness sensor. Only used when source is “External datapoint” and converted via “Max value at 100%”.",
   "help_eveningCloseEnabled": "Evening closing rule active: closes the door when the light level falls below the threshold.",
   "help_eveningCloseLightPct": "Light level in percent at which evening closing triggers (≤).",
   "help_eveningNotBefore": "Earliest time (HH:MM) for evening closing.",
@@ -274,5 +274,7 @@
   "lightLevelSource": "Light level source",
   "lightLevelSourceOmlet": "Omlet (built-in)",
   "lightLevelSourceExternal": "External datapoint",
-  "help_lightLevelSource": "Source of the light level for door rules, light-sensor closing and manual close detection: built-in Omlet light sensor or a custom ioBroker datapoint (same scale as thresholds, 0–100%)."
+  "help_lightLevelSource": "Source of the light level for door rules, light-sensor closing and manual close detection: built-in Omlet light sensor (0–100%) or a custom ioBroker datapoint (scaled to 0–100% via “Max value at 100%”).",
+  "lightLevelExternalMax": "External max value at 100% (e.g. 1000 lux)",
+  "help_lightLevelExternalMax": "Raw value of the external sensor corresponding to 100% (e.g. 1000 for a lux sensor). Converted linearly to 0–100% and capped at 100%; 0 maps to 0%."
 }

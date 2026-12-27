@@ -161,6 +161,19 @@
           "hidden": "!data.omletEnabled || !data.omletAutodoorEnabled || data.lightLevelSource !== 'external'",
           "tooltip": "help_lightLevelStateId"
         },
+        "lightLevelExternalMax": {
+          "type": "number",
+          "label": "lightLevelExternalMax",
+          "min": 1,
+          "max": 1000000,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "hidden": "!data.omletEnabled || !data.omletAutodoorEnabled || data.lightLevelSource !== 'external'",
+          "tooltip": "help_lightLevelExternalMax"
+        },
         "configHint": {
           "type": "staticText",
           "label": {

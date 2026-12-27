@@ -153,8 +153,9 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
-| Lichtwert-Quelle | `lightLevelSource` | select | `omlet` | Woher der Lichtwert für Türregeln, Lichtsensor-Schließung und manuelle Schließung kommt: integrierter Omlet-Lichtsensor oder ein eigener ioBroker-Datenpunkt (gleiche Skala wie die Schwellwerte, 0–100 %). |
-| Externer Lichtwert-Datenpunkt (0–100 %) | `lightLevelStateId` | objectId | `huehnerkamera.0.omlet.currentlightlevel` | ioBroker-State mit dem aktuellen Lichtwert (0–100 %), z. B. ein externer Helligkeitssensor. Wird nur bei Quelle „Externer Datenpunkt“ verwendet. |
+| Lichtwert-Quelle | `lightLevelSource` | select | `omlet` | Woher der Lichtwert für Türregeln, Lichtsensor-Schließung und manuelle Schließung kommt: integrierter Omlet-Lichtsensor (0–100 %) oder ein eigener ioBroker-Datenpunkt (wird über „Maximalwert bei 100 %“ auf 0–100 % skaliert). |
+| Externer Lichtwert-Datenpunkt (Rohwert, z. B. lux) | `lightLevelStateId` | objectId | `huehnerkamera.0.omlet.currentlightlevel` | ioBroker-State mit dem aktuellen Roh-Lichtwert (z. B. Lux), z. B. ein externer Helligkeitssensor. Wird nur bei Quelle „Externer Datenpunkt“ verwendet und über „Maximalwert bei 100 %“ umgerechnet. |
+| Externer Maximalwert bei 100 % (z. B. 1000 lux) | `lightLevelExternalMax` | number | `1000` | Rohwert des externen Sensors, der 100 % entspricht (z. B. 1000 bei einem Lux-Sensor). Der Wert wird linear auf 0–100 % umgerechnet und bei 100 % begrenzt; 0 entspricht 0 %. |
 
 > Weitere Einstellungen folgen in den freigeschalteten Tabs.
 

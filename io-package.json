@@ -160,6 +160,7 @@
     "doorRulesEnabled": false,
     "lightLevelSource": "omlet",
     "lightLevelStateId": "huehnerkamera.0.omlet.currentlightlevel",
+    "lightLevelExternalMax": 1000,
     "eveningCloseEnabled": true,
     "eveningCloseLightPct": 30,
     "eveningNotBefore": "16:30",

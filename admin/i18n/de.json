@@ -12,7 +12,7 @@
   "tabDoorRules": "Türregeln (Licht & Zeiten)",
   "doorRulesHint": "Eigene Türregeln, die die Lichtautomatik der Tür übersteuern. Abends: schließen wenn Licht ≤ yy %, nicht vor xx Uhr, spätestens zz Uhr, Licht N Minuten vorher an. Morgens: öffnen wenn Licht ≥ xx %, frühestens uu Uhr, spätestens oo Uhr. Die Lichtwert-Quelle wird im Tab „Allgemein → Lichtstärke-Quelle“ gewählt. Fehlen beim Schließen Hühner, greift die Hold-Logik aus dem Abschnitt „Türschließung verzögern“. Manueller Override: State control.doorAutoMode (auto / force_open / force_close / hold_open).",
   "doorRulesEnabled": "Eigene Türregeln aktiv",
-  "lightLevelStateId": "Externer Lichtwert-Datenpunkt (0–100 %)",
+  "lightLevelStateId": "Externer Lichtwert-Datenpunkt (Rohwert, z. B. lux)",
   "eveningCloseEnabled": "Abends schließen aktiv",
   "eveningCloseLightPct": "Abends: schließen ab Licht ≤ %",
   "eveningNotBefore": "Abends: nicht vor (HH:MM)",
@@ -232,7 +232,7 @@
   "help_retryWindowFrom": "Früheste Uhrzeit (HH:MM), ab der Retries erlaubt sind.",
   "help_retryWindowTo": "Späteste Uhrzeit (HH:MM), bis zu der Retries erlaubt sind.",
   "help_doorRulesEnabled": "Aktiviert eigene Licht-/Zeitregeln für das Öffnen und Schließen der Tür; sie übersteuern die Lichtautomatik der Tür.",
-  "help_lightLevelStateId": "ioBroker-State mit dem aktuellen Lichtwert (0–100 %), z. B. ein externer Helligkeitssensor. Wird nur bei Quelle „Externer Datenpunkt“ verwendet.",
+  "help_lightLevelStateId": "ioBroker-State mit dem aktuellen Roh-Lichtwert (z. B. Lux), z. B. ein externer Helligkeitssensor. Wird nur bei Quelle „Externer Datenpunkt“ verwendet und über „Maximalwert bei 100 %“ umgerechnet.",
   "help_eveningCloseEnabled": "Abendliche Schließregel aktiv: schließt die Tür, wenn der Lichtwert unter die Schwelle fällt.",
   "help_eveningCloseLightPct": "Lichtwert in Prozent, ab dem die Abend-Schließung ausgelöst wird (≤).",
   "help_eveningNotBefore": "Früheste Uhrzeit (HH:MM) für die Abend-Schließung.",
@@ -274,5 +274,7 @@
   "lightLevelSource": "Lichtwert-Quelle",
   "lightLevelSourceOmlet": "Omlet (integriert)",
   "lightLevelSourceExternal": "Externer Datenpunkt",
-  "help_lightLevelSource": "Woher der Lichtwert für Türregeln, Lichtsensor-Schließung und manuelle Schließung kommt: integrierter Omlet-Lichtsensor oder ein eigener ioBroker-Datenpunkt (gleiche Skala wie die Schwellwerte, 0–100 %)."
+  "help_lightLevelSource": "Woher der Lichtwert für Türregeln, Lichtsensor-Schließung und manuelle Schließung kommt: integrierter Omlet-Lichtsensor (0–100 %) oder ein eigener ioBroker-Datenpunkt (wird über „Maximalwert bei 100 %“ auf 0–100 % skaliert).",
+  "lightLevelExternalMax": "Externer Maximalwert bei 100 % (z. B. 1000 lux)",
+  "help_lightLevelExternalMax": "Rohwert des externen Sensors, der 100 % entspricht (z. B. 1000 bei einem Lux-Sensor). Der Wert wird linear auf 0–100 % umgerechnet und bei 100 % begrenzt; 0 entspricht 0 %."
 }
