@@ -47,6 +47,13 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 | `control.installTrainingDeps` | boolean | Trainingsumgebung einrichten (venv + Abhängigkeiten) |
 | `control.door` | boolean | Tür steuern (jederzeit) |
 | `control.light` | boolean | Licht steuern (jederzeit) |
+| `info.countingBackend` | string | aktive Zählmethode (`local` / `blablador`) |
+| `info.precloseStatus` | string | Status der Türschließ-Verzögerung (`idle` / …) |
+| `info.lightLevel` | number | aktueller Lichtwert für die Türregeln |
+| `control.manualCount` | number | manuell gesetzte Ist-Zahl |
+| `info.actualAccuracyRate` | number | Trefferquote der letzten manuellen Bewertungen (%) |
+| `info.manualEvaluations` | number | Anzahl gespeicherter manueller Bewertungen |
+| `control.doorAutoMode` | string | Tür-Automatikmodus (`auto` / `force_open` / `force_close` / `hold_open`) |
 
 ## Omlet-Controller & eigene Türregeln (optional)
 
@@ -62,7 +69,7 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 Im Tab „KI & Modell“ gibt es die Auswahl **Zählmethode**:
 
 - **Lokal (Standard):** lokales YOLO-ONNX-Modell im Adapter, keine Cloud.
-- **Blablador (API):** Snapshot wird an die multimodale Blablador-API geschickt und dort gezählt (Tab „Blablador (API)“). Empfohlenes, eigenes Modell: `alias-qwen4-35b` (Qwen4 35B, multimodal, eigenes 20/min-Bucket; Adapter begrenzt auf 16/min und 3 s Mindestabstand). Fallback: `alias-code` (40/min). Praktisch als Alternative oder Übergangslösung, während das lokale Modell noch trainiert wird. Trainingsbilder werden in beiden Modi gesammelt.
+- **Blablador (API):** Snapshot wird an die multimodale Blablador-API geschickt und dort gezählt (Tab „KI & Modell“). Empfohlenes, eigenes Modell: `alias-qwen4-35b` (Qwen4 35B, multimodal, eigenes 20/min-Bucket; Adapter begrenzt auf 16/min und 3 s Mindestabstand). Fallback: `alias-code` (40/min). Praktisch als Alternative oder Übergangslösung, während das lokale Modell noch trainiert wird. Trainingsbilder werden in beiden Modi gesammelt.
   - API-Key von https://token.blablador.fz-juelich.de (wird verschlüsselt gespeichert).
   - Immer Alias-Namen verwenden; bei HTTP 429 wird das `Retry-After` abgewartet.
 - **Letztes Kamerabild:** Im Tab „Kamera“ zeigt `imageSendTo` den letzten Snapshot direkt in der Konfig-Oberfläche (Admin ≥ 7.7.28).
@@ -118,10 +125,310 @@ Oder auf der Konsole:
 iobroker url https://github.com/hoak2/ioBroker.huehnerkamera
 ```
 
-## Konfiguration
+## Konfiguration – alle Felder
 
-Alles über die Admin-Seite des Adapters (Tabs Allgemein, Kamera, KI & Modell, Tür (Autodoor), Automatisierung, Feeder, Benachrichtigungen).
-Kamera-Passwort wird über `encryptedNative`/`protectedNative` geschützt.
+Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jedes Feld zeigt beim Überfahren mit der Maus einen Tooltip mit derselben Kurzbeschreibung wie unten. Tabellen mit `hidden`-Bedingungen zeigen, wann ein Tab bzw. Feld sichtbar ist. Geheime Werte (Passwörter, Tokens, API-Keys) werden über `encryptedNative`/`protectedNative` verschlüsselt gespeichert.
+
+### Allgemein (`tabConfig`)
+
+#### Funktionen
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Kamera aktiv | `cameraEnabled` | checkbox | `true` | Schaltet die Kamera-Tabs (Kamera, KI & Modell) frei. Ohne Kamera arbeitet der Adapter nur mit den Omlet-Tabs. |
+| Omlet-Integration aktiv (Script ersetzen) | `omletEnabled` | checkbox | `false` | Aktiviert die integrierte Omlet-API-Anbindung für Autodoor und Feeder. Das alte ioBroker-Script dann deaktivieren, damit nicht zwei Controller auf die Geräte zugreifen. |
+| Omlet Autodoor aktiv | `omletAutodoorEnabled` | checkbox | `false` | Zeigt den Tab „Tür (Autodoor)“ und aktiviert die Tür-/Lichtsteuerung über die Omlet-API. |
+| Omlet Feeder aktiv | `omletFeederEnabled` | checkbox | `false` | Zeigt den Tab „Feeder“ mit Status und Konfiguration des Omlet-Feeders. |
+| Benachrichtigungen aktivieren (Telegram) | `notificationsEnabled` | checkbox | `false` | Aktiviert Telegram-Benachrichtigungen (Abweichungen, Fehler, optional Erfolg). Ohne Haken werden keine Nachrichten versendet. |
+
+#### Omlet-Verbindung
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Omlet API-Token | `omletToken` | password | leer (verschlüsselt) | Persönlicher Omlet-API-Token (wird verschlüsselt gespeichert). |
+| Omlet Base-URL | `omletBaseUrl` | text | `https://x107.omlet.co.uk/api/v1` | Basis-URL der Omlet-Cloud-API; normalerweise unverändert lassen. |
+| Omlet Abfrageintervall (Sekunden) | `omletRefreshSec` | number | `300` | Abstand zwischen zwei Omlet-Abfragen in Sekunden. Kleiner = schneller, aber mehr API-Aufrufe. |
+
+> Weitere Einstellungen folgen in den freigeschalteten Tabs.
+
+### Kamera (`tabCamera`)
+
+> Sichtbarkeit: `!data.cameraEnabled`
+
+#### Kamera-Verbindung
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Kamera-IP / Host | `cameraHost` | text | `192.168.88.202` | IP-Adresse oder Hostname der Überwachungskamera (z. B. 192.168.1.100). |
+| HTTP-Port | `cameraPort` | number | `80` | HTTP-Port der Kamera-ISAPI-Schnittstelle, meist 80. |
+| Kamera-Benutzer | `cameraUser` | text | leer | Benutzername für den Kamerazugriff (ISAPI). |
+| Kamera-Passwort | `cameraPassword` | password | leer (verschlüsselt) | Passwort des Kamerabenutzers (wird verschlüsselt gespeichert). |
+| Snapshot-Kanal | `cameraChannel` | select | `101` | ISAPI-Kanal für den Snapshot (typisch 101 = Hauptstream). |
+| Timeout (Sekunden) | `cameraTimeoutSec` | number | `10` | Zeitlimit in Sekunden für den Snapshot-Abruf. |
+
+#### Snapshot & Auswertung
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Letztes Kamerabild (Snapshot) | `lastSnapshotImage` | imageSendTo | Bildanzeige | Zeigt das zuletzt gespeicherte Kamerabild aus dem Instanz-Datenverzeichnis (snapshot.jpg). |
+| Neues Bild abrufen | `fetchSnapshotBtn` | sendTo | Button (`fetchSnapshot`) | Holt ein neues Bild von der Kamera und speichert es als snapshot.jpg. |
+| Aktuelles Bild auswerten | `countSnapshotBtn` | sendTo | Button (`countSnapshot`) | Lässt das zuletzt abgerufene Bild durch die gewählte Zählmethode (lokal oder Blablador) auswerten. |
+
+#### Zählung
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Sollzahl Hühner | `targetCount` | number | `6` | Wie viele Hühner normalerweise im Stall sein sollen. Weniger erkannte Hühner lösen Alarm/Retry aus. |
+| Wartezeit nach Türschluss (Minuten) | `checkDelayMin` | number | `3` | Wartezeit nach Türschluss in Minuten, bevor die Zählung startet. |
+
+#### Manuelle Bewertung
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Ist-Zahl (tatsächlich im Stall) | `manualActualCount` | number | `0` | Tatsächlich im Stall befindliche Anzahl für die manuelle Bewertung der Zählung. |
+| Ist-Zahl speichern & bewerten | `saveActualBtn` | sendTo | Button (`saveActualCount`) | Speichert die Ist-Zahl samt aktuellem Snapshot und gleicht sie mit der Modell-Vorhersage ab. |
+| Letzte Bewertung verwerfen | `discardLastRatingBtn` | sendTo | Button (`discardLastRating`) | Entfernt die zuletzt gespeicherte manuelle Bewertung (z. B. bei Fehleingabe). |
+
+#### Status (nur lesend)
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Prüfstatus | `infoStatusState` | state | Anzeige (`info.status`) | Aktueller Prüfstatus des Adapters (z. B. idle, waiting, done, failed). |
+| Auf aktuellem Bild erkannt | `infoCountState` | state | Anzeige (`info.count`) | Vom Modell auf dem aktuellen Snapshot erkannte Hühneranzahl. |
+| Alle Hühner im Stall | `infoAllInsideState` | state | Anzeige (`info.allInside`) | Zeigt an, ob die Sollzahl erreicht wurde und alle Hühner als im Stall gelten. |
+| Letzte Prüfung | `infoLastCheckState` | state | Anzeige (`info.lastCheck`) | Zeitstempel der letzten abgeschlossenen Prüfung. |
+| Letzter Fehler | `infoLastErrorState` | state | Anzeige (`info.lastError`) | Letzte Fehlermeldung (z. B. Kamera nicht erreichbar oder Modellfehler). |
+| Trefferquote vs. manuell % | `infoActualAccuracyRateState` | state | Anzeige (`info.actualAccuracyRate`) | Trefferquote der letzten manuellen Bewertungen in Prozent. |
+| Manuelle Bewertungen gespeichert | `infoManualEvaluationsState` | state | Anzeige (`info.manualEvaluations`) | Anzahl gespeicherter manueller Bewertungen. |
+
+### KI & Modell (`tabModel`)
+
+> Sichtbarkeit: `!data.cameraEnabled`
+
+#### Zählmethode
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Zählmethode | `countingBackend` | select | `local` | Wählt die Zählmethode: local = ONNX-Modell auf dem Adapter-Host (offline), blablador = multimodale Cloud-API. |
+
+> Lokal: ONNX-Modell (model.onnx) im Adapter, keine Cloud. Blablador: Snapshot wird an die Blablador-API (multimodales Modell) geschickt und dort gezählt – praktisch als Alternative oder Übergangslösung, solange das lokale Modell noch trainiert wird. Trainingsbilder werden in beiden Modi gesammelt.
+
+#### Lokales Modell
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Pfad zur model.onnx (leer = Instanz-Datenverzeichnis) | `modelPath` | text | leer | Eigener Pfad zu model.onnx; leer = model.onnx im Instanz-Datenverzeichnis. |
+| Zählmodell beim Start automatisch herunterladen, falls es fehlt | `autoDownloadModel` | checkbox | `true` | Lädt model.onnx beim Start automatisch von der Download-URL, falls die Datei fehlt. |
+| Download-URL für model.onnx (GitHub-Release-Asset) | `modelUrl` | text | `https://github.com/hoak2/ioBroker.huehnerkamera/releases/latest/download/model.onnx` | URL für den automatischen Download des ONNX-Modells (z. B. GitHub-Release-Asset). |
+| Modell-Eingabegröße (px) | `modelInputSize` | number | `640` | Quadratische Eingabegröße des ONNX-Modells in Pixeln; muss zur trainierten Modellauflösung passen. |
+| Confidence-Schwelle | `confThreshold` | number | `0.25` | Mindest-Confidence (0–1), ab der eine Erkennung als Huhn zählt. |
+| NMS-IoU-Schwelle | `iouThreshold` | number | `0.3` | IoU-Schwelle für Non-Maximum-Suppression zur Entfernung doppelter Boxen (0–1). |
+
+#### Modellstatus (nur lesend)
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Lokales Modell geladen | `infoModelLoadedState` | state | Anzeige (`info.modelLoaded`) | Gibt an, ob das lokale ONNX-Modell erfolgreich geladen wurde. |
+| Modellversion | `infoModelVersionState` | state | Anzeige (`info.modelVersion`) | Version/Bezeichnung des aktuell geladenen Modells. |
+| Erkennungsrate (Sollzahl-Treffer) % | `infoRecognitionRateState` | state | Anzeige (`info.recognitionRate`) | Anteil der Prüfungen, bei denen die Sollzahl korrekt erkannt wurde (%). |
+| Übereinstimmung mit Blablador-Referenz % | `infoVlmAgreementState` | state | Anzeige (`info.vlmAgreementRate`) | Übereinstimmung der lokalen Zählung mit der Blablador-Referenz (%). |
+| Prüfungen der Modellversion | `infoEvaluationCountState` | state | Anzeige (`info.evaluationCount`) | Anzahl ausgewerteter Prüfungen für die aktuelle Modellversion. |
+
+#### Blablador VLM-API
+
+> API-Key von https://token.blablador.fz-juelich.de. Empfohlen für den Adapter: alias-qwen4-35b (Qwen4 35B – schnell, multimodal, Bilder; eigenes Limit-Bucket default 20/min → 16/min sicher + 3 s Mindestabstand, getrennt von alias-code/alias-fast). Fallback: alias-code (40/min). Pro Türschluss fällt nur 1 Anfrage an; bei HTTP 429 wird Retry-After abgewartet.
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Blablador API-Key | `blabladorApiKey` | password | leer (verschlüsselt) | API-Key für Blablador (https://token.blablador.fz-juelich.de), verschlüsselt gespeichert. |
+| Blablador-Modell (Alias, multimodal) | `blabladorModel` | text | `alias-qwen4-35b` | Multimodaler Modell-Alias für Blablador; empfohlen alias-qwen4-35b (Fallback alias-code). |
+| Blablador Base-URL | `blabladorBaseUrl` | text | `https://api.blablador.fz-juelich.de` | Basis-URL der Blablador-API, standardmäßig https://api.blablador.fz-juelich.de. |
+| Blablador Timeout (Sekunden) | `blabladorTimeoutSec` | number | `120` | Zeitlimit in Sekunden für eine Blablador-Anfrage. |
+| Blablador max_tokens | `blabladorMaxTokens` | number | `3000` | Maximale Anzahl Antwort-Token für die Blablador-Anfrage. |
+| Blablador max. Anfragen pro Minute (Sicherheitsgrenze) | `blabladorMaxRequestsPerMin` | number | `16` | Selbst gesetzte Obergrenze für Blablador-Anfragen pro Minute (schont das Rate-Limit). |
+| Blablador Mindestabstand zwischen Anfragen (Sekunden) | `blabladorMinSpacingSec` | number | `3` | Mindestabstand in Sekunden zwischen zwei Blablador-Anfragen. |
+
+#### Training (Entwicklungs-Feature)
+
+> Entwicklungs-Feature für Systeme mit mindestens 3 GB RAM: Der Adapter sammelt Snapshots unter info.datasetDir (dataset/images). Mit tools/autolabel.py vorlabeln, Labels prüfen/korrigieren und unter dataset/labels ablegen. Dann Trainingsumgebung einrichten (installiert ein isoliertes venv mit CPU-PyTorch + Ultralytics) und „Lokales Modell jetzt nachtrainieren“ klicken (oder State control.trainModel auf true setzen). Ist trainScript leer, wird das mitgelieferte tools/train.py verwendet. Das trainierte ONNX-Modell wird automatisch geladen.
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Entwicklungs-Feature: lokales Modell-Training aktivieren (benötigt viel RAM) | `devTrainingEnabled` | checkbox | `false` | Schaltet das Trainings-Feature frei. Nur auf Hosts mit mindestens 3 GB RAM aktivieren; Training läuft als separater Python-Prozess. |
+| Trainingsumgebung einrichten (venv + Abhängigkeiten) | `installTrainingDepsBtn` | sendTo | Button (`installTrainingDeps`) | Installiert/aktualisiert die isolierte Trainingsumgebung (venv mit CPU-PyTorch, Ultralytics, ONNX) im Instanzverzeichnis. |
+| Trainingsumgebung wird eingerichtet | `infoTrainingSetupActiveState` | state | Anzeige (`info.trainingSetupActive`) | Zeigt an, ob gerade die Trainingsumgebung eingerichtet wird. |
+| Pfad zum Trainingsskript (leer = mitgeliefertes tools/train.py) | `trainScript` | text | leer | Pfad zum Trainingsskript; leer = mitgeliefertes tools/train.py. |
+| Python-Interpreter für Training (python3 = automatisch training_venv im Instanzverzeichnis) | `trainPython` | text | `python3` | Python-Interpreter für das Training; bei python3 wird automatisch training_venv im Instanzverzeichnis genutzt, falls vorhanden. |
+| Trainings-Epochen | `trainEpochs` | number | `80` | Anzahl der Trainings-Epochen für das Feintuning. |
+| Trainings-Bildgröße (px) | `trainImgsz` | number | `640` | Trainings-Bildgröße in Pixeln (RAM-Verbrauch steigt mit der Größe). |
+| Snapshots als Trainingsbilder sammeln | `collectSnapshots` | checkbox | `true` | Speichert Snapshots als Trainingsbilder unter dataset/images (mit Tage-/Größenlimit). |
+| Neue Trainingsbilder automatisch per Blablador labeln | `autoLabelSnapshots` | checkbox | `false` | Lässt neue Trainingsbilder automatisch per Blablador-VLM vorlabeln und legt YOLO-Labels ab. |
+| Lokales Modell automatisch nachtrainieren | `autoTrainEnabled` | checkbox | `false` | Startet automatisch ein Nachttraining, sobald genügend neue gelabelte Bilder vorliegen (nur mit Entwicklungs-Feature). |
+| Auto-Training: alle N neuen gelabelten Bilder | `autoTrainEveryN` | number | `20` | Anzahl neuer gelabelter Bilder, die ein automatisches Training auslösen. |
+| Trainingsbilder aufbewahren (Tage, 0 = unbegrenzt) | `datasetKeepDays` | number | `90` | Maximales Alter der Trainingsbilder in Tagen; 0 = unbegrenzt. |
+| Max. Größe Trainingsbilder (MB, 0 = unbegrenzt) | `datasetMaxMB` | number | `200` | Maximale Gesamtgröße der Trainingsbilder in MB; älteste Bilder werden zuerst entfernt; 0 = unbegrenzt. |
+| Training läuft | `infoTrainingActiveState` | state | Anzeige (`info.trainingActive`) | Zeigt an, ob gerade ein Training läuft. |
+| Gelabelte Trainingsbilder | `infoLabeledCountState` | state | Anzeige (`info.labeledCount`) | Anzahl der gelabelten Trainingsbilder im Label-Verzeichnis. |
+| Trainingsbilder-Größe (MB) | `infoDatasetSizeMBState` | state | Anzeige (`info.datasetSizeMB`) | Aktuelle Größe der Trainingsbilder in MB. |
+| Lokales Modell jetzt nachtrainieren | `trainModelBtn` | sendTo | Button (`trainModel`) | Startet das Training mit den vorhandenen gelabelten Bildern; das neue ONNX-Modell wird bei Erfolg automatisch geladen (Backup .bak bei Fehler). |
+
+### Tür (Autodoor) (`tabDoor`)
+
+> Sichtbarkeit: `!data.omletEnabled || !data.omletAutodoorEnabled`
+
+#### Autodoor-Status (nur lesend)
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Türstatus | `omlet_doorstate` | state | Anzeige (`omlet.doorstate`) | Aktueller Türstatus der Omlet-Autodoor (z. B. open/closed). |
+| Türfehler | `omlet_doorfault` | state | Anzeige (`omlet.doorfault`) | Gemeldeter Türfehler der Autodoor (z. B. blockiert). |
+| Aktueller Lichtwert | `omlet_currentlightlevel` | state | Anzeige (`omlet.currentlightlevel`) | Aktueller Lichtwert des Türsensors (für Lichtregeln). |
+| Batterie | `omlet_battery` | state | Anzeige (`omlet.battery`) | Batteriestand/Spannung der Autodoor. |
+| WLAN verbunden | `omlet_connected` | state | Anzeige (`omlet.connected`) | Ob die Autodoor mit dem WLAN verbunden ist. |
+| WLAN SSID | `omlet_ssid` | state | Anzeige (`omlet.ssid`) | Name des WLANs, mit dem die Autodoor verbunden ist. |
+| WLAN Signal % | `omlet_wifi` | state | Anzeige (`omlet.wifi`) | WLAN-Signalstärke in Prozent. |
+| Firmware | `omlet_firmware` | state | Anzeige (`omlet.firmware`) | Firmware-Version der Autodoor. |
+| Betriebszeit | `omlet_uptime` | state | Anzeige (`omlet.uptime`) | Betriebszeit der Autodoor seit dem letzten Neustart. |
+| Zuletzt verbunden | `omlet_lastconnected` | state | Anzeige (`omlet.lastconnected`) | Zeitpunkt der letzten Verbindung zur Omlet-Cloud. |
+| Letzte Öffnung | `omlet_lastopentime` | state | Anzeige (`omlet.lastopentime`) | Letzte gemeldete Öffnungszeit. |
+| Letzte Schließung | `omlet_lastclosetime` | state | Anzeige (`omlet.lastclosetime`) | Letzte gemeldete Schließzeit. |
+| Stromversorgung | `omlet_powersource` | state | Anzeige (`omlet.powersource`) | Art der Stromversorgung (z. B. Batterie/Netzteil). |
+| Geräte-ID | `omlet_deviceid` | state | Anzeige (`omlet.deviceid`) | Eindeutige Geräte-ID der Autodoor. |
+
+#### Autodoor-Steuerung
+
+> Direkte Gerätesteuerung über die Omlet-API – jederzeit verfügbar, unabhängig von den Automatisierungen. Änderungen werden sofort an das Gerät gesendet.
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Tür geöffnet | `omlet_door` | state | Anzeige (`omlet.door`) | Manueller Schalter: Tür öffnen (true) oder schließen (false), sofortige Ausführung über die Omlet-API. |
+| Licht an | `omlet_light` | state | Anzeige (`omlet.light`) | Manueller Schalter: Licht der Autodoor ein-/ausschalten. |
+| Tür stoppen | `omlet_doorstop` | state | Anzeige (`omlet.doorstop`) | Stoppt eine laufende Türbewegung sofort. |
+| Gerät aktualisieren | `omlet_refresh` | state | Anzeige (`omlet.refresh`) | Fragt den aktuellen Gerätestatus bei Omlet sofort ab. |
+
+#### Autodoor-Konfiguration
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Öffnungszeit (HH:MM) | `omlet_doortimeopen` | state | Anzeige (`omlet.doortimeopen`) | Geplante Öffnungszeit der Autodoor im Format HH:MM. |
+| Schließzeit (HH:MM) | `omlet_doortimeclose` | state | Anzeige (`omlet.doortimeclose`) | Geplante Schließzeit der Autodoor im Format HH:MM. |
+| Öffnungsmodus | `omlet_doormodeopen` | state | Anzeige (`omlet.doormodeopen`) | Öffnungsmodus der Autodoor (z. B. Zeitplan oder Lichtsensor). |
+| Schließmodus | `omlet_doormodeclose` | state | Anzeige (`omlet.doormodeclose`) | Schließmodus der Autodoor (z. B. Zeitplan oder Lichtsensor). |
+| Öffnen Lichtwert | `omlet_LightLevelopen` | state | Anzeige (`omlet.LightLevelopen`) | Licht-Schwellwert, ab dem die Autodoor öffnet (Lichtsensor-Modus). |
+| Schließen Lichtwert | `omlet_LightLevelclose` | state | Anzeige (`omlet.LightLevelclose`) | Licht-Schwellwert, ab dem die Autodoor schließt (Lichtsensor-Modus). |
+| Öffnungsverzögerung | `omlet_Delayopen` | state | Anzeige (`omlet.Delayopen`) | Verzögerung in Sekunden nach Öffnungsbedingung, bevor die Tür öffnet. |
+| Schließverzögerung | `omlet_Delayclose` | state | Anzeige (`omlet.Delayclose`) | Verzögerung in Sekunden nach Schließbedingung, bevor die Tür schließt. |
+
+### Automatisierung (`tabAutomation`)
+
+> Sichtbarkeit: `!data.omletEnabled || !data.omletAutodoorEnabled`
+
+#### Tür- & Zählsteuerung
+
+> Manuell schalten geht jederzeit direkt im Tab „Tür (Autodoor)“ oder über die States control.door und control.light. Die Automatisierungen (Retry, Türregeln, Schließverzögerung) werden jeweils separat über ihre eigenen Schalter aktiviert.
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Türstatus (z. B. ...doorstate) | `doorStateId` | objectId | `huehnerkamera.0.omlet.doorstate` | Fremder oder eigener State, der den Türstatus (open/closed) liefert; löst die Prüfung nach Türschluss aus. |
+| Türsteuerung (z. B. ...door) | `doorControlId` | objectId | `huehnerkamera.0.omlet.door` | Ziel-State/Tür-Datenpunkt, den der Adapter zum Öffnen/Schließen schaltet. |
+| Lichtsteuerung (z. B. ...light) | `lightControlId` | objectId | `huehnerkamera.0.omlet.light` | Ziel-State für das Licht, den der Adapter bei Retry/Verzögerung schaltet. |
+| Tür-Automatikmodus | `controlDoorAutoModeState` | state | Anzeige (`control.doorAutoMode`) | Manueller Override der Türregeln: auto, force_open, force_close oder hold_open. |
+| Tür öffnen (manuell) | `controlDoorStateSwitch` | state | Anzeige (`control.door`) | Manueller Türschalter (true = öffnen), wirkt direkt auf den konfigurierten Tür-Datenpunkt. |
+| Licht an (manuell) | `controlLightStateSwitch` | state | Anzeige (`control.light`) | Manueller Lichtschalter (true = an), wirkt direkt auf den konfigurierten Licht-Datenpunkt. |
+
+#### Retry
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Retry, wenn nicht alle Hühner drin sind | `retryEnabled` | checkbox | `false` | Wenn nach Türschluss zu wenige Hühner erkannt werden: Licht an, Tür öffnen, warten, schließen und erneut prüfen. |
+| Max. Versuche | `maxRetries` | number | `2` | Maximale Anzahl Retry-Versuche pro Türschluss. |
+| Wartezeit vor Retry (Minuten) | `retryDelayMin` | number | `10` | Wartezeit in Minuten vor dem ersten Retry. |
+| Licht/Tür offen Dauer (Minuten) | `lightDurationMin` | number | `5` | Dauer in Minuten, die Licht/Tür während eines Retrys eingeschaltet bzw. offen bleiben. |
+| Wartezeit nach Schließen bis zur Zählung (Minuten) | `settleDelayMin` | number | `2` | Wartezeit in Minuten nach dem Schließen, bevor erneut gezählt wird. |
+| Retry-Zeitfenster von (HH:MM) | `retryWindowFrom` | text | `19:00` | Früheste Uhrzeit (HH:MM), ab der Retries erlaubt sind. |
+| Retry-Zeitfenster bis (HH:MM) | `retryWindowTo` | text | `23:00` | Späteste Uhrzeit (HH:MM), bis zu der Retries erlaubt sind. |
+
+#### Türregeln (Licht & Zeiten)
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Eigene Türregeln aktiv | `doorRulesEnabled` | checkbox | `false` | Aktiviert eigene Licht-/Zeitregeln für das Öffnen und Schließen der Tür; sie übersteuern die Lichtautomatik der Tür. |
+
+> Eigene Türregeln, die die Lichtautomatik der Tür übersteuern (Steuerung muss aktiviert sein). Abends: schließen wenn Licht ≤ yy %, nicht vor xx Uhr, spätestens zz Uhr, Licht N Minuten vorher an. Morgens: öffnen wenn Licht ≥ xx %, frühestens uu Uhr, spätestens oo Uhr. Fehlen beim Schließen Hühner, greift die Hold-Logik aus dem Abschnitt „Türschließung verzögern“. Manueller Override: State control.doorAutoMode (auto / force_open / force_close / hold_open).
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| State mit aktuellem Lichtwert (z. B. ...currentlightlevel) | `lightLevelStateId` | objectId | `huehnerkamera.0.omlet.currentlightlevel` | State mit dem aktuellen Lichtwert, den die Türregeln auswerten. |
+| Abends schließen aktiv | `eveningCloseEnabled` | checkbox | `true` | Abendliche Schließregel aktiv: schließt die Tür, wenn der Lichtwert unter die Schwelle fällt. |
+| Abends: schließen ab Licht ≤ % | `eveningCloseLightPct` | number | `30` | Lichtwert in Prozent, ab dem die Abend-Schließung ausgelöst wird (≤). |
+| Abends: nicht vor (HH:MM) | `eveningNotBefore` | text | `16:30` | Früheste Uhrzeit (HH:MM) für die Abend-Schließung. |
+| Abends: spätestens (HH:MM) | `eveningLatest` | text | `18:00` | Späteste Uhrzeit (HH:MM), zu der die Tür abends geschlossen wird. |
+| Abends: Licht N Minuten vor dem Schließen an | `eveningLightBeforeMin` | number | `5` | Minuten vor dem abendlichen Schließen, in denen das Licht eingeschaltet wird. |
+| Morgens öffnen aktiv | `morningOpenEnabled` | checkbox | `true` | Morgendliche Öffnungsregel aktiv: öffnet die Tür, wenn der Lichtwert die Schwelle erreicht. |
+| Morgens: öffnen ab Licht ≥ % | `morningOpenLightPct` | number | `30` | Lichtwert in Prozent, ab dem die Morgen-Öffnung ausgelöst wird (≥). |
+| Morgens: frühestens (HH:MM) | `morningEarliest` | text | `07:00` | Früheste Uhrzeit (HH:MM) für die Morgen-Öffnung. |
+| Morgens: spätestens (HH:MM) | `morningLatest` | text | `09:00` | Späteste Uhrzeit (HH:MM), zu der die Tür morgens geöffnet wird. |
+
+#### Türschließung verzögern
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Türschließung verzögern, wenn nicht alle Hühner im Stall sind (auch nach automatischem Türschluss) | `precloseHoldEnabled` | checkbox | `false` | Verzögert das Schließen, wenn vor der geplanten Schließzeit (oder nach automatischem Schluss) noch Hühner fehlen. |
+
+> Wird vor der geplanten Schließzeit (State precloseCloseTimeStateId oder feste precloseTime) sowie bei automatischem Türschluss (z. B. Lichtsensor-Modus der Omlet-Tür) geprüft, ob alle Hühner im Stall sind. Fehlen welche, schaltet der Adapter das Licht ein und hält die Tür bis zur konfigurierten Höchstdauer offen – wird zwischendurch die Sollzahl erreicht, schließt er sofort. Wird die Tür nach einem automatischen Schluss wieder geöffnet, meldet der Adapter das per Telegram (wenn Benachrichtigungen aktiv sind). Während der Verlängerung stellt der Adapter die Omlet-Tür-Automatik (Öffnungs-/Schließmodus) auf „manuell“ und danach wieder zurück, damit der Lichtsensor die Tür nicht erneut schließt. Schließzeit aus State (z. B. Omlet doortimeclose) oder als feste Uhrzeit (überschreibt den State).
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Licht während der Verzögerung einschalten | `precloseLightOn` | checkbox | `true` | Schaltet während der Schließverzögerung das Licht ein. |
+| State mit geplanter Schließzeit (z. B. ...doortimeclose) | `precloseCloseTimeStateId` | objectId | `huehnerkamera.0.omlet.doortimeclose` | State mit der geplanten Schließzeit (z. B. Omlet doortimeclose). |
+| Feste Schließzeit (HH:MM, leer = State verwenden) | `precloseTime` | text | leer | Feste Schließzeit (HH:MM); überschreibt den State, leer = State verwenden. |
+| Prüfung beginnt X Minuten vor Schließzeit | `precloseLeadMin` | number | `5` | Minuten vor der Schließzeit, in denen die Prüfung beginnt. |
+| Max. Verzögerung (Minuten) | `precloseHoldMin` | number | `20` | Maximale Dauer in Minuten, um die das Schließen hinausgezögert wird. |
+| Erneut zählen alle X Minuten | `precloseCheckIntervalMin` | number | `1` | Intervall in Minuten, in dem während der Verzögerung erneut gezählt wird. |
+
+### Feeder (`tabFeeder`)
+
+> Sichtbarkeit: `!data.omletEnabled || !data.omletFeederEnabled`
+
+#### Feeder-Status (nur lesend)
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Feeder Status | `omletFeeder_feederstate` | state | Anzeige (`omletFeeder.feederstate`) | Aktueller Zustand des Omlet-Feeders. |
+| Futter Status | `omletFeeder_feedstatus` | state | Anzeige (`omletFeeder.feedstatus`) | Rückmeldung zum Fütterungsstatus. |
+| Füllstand % | `omletFeeder_feedlevel` | state | Anzeige (`omletFeeder.feedlevel`) | Füllstand des Futterbehälters in Prozent. |
+| Verbleibende Tage | `omletFeeder_remainingdays` | state | Anzeige (`omletFeeder.remainingdays`) | Geschätzte verbleibende Tage bis zum nächsten Nachfüllen. |
+| Nachfüllen erforderlich | `omletFeeder_needsrefill` | state | Anzeige (`omletFeeder.needsrefill`) | Zeigt an, ob der Feeder nachgefüllt werden muss. |
+| Letzte Öffnung | `omletFeeder_lastopentime` | state | Anzeige (`omletFeeder.lastopentime`) | Letzte Öffnung des Feeders. |
+| Letzte Schließung | `omletFeeder_lastclosetime` | state | Anzeige (`omletFeeder.lastclosetime`) | Letzte Schließung des Feeders. |
+
+#### Feeder-Konfiguration
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Betriebsmodus | `omletFeeder_mode` | state | Anzeige (`omletFeeder.mode`) | Betriebsmodus des Feeders (z. B. Zeitplan/Lichtsensor). |
+| Öffnen Zeit 1 | `omletFeeder_opentime1` | state | Anzeige (`omletFeeder.opentime1`) | Öffnungszeit des Fütterungsfensters 1 (HH:MM). |
+| Schließen Zeit 1 | `omletFeeder_closetime1` | state | Anzeige (`omletFeeder.closetime1`) | Schließzeit des Fütterungsfensters 1 (HH:MM). |
+| Öffnen Zeit 2 | `omletFeeder_opentime2` | state | Anzeige (`omletFeeder.opentime2`) | Öffnungszeit des Fütterungsfensters 2 (HH:MM). |
+| Schließen Zeit 2 | `omletFeeder_closetime2` | state | Anzeige (`omletFeeder.closetime2`) | Schließzeit des Fütterungsfensters 2 (HH:MM). |
+| Öffnen Zeit 3 | `omletFeeder_opentime3` | state | Anzeige (`omletFeeder.opentime3`) | Öffnungszeit des Fütterungsfensters 3 (HH:MM). |
+| Schließen Zeit 3 | `omletFeeder_closetime3` | state | Anzeige (`omletFeeder.closetime3`) | Schließzeit des Fütterungsfensters 3 (HH:MM). |
+| Öffnen Zeit 4 | `omletFeeder_opentime4` | state | Anzeige (`omletFeeder.opentime4`) | Öffnungszeit des Fütterungsfensters 4 (HH:MM). |
+| Schließen Zeit 4 | `omletFeeder_closetime4` | state | Anzeige (`omletFeeder.closetime4`) | Schließzeit des Fütterungsfensters 4 (HH:MM). |
+| Öffnen Lichtwert | `omletFeeder_openlightlevel` | state | Anzeige (`omletFeeder.openlightlevel`) | Lichtwert, ab dem der Feeder öffnet (Lichtsensor-Modus). |
+| Schließen Lichtwert | `omletFeeder_closelightlevel` | state | Anzeige (`omletFeeder.closelightlevel`) | Lichtwert, ab dem der Feeder schließt (Lichtsensor-Modus). |
+
+### Benachrichtigungen (`tabTelegram`)
+
+> Sichtbarkeit: `!data.notificationsEnabled`
+
+> Solange Benachrichtigungen deaktiviert sind, werden keine Telegram-Nachrichten gesendet. Bei aktivierten Benachrichtigungen werden Abweichungen und Fehler mit Snapshot-Bild gemeldet.
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Auch bei Erfolg Nachricht senden | `notifyOnSuccess` | checkbox | `false` | Sendet auch dann eine Telegram-Nachricht, wenn alle Hühner im Stall sind. |
+| Telegram-Instanz | `telegramInstance` | text | `telegram.0` | Name der ioBroker-Telegram-Instanz, z. B. telegram.0. |
+| Telegram-Empfänger (user) | `telegramUser` | text | `Chr` | Telegram-Empfänger (Benutzername oder Chat-ID), wie in der Telegram-Instanz angelegt. |
 
 ## Lizenz
 

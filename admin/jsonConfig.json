@@ -23,7 +23,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_cameraEnabled"
         },
         "omletEnabled": {
           "type": "checkbox",
@@ -32,7 +33,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omletEnabled"
         },
         "omletAutodoorEnabled": {
           "type": "checkbox",
@@ -42,7 +44,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.omletEnabled"
+          "hidden": "!data.omletEnabled",
+          "tooltip": "help_omletAutodoorEnabled"
         },
         "omletFeederEnabled": {
           "type": "checkbox",
@@ -52,7 +55,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.omletEnabled"
+          "hidden": "!data.omletEnabled",
+          "tooltip": "help_omletFeederEnabled"
         },
         "notificationsEnabled": {
           "type": "checkbox",
@@ -61,7 +65,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_notificationsEnabled"
         },
         "_hOmlet": {
           "type": "header",
@@ -83,7 +88,8 @@
           "md": 12,
           "lg": 8,
           "xl": 8,
-          "hidden": "!data.omletEnabled"
+          "hidden": "!data.omletEnabled",
+          "tooltip": "help_omletToken"
         },
         "omletBaseUrl": {
           "type": "text",
@@ -93,7 +99,8 @@
           "md": 12,
           "lg": 8,
           "xl": 8,
-          "hidden": "!data.omletEnabled"
+          "hidden": "!data.omletEnabled",
+          "tooltip": "help_omletBaseUrl"
         },
         "omletRefreshSec": {
           "type": "number",
@@ -105,7 +112,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.omletEnabled"
+          "hidden": "!data.omletEnabled",
+          "tooltip": "help_omletRefreshSec"
         },
         "configHint": {
           "type": "staticText",
@@ -142,7 +150,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_cameraHost"
         },
         "cameraPort": {
           "type": "number",
@@ -153,7 +162,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_cameraPort"
         },
         "cameraUser": {
           "type": "text",
@@ -162,7 +172,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_cameraUser"
         },
         "cameraPassword": {
           "type": "password",
@@ -172,7 +183,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_cameraPassword"
         },
         "cameraChannel": {
           "type": "select",
@@ -191,7 +203,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_cameraChannel"
         },
         "cameraTimeoutSec": {
           "type": "number",
@@ -202,7 +215,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_cameraTimeoutSec"
         },
         "_hSnapshot": {
           "type": "header",
@@ -224,7 +238,8 @@
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "tooltip": "help_lastSnapshotImage"
         },
         "fetchSnapshotBtn": {
           "type": "sendTo",
@@ -236,7 +251,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_fetchSnapshotBtn"
         },
         "countSnapshotBtn": {
           "type": "sendTo",
@@ -248,7 +264,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_countSnapshotBtn"
         },
         "_hCounting": {
           "type": "header",
@@ -269,7 +286,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_targetCount"
         },
         "checkDelayMin": {
           "type": "number",
@@ -280,7 +298,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_checkDelayMin"
         },
         "_hManualRating": {
           "type": "header",
@@ -302,7 +321,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_manualActualCount"
         },
         "saveActualBtn": {
           "type": "sendTo",
@@ -314,7 +334,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "jsonData": "{\"count\": \"${data.manualActualCount}\"}"
+          "jsonData": "{\"count\": \"${data.manualActualCount}\"}",
+          "tooltip": "help_saveActualBtn"
         },
         "discardLastRatingBtn": {
           "type": "sendTo",
@@ -325,7 +346,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_discardLastRatingBtn"
         },
         "_hStatus": {
           "type": "header",
@@ -350,7 +372,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_infoStatusState"
         },
         "infoCountState": {
           "type": "state",
@@ -365,7 +388,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_infoCountState"
         },
         "infoAllInsideState": {
           "type": "state",
@@ -382,7 +406,8 @@
           "lg": 4,
           "xl": 4,
           "trueText": "✓",
-          "falseText": "✗"
+          "falseText": "✗",
+          "tooltip": "help_infoAllInsideState"
         },
         "infoLastCheckState": {
           "type": "state",
@@ -397,7 +422,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_infoLastCheckState"
         },
         "infoLastErrorState": {
           "type": "state",
@@ -412,7 +438,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_infoLastErrorState"
         },
         "infoActualAccuracyRateState": {
           "type": "state",
@@ -427,7 +454,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_infoActualAccuracyRateState"
         },
         "infoManualEvaluationsState": {
           "type": "state",
@@ -442,7 +470,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_infoManualEvaluationsState"
         }
       },
       "hidden": "!data.cameraEnabled"
@@ -478,7 +507,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_countingBackend"
         },
         "countingHint": {
           "type": "staticText",
@@ -506,7 +536,8 @@
           "sm": 12,
           "md": 12,
           "lg": 8,
-          "xl": 8
+          "xl": 8,
+          "tooltip": "help_modelPath"
         },
         "autoDownloadModel": {
           "type": "checkbox",
@@ -515,7 +546,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_autoDownloadModel"
         },
         "modelUrl": {
           "type": "text",
@@ -524,7 +556,8 @@
           "sm": 12,
           "md": 12,
           "lg": 8,
-          "xl": 8
+          "xl": 8,
+          "tooltip": "help_modelUrl"
         },
         "modelInputSize": {
           "type": "number",
@@ -535,7 +568,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_modelInputSize"
         },
         "confThreshold": {
           "type": "number",
@@ -547,7 +581,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_confThreshold"
         },
         "iouThreshold": {
           "type": "number",
@@ -559,7 +594,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_iouThreshold"
         },
         "_hModelStatus": {
           "type": "header",
@@ -586,7 +622,8 @@
           "lg": 4,
           "xl": 4,
           "trueText": "✓",
-          "falseText": "✗"
+          "falseText": "✗",
+          "tooltip": "help_infoModelLoadedState"
         },
         "infoModelVersionState": {
           "type": "state",
@@ -601,7 +638,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_infoModelVersionState"
         },
         "infoRecognitionRateState": {
           "type": "state",
@@ -616,7 +654,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_infoRecognitionRateState"
         },
         "infoVlmAgreementState": {
           "type": "state",
@@ -631,7 +670,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_infoVlmAgreementState"
         },
         "infoEvaluationCountState": {
           "type": "state",
@@ -646,7 +686,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_infoEvaluationCountState"
         },
         "_hBlablador": {
           "type": "header",
@@ -675,7 +716,8 @@
           "sm": 12,
           "md": 12,
           "lg": 8,
-          "xl": 8
+          "xl": 8,
+          "tooltip": "help_blabladorApiKey"
         },
         "blabladorModel": {
           "type": "text",
@@ -684,7 +726,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_blabladorModel"
         },
         "blabladorBaseUrl": {
           "type": "text",
@@ -693,7 +736,8 @@
           "sm": 12,
           "md": 12,
           "lg": 8,
-          "xl": 8
+          "xl": 8,
+          "tooltip": "help_blabladorBaseUrl"
         },
         "blabladorTimeoutSec": {
           "type": "number",
@@ -704,7 +748,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_blabladorTimeoutSec"
         },
         "blabladorMaxTokens": {
           "type": "number",
@@ -715,7 +760,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_blabladorMaxTokens"
         },
         "blabladorMaxRequestsPerMin": {
           "type": "number",
@@ -726,7 +772,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_blabladorMaxRequestsPerMin"
         },
         "blabladorMinSpacingSec": {
           "type": "number",
@@ -737,7 +784,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_blabladorMinSpacingSec"
         },
         "_hTraining": {
           "type": "header",
@@ -765,7 +813,8 @@
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "tooltip": "help_devTrainingEnabled"
         },
         "installTrainingDepsBtn": {
           "type": "sendTo",
@@ -777,7 +826,8 @@
           "sm": 12,
           "md": 12,
           "lg": 8,
-          "xl": 8
+          "xl": 8,
+          "tooltip": "help_installTrainingDepsBtn"
         },
         "infoTrainingSetupActiveState": {
           "type": "state",
@@ -795,7 +845,8 @@
           "lg": 4,
           "xl": 4,
           "trueText": "✓",
-          "falseText": "✗"
+          "falseText": "✗",
+          "tooltip": "help_infoTrainingSetupActiveState"
         },
         "trainScript": {
           "type": "text",
@@ -805,7 +856,8 @@
           "sm": 12,
           "md": 12,
           "lg": 8,
-          "xl": 8
+          "xl": 8,
+          "tooltip": "help_trainScript"
         },
         "trainPython": {
           "type": "text",
@@ -815,7 +867,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_trainPython"
         },
         "trainEpochs": {
           "type": "number",
@@ -827,7 +880,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_trainEpochs"
         },
         "trainImgsz": {
           "type": "number",
@@ -839,7 +893,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_trainImgsz"
         },
         "collectSnapshots": {
           "type": "checkbox",
@@ -848,7 +903,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_collectSnapshots"
         },
         "autoLabelSnapshots": {
           "type": "checkbox",
@@ -857,7 +913,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_autoLabelSnapshots"
         },
         "autoTrainEnabled": {
           "type": "checkbox",
@@ -867,7 +924,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_autoTrainEnabled"
         },
         "autoTrainEveryN": {
           "type": "number",
@@ -879,7 +937,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_autoTrainEveryN"
         },
         "datasetKeepDays": {
           "type": "number",
@@ -890,7 +949,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_datasetKeepDays"
         },
         "datasetMaxMB": {
           "type": "number",
@@ -901,7 +961,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_datasetMaxMB"
         },
         "infoTrainingActiveState": {
           "type": "state",
@@ -919,7 +980,8 @@
           "lg": 4,
           "xl": 4,
           "trueText": "✓",
-          "falseText": "✗"
+          "falseText": "✗",
+          "tooltip": "help_infoTrainingActiveState"
         },
         "infoLabeledCountState": {
           "type": "state",
@@ -935,7 +997,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_infoLabeledCountState"
         },
         "infoDatasetSizeMBState": {
           "type": "state",
@@ -951,7 +1014,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_infoDatasetSizeMBState"
         },
         "trainModelBtn": {
           "type": "sendTo",
@@ -963,7 +1027,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_trainModelBtn"
         }
       },
       "hidden": "!data.cameraEnabled"
@@ -995,7 +1060,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_doorstate"
         },
         "omlet_doorfault": {
           "type": "state",
@@ -1010,7 +1076,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_doorfault"
         },
         "omlet_currentlightlevel": {
           "type": "state",
@@ -1025,7 +1092,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_currentlightlevel"
         },
         "omlet_battery": {
           "type": "state",
@@ -1040,7 +1108,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_battery"
         },
         "omlet_connected": {
           "type": "state",
@@ -1057,7 +1126,8 @@
           "lg": 4,
           "xl": 4,
           "trueText": "✓",
-          "falseText": "✗"
+          "falseText": "✗",
+          "tooltip": "help_omlet_connected"
         },
         "omlet_ssid": {
           "type": "state",
@@ -1072,7 +1142,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_ssid"
         },
         "omlet_wifi": {
           "type": "state",
@@ -1087,7 +1158,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_wifi"
         },
         "omlet_firmware": {
           "type": "state",
@@ -1102,7 +1174,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_firmware"
         },
         "omlet_uptime": {
           "type": "state",
@@ -1117,7 +1190,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_uptime"
         },
         "omlet_lastconnected": {
           "type": "state",
@@ -1132,7 +1206,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_lastconnected"
         },
         "omlet_lastopentime": {
           "type": "state",
@@ -1147,7 +1222,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_lastopentime"
         },
         "omlet_lastclosetime": {
           "type": "state",
@@ -1162,7 +1238,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_lastclosetime"
         },
         "omlet_powersource": {
           "type": "state",
@@ -1177,7 +1254,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_powersource"
         },
         "omlet_deviceid": {
           "type": "state",
@@ -1192,7 +1270,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_deviceid"
         },
         "_hDoorControl": {
           "type": "header",
@@ -1226,7 +1305,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_door"
         },
         "omlet_light": {
           "type": "state",
@@ -1241,7 +1321,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_light"
         },
         "omlet_doorstop": {
           "type": "state",
@@ -1257,7 +1338,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "buttonValue": true
+          "buttonValue": true,
+          "tooltip": "help_omlet_doorstop"
         },
         "omlet_refresh": {
           "type": "state",
@@ -1273,7 +1355,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "buttonValue": true
+          "buttonValue": true,
+          "tooltip": "help_omlet_refresh"
         },
         "_hDoorConfig": {
           "type": "header",
@@ -1300,7 +1383,8 @@
           "lg": 4,
           "xl": 4,
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "tooltip": "help_omlet_doortimeopen"
         },
         "omlet_doortimeclose": {
           "type": "state",
@@ -1317,7 +1401,8 @@
           "lg": 4,
           "xl": 4,
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "tooltip": "help_omlet_doortimeclose"
         },
         "omlet_doormodeopen": {
           "type": "state",
@@ -1334,7 +1419,8 @@
           "lg": 4,
           "xl": 4,
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "tooltip": "help_omlet_doormodeopen"
         },
         "omlet_doormodeclose": {
           "type": "state",
@@ -1351,7 +1437,8 @@
           "lg": 4,
           "xl": 4,
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "tooltip": "help_omlet_doormodeclose"
         },
         "omlet_LightLevelopen": {
           "type": "state",
@@ -1366,7 +1453,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_LightLevelopen"
         },
         "omlet_LightLevelclose": {
           "type": "state",
@@ -1381,7 +1469,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_LightLevelclose"
         },
         "omlet_Delayopen": {
           "type": "state",
@@ -1396,7 +1485,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_Delayopen"
         },
         "omlet_Delayclose": {
           "type": "state",
@@ -1411,7 +1501,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omlet_Delayclose"
         }
       },
       "hidden": "!data.omletEnabled || !data.omletAutodoorEnabled"
@@ -1449,7 +1540,8 @@
           "sm": 12,
           "md": 12,
           "lg": 8,
-          "xl": 8
+          "xl": 8,
+          "tooltip": "help_doorStateId"
         },
         "doorControlId": {
           "type": "objectId",
@@ -1461,7 +1553,8 @@
           "sm": 12,
           "md": 12,
           "lg": 8,
-          "xl": 8
+          "xl": 8,
+          "tooltip": "help_doorControlId"
         },
         "lightControlId": {
           "type": "objectId",
@@ -1473,7 +1566,8 @@
           "sm": 12,
           "md": 12,
           "lg": 8,
-          "xl": 8
+          "xl": 8,
+          "tooltip": "help_lightControlId"
         },
         "controlDoorAutoModeState": {
           "type": "state",
@@ -1487,7 +1581,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_controlDoorAutoModeState"
         },
         "controlDoorStateSwitch": {
           "type": "state",
@@ -1501,7 +1596,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_controlDoorStateSwitch"
         },
         "controlLightStateSwitch": {
           "type": "state",
@@ -1515,7 +1611,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_controlLightStateSwitch"
         },
         "_hRetry": {
           "type": "header",
@@ -1534,7 +1631,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_retryEnabled"
         },
         "maxRetries": {
           "type": "number",
@@ -1546,7 +1644,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.retryEnabled"
+          "hidden": "!data.retryEnabled",
+          "tooltip": "help_maxRetries"
         },
         "retryDelayMin": {
           "type": "number",
@@ -1558,7 +1657,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.retryEnabled"
+          "hidden": "!data.retryEnabled",
+          "tooltip": "help_retryDelayMin"
         },
         "lightDurationMin": {
           "type": "number",
@@ -1570,7 +1670,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.retryEnabled"
+          "hidden": "!data.retryEnabled",
+          "tooltip": "help_lightDurationMin"
         },
         "settleDelayMin": {
           "type": "number",
@@ -1582,7 +1683,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.retryEnabled"
+          "hidden": "!data.retryEnabled",
+          "tooltip": "help_settleDelayMin"
         },
         "retryWindowFrom": {
           "type": "text",
@@ -1592,7 +1694,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.retryEnabled"
+          "hidden": "!data.retryEnabled",
+          "tooltip": "help_retryWindowFrom"
         },
         "retryWindowTo": {
           "type": "text",
@@ -1602,7 +1705,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.retryEnabled"
+          "hidden": "!data.retryEnabled",
+          "tooltip": "help_retryWindowTo"
         },
         "_hDoorRules": {
           "type": "header",
@@ -1621,7 +1725,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_doorRulesEnabled"
         },
         "doorRulesHint": {
           "type": "staticText",
@@ -1643,7 +1748,8 @@
           "md": 12,
           "lg": 8,
           "xl": 8,
-          "hidden": "!data.doorRulesEnabled"
+          "hidden": "!data.doorRulesEnabled",
+          "tooltip": "help_lightLevelStateId"
         },
         "eveningCloseEnabled": {
           "type": "checkbox",
@@ -1653,7 +1759,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled"
+          "hidden": "!data.doorRulesEnabled",
+          "tooltip": "help_eveningCloseEnabled"
         },
         "eveningCloseLightPct": {
           "type": "number",
@@ -1665,7 +1772,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled || !data.eveningCloseEnabled"
+          "hidden": "!data.doorRulesEnabled || !data.eveningCloseEnabled",
+          "tooltip": "help_eveningCloseLightPct"
         },
         "eveningNotBefore": {
           "type": "text",
@@ -1675,7 +1783,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled || !data.eveningCloseEnabled"
+          "hidden": "!data.doorRulesEnabled || !data.eveningCloseEnabled",
+          "tooltip": "help_eveningNotBefore"
         },
         "eveningLatest": {
           "type": "text",
@@ -1685,7 +1794,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled || !data.eveningCloseEnabled"
+          "hidden": "!data.doorRulesEnabled || !data.eveningCloseEnabled",
+          "tooltip": "help_eveningLatest"
         },
         "eveningLightBeforeMin": {
           "type": "number",
@@ -1697,7 +1807,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled || !data.eveningCloseEnabled"
+          "hidden": "!data.doorRulesEnabled || !data.eveningCloseEnabled",
+          "tooltip": "help_eveningLightBeforeMin"
         },
         "morningOpenEnabled": {
           "type": "checkbox",
@@ -1707,7 +1818,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled"
+          "hidden": "!data.doorRulesEnabled",
+          "tooltip": "help_morningOpenEnabled"
         },
         "morningOpenLightPct": {
           "type": "number",
@@ -1719,7 +1831,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled || !data.morningOpenEnabled"
+          "hidden": "!data.doorRulesEnabled || !data.morningOpenEnabled",
+          "tooltip": "help_morningOpenLightPct"
         },
         "morningEarliest": {
           "type": "text",
@@ -1729,7 +1842,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled || !data.morningOpenEnabled"
+          "hidden": "!data.doorRulesEnabled || !data.morningOpenEnabled",
+          "tooltip": "help_morningEarliest"
         },
         "morningLatest": {
           "type": "text",
@@ -1739,7 +1853,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.doorRulesEnabled || !data.morningOpenEnabled"
+          "hidden": "!data.doorRulesEnabled || !data.morningOpenEnabled",
+          "tooltip": "help_morningLatest"
         },
         "_hPreclose": {
           "type": "header",
@@ -1758,7 +1873,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_precloseHoldEnabled"
         },
         "precloseHint": {
           "type": "staticText",
@@ -1777,7 +1893,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.precloseHoldEnabled"
+          "hidden": "!data.precloseHoldEnabled",
+          "tooltip": "help_precloseLightOn"
         },
         "precloseCloseTimeStateId": {
           "type": "objectId",
@@ -1790,7 +1907,8 @@
           "md": 12,
           "lg": 8,
           "xl": 8,
-          "hidden": "!data.precloseHoldEnabled"
+          "hidden": "!data.precloseHoldEnabled",
+          "tooltip": "help_precloseCloseTimeStateId"
         },
         "precloseTime": {
           "type": "text",
@@ -1800,7 +1918,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.precloseHoldEnabled"
+          "hidden": "!data.precloseHoldEnabled",
+          "tooltip": "help_precloseTime"
         },
         "precloseLeadMin": {
           "type": "number",
@@ -1812,7 +1931,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.precloseHoldEnabled"
+          "hidden": "!data.precloseHoldEnabled",
+          "tooltip": "help_precloseLeadMin"
         },
         "precloseHoldMin": {
           "type": "number",
@@ -1824,7 +1944,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.precloseHoldEnabled"
+          "hidden": "!data.precloseHoldEnabled",
+          "tooltip": "help_precloseHoldMin"
         },
         "precloseCheckIntervalMin": {
           "type": "number",
@@ -1836,7 +1957,8 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "hidden": "!data.precloseHoldEnabled"
+          "hidden": "!data.precloseHoldEnabled",
+          "tooltip": "help_precloseCheckIntervalMin"
         }
       },
       "hidden": "!data.omletEnabled || !data.omletAutodoorEnabled"
@@ -1868,7 +1990,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omletFeeder_feederstate"
         },
         "omletFeeder_feedstatus": {
           "type": "state",
@@ -1883,7 +2006,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omletFeeder_feedstatus"
         },
         "omletFeeder_feedlevel": {
           "type": "state",
@@ -1898,7 +2022,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omletFeeder_feedlevel"
         },
         "omletFeeder_remainingdays": {
           "type": "state",
@@ -1913,7 +2038,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omletFeeder_remainingdays"
         },
         "omletFeeder_needsrefill": {
           "type": "state",
@@ -1930,7 +2056,8 @@
           "lg": 4,
           "xl": 4,
           "trueText": "✓",
-          "falseText": "✗"
+          "falseText": "✗",
+          "tooltip": "help_omletFeeder_needsrefill"
         },
         "omletFeeder_lastopentime": {
           "type": "state",
@@ -1945,7 +2072,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omletFeeder_lastopentime"
         },
         "omletFeeder_lastclosetime": {
           "type": "state",
@@ -1960,7 +2088,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omletFeeder_lastclosetime"
         },
         "_hFeederConfig": {
           "type": "header",
@@ -1987,7 +2116,8 @@
           "lg": 4,
           "xl": 4,
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "tooltip": "help_omletFeeder_mode"
         },
         "omletFeeder_opentime1": {
           "type": "state",
@@ -2004,7 +2134,8 @@
           "lg": 4,
           "xl": 4,
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "tooltip": "help_omletFeeder_opentime1"
         },
         "omletFeeder_closetime1": {
           "type": "state",
@@ -2021,7 +2152,8 @@
           "lg": 4,
           "xl": 4,
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "tooltip": "help_omletFeeder_closetime1"
         },
         "omletFeeder_opentime2": {
           "type": "state",
@@ -2038,7 +2170,8 @@
           "lg": 4,
           "xl": 4,
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "tooltip": "help_omletFeeder_opentime2"
         },
         "omletFeeder_closetime2": {
           "type": "state",
@@ -2055,7 +2188,8 @@
           "lg": 4,
           "xl": 4,
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "tooltip": "help_omletFeeder_closetime2"
         },
         "omletFeeder_opentime3": {
           "type": "state",
@@ -2072,7 +2206,8 @@
           "lg": 4,
           "xl": 4,
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "tooltip": "help_omletFeeder_opentime3"
         },
         "omletFeeder_closetime3": {
           "type": "state",
@@ -2089,7 +2224,8 @@
           "lg": 4,
           "xl": 4,
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "tooltip": "help_omletFeeder_closetime3"
         },
         "omletFeeder_opentime4": {
           "type": "state",
@@ -2106,7 +2242,8 @@
           "lg": 4,
           "xl": 4,
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "tooltip": "help_omletFeeder_opentime4"
         },
         "omletFeeder_closetime4": {
           "type": "state",
@@ -2123,7 +2260,8 @@
           "lg": 4,
           "xl": 4,
           "showEnterButton": true,
-          "setOnEnterKey": true
+          "setOnEnterKey": true,
+          "tooltip": "help_omletFeeder_closetime4"
         },
         "omletFeeder_openlightlevel": {
           "type": "state",
@@ -2138,7 +2276,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omletFeeder_openlightlevel"
         },
         "omletFeeder_closelightlevel": {
           "type": "state",
@@ -2153,7 +2292,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_omletFeeder_closelightlevel"
         }
       },
       "hidden": "!data.omletEnabled || !data.omletFeederEnabled"
@@ -2178,7 +2318,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_notifyOnSuccess"
         },
         "telegramInstance": {
           "type": "text",
@@ -2187,7 +2328,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_telegramInstance"
         },
         "telegramUser": {
           "type": "text",
@@ -2196,7 +2338,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "tooltip": "help_telegramUser"
         }
       },
       "hidden": "!data.notificationsEnabled"
