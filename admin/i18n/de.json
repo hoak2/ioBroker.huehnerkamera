@@ -17,7 +17,7 @@
   "eveningCloseLightPct": "Abends: schließen ab Licht ≤ %",
   "eveningNotBefore": "Abends: nicht vor (HH:MM)",
   "eveningLatest": "Abends: spätestens (HH:MM)",
-  "eveningLightBeforeMin": "Abends: Licht N Minuten vor dem Schließen an",
+  "eveningLightBeforeMin": "Abends: Licht einschalten X Minuten vorher",
   "morningOpenEnabled": "Morgens öffnen aktiv",
   "morningOpenLightPct": "Morgens: öffnen ab Licht ≥ %",
   "morningEarliest": "Morgens: frühestens (HH:MM)",
@@ -290,5 +290,9 @@
   "help_infoLightLevelState": "Aktueller Lichtwert in Prozent (bei externer Quelle aus Rohwert umgerechnet).",
   "help_infoLightLevelRawState": "Unverarbeiteter Wert der Lichtquelle (bei externem Datenpunkt z. B. Lux).",
   "help_infoPrecloseStatusState": "Status der Schließverzögerung: idle, checking, holding, released, timeout oder error.",
-  "help_infoDoorHistoryState": "Die letzten bis zu 8 erkannten Öffnungs- und Schließereignisse mit Uhrzeit und Auslöser (Adapter, Regel, Verzögerung, Retry, Manuell, Omlet/Extern)."
+  "help_infoDoorHistoryState": "Die letzten bis zu 8 erkannten Öffnungs- und Schließereignisse mit Uhrzeit und Auslöser (Adapter, Regel, Verzögerung, Retry, Manuell, Omlet/Extern).",
+  "secEveningRule": "Abends schließen",
+  "eveningFlowHint": "Ablauf: Sobald das Licht ≤ Schwelle ist (und „nicht vor“ erreicht wurde), schaltet der Adapter das Licht ein, wartet die eingestellten Minuten und prüft dann die Hühner. Fehlen welche, bleibt die Tür offen und wird weiter gezählt; sonst wird geschlossen. Spätestens zur „spätestens“-Uhrzeit wird auf jeden Fall geschlossen.",
+  "secMorningRule": "Morgens öffnen",
+  "morningFlowHint": "Ablauf: Ab „frühestens“ öffnet der Adapter die Tür, sobald das Licht ≥ Schwelle ist. Spätestens zur „spätestens“-Uhrzeit wird sie geöffnet."
 }

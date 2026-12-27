@@ -13,12 +13,12 @@
   "doorRulesHint": "Custom door rules overriding the door light automation (in \"Adapter automation\" mode the Omlet door automation is set to manual). Evening: close when light ≤ yy%, not before xx, at the latest zz, light N minutes before. Morning: open when light ≥ xx%, earliest uu, latest oo. The light level source is selected in \"General → Light level source\". If chickens are missing when closing, the hold logic from \"Delay closing\" applies. Manual override: state control.doorAutoMode (auto / force_open / force_close / hold_open).",
   "doorRulesEnabled": "Enable own door rules",
   "lightLevelStateId": "External light level datapoint (raw value, e.g. lux)",
-  "eveningCloseEnabled": "Evening closing enabled",
+  "eveningCloseEnabled": "Close in the evening active",
   "eveningCloseLightPct": "Evening: close when light ≤ %",
   "eveningNotBefore": "Evening: not before (HH:MM)",
   "eveningLatest": "Evening: at latest (HH:MM)",
-  "eveningLightBeforeMin": "Evening: light on N minutes before closing",
-  "morningOpenEnabled": "Morning opening enabled",
+  "eveningLightBeforeMin": "Evening: turn light on X minutes before",
+  "morningOpenEnabled": "Open in the morning active",
   "morningOpenLightPct": "Morning: open when light ≥ %",
   "morningEarliest": "Morning: earliest (HH:MM)",
   "morningLatest": "Morning: at latest (HH:MM)",
@@ -290,5 +290,9 @@
   "help_infoLightLevelState": "Current light level in percent (converted from raw value for external source).",
   "help_infoLightLevelRawState": "Raw value of the light source (e.g. lux for an external datapoint).",
   "help_infoPrecloseStatusState": "Closing delay status: idle, checking, holding, released, timeout or error.",
-  "help_infoDoorHistoryState": "Last up to 8 detected open/close events with time and trigger (adapter, rule, hold, retry, manual, Omlet/external)."
+  "help_infoDoorHistoryState": "Last up to 8 detected open/close events with time and trigger (adapter, rule, hold, retry, manual, Omlet/external).",
+  "secEveningRule": "Close in the evening",
+  "eveningFlowHint": "Sequence: As soon as light ≤ threshold (and “not before” has been reached), the adapter turns the light on, waits the configured minutes and then checks the chickens. If any are missing, the door stays open while counting continues; otherwise it closes. At the latest at the “latest” time the door is closed.",
+  "secMorningRule": "Open in the morning",
+  "morningFlowHint": "Sequence: From “earliest” the adapter opens the door as soon as light ≥ threshold. At the latest at the “latest” time it opens the door."
 }

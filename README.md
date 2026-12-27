@@ -135,7 +135,7 @@ iobroker url https://github.com/hoak2/ioBroker.huehnerkamera
 
 ## Konfiguration – alle Felder
 
-Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jedes Feld zeigt beim Überfahren mit der Maus einen Tooltip mit derselben Kurzbeschreibung wie unten. Tabellen mit `hidden`-Bedingungen zeigen, wann ein Tab bzw. Feld sichtbar ist. Geheime Werte (Passwörter, Tokens, API-Keys) werden über `encryptedNative`/`protectedNative` verschlüsselt gespeichert.
+Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jedes Feld zeigt beim Überfahren mit der Maus einen Tooltip mit derselben Kurzbeschreibung wie unten. Tabellen mit `hidden`-Bedingungen zeigen, wann ein Tab bzw. Feld sichtbar ist. Bei aktiver Omlet-Integration setzt der Adapter die internen Datenpunkte für Türstatus/-steuerung automatisch; manuell geschaltet wird im Tab „Tür (Autodoor)“. Geheime Werte (Passwörter, Tokens, API-Keys) werden über `encryptedNative`/`protectedNative` verschlüsselt gespeichert.
 
 ### Allgemein (`tabConfig`)
 
@@ -357,19 +357,6 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 | Verzögerungsstatus | `infoPrecloseStatusState` | state | Anzeige (`info.precloseStatus`) | Status der Schließverzögerung: idle, checking, holding, released, timeout oder error. |
 | Letzte Öffnungs-/Schließzeiten (max. 8) | `infoDoorHistoryState` | state | Anzeige (`info.doorHistory`) | Die letzten bis zu 8 erkannten Öffnungs- und Schließereignisse mit Uhrzeit und Auslöser (Adapter, Regel, Verzögerung, Retry, Manuell, Omlet/Extern). |
 
-#### Tür- & Zählsteuerung
-
-> Manuell schalten geht jederzeit direkt im Tab „Tür (Autodoor)“ oder über die States control.door und control.light. Welche Automatik greift, bestimmt der Automatik-Modus oben.
-
-| Feld | Key | Typ | Standard | Beschreibung |
-|---|---|---|---|---|
-| Türstatus (z. B. ...doorstate) | `doorStateId` | objectId | `huehnerkamera.0.omlet.doorstate` | Fremder oder eigener State, der den Türstatus (open/closed) liefert; löst die Prüfung nach Türschluss aus. |
-| Türsteuerung (z. B. ...door) | `doorControlId` | objectId | `huehnerkamera.0.omlet.door` | Ziel-State/Tür-Datenpunkt, den der Adapter zum Öffnen/Schließen schaltet. |
-| Lichtsteuerung (z. B. ...light) | `lightControlId` | objectId | `huehnerkamera.0.omlet.light` | Ziel-State für das Licht, den der Adapter bei Retry/Verzögerung schaltet. |
-| Tür-Automatikmodus | `controlDoorAutoModeState` | state | Anzeige (`control.doorAutoMode`) | Manueller Override der Türregeln: auto, force_open, force_close oder hold_open. |
-| Tür öffnen (manuell) | `controlDoorStateSwitch` | state | Anzeige (`control.door`) | Manueller Türschalter (true = öffnen), wirkt direkt auf den konfigurierten Tür-Datenpunkt. |
-| Licht an (manuell) | `controlLightStateSwitch` | state | Anzeige (`control.light`) | Manueller Lichtschalter (true = an), wirkt direkt auf den konfigurierten Licht-Datenpunkt. |
-
 #### Retry
 
 | Feld | Key | Typ | Standard | Beschreibung |
@@ -386,13 +373,24 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 > Eigene Türregeln, die die Lichtautomatik der Tür übersteuern (im Modus „Adapter-Automatik“ wird die Omlet-Tür-Automatik auf manuell gestellt). Abends: schließen wenn Licht ≤ yy %, nicht vor xx Uhr, spätestens zz Uhr, Licht N Minuten vorher an. Morgens: öffnen wenn Licht ≥ xx %, frühestens uu Uhr, spätestens oo Uhr. Die Lichtwert-Quelle wird im Tab „Allgemein → Lichtstärke-Quelle“ gewählt. Fehlen beim Schließen Hühner, greift die Hold-Logik aus dem Abschnitt „Türschließung verzögern“. Manueller Override: State control.doorAutoMode (auto / force_open / force_close / hold_open).
 
+#### Abends schließen
+
+> Ablauf: Sobald das Licht ≤ Schwelle ist (und „nicht vor“ erreicht wurde), schaltet der Adapter das Licht ein, wartet die eingestellten Minuten und prüft dann die Hühner. Fehlen welche, bleibt die Tür offen und wird weiter gezählt; sonst wird geschlossen. Spätestens zur „spätestens“-Uhrzeit wird auf jeden Fall geschlossen.
+
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
 | Abends schließen aktiv | `eveningCloseEnabled` | checkbox | `true` | Abendliche Schließregel aktiv: schließt die Tür, wenn der Lichtwert unter die Schwelle fällt. |
 | Abends: schließen ab Licht ≤ % | `eveningCloseLightPct` | number | `30` | Lichtwert in Prozent, ab dem die Abend-Schließung ausgelöst wird (≤). |
 | Abends: nicht vor (HH:MM) | `eveningNotBefore` | text | `16:30` | Früheste Uhrzeit (HH:MM) für die Abend-Schließung. |
 | Abends: spätestens (HH:MM) | `eveningLatest` | text | `18:00` | Späteste Uhrzeit (HH:MM), zu der die Tür abends geschlossen wird. |
-| Abends: Licht N Minuten vor dem Schließen an | `eveningLightBeforeMin` | number | `5` | Minuten vor dem abendlichen Schließen, in denen das Licht eingeschaltet wird. |
+| Abends: Licht einschalten X Minuten vorher | `eveningLightBeforeMin` | number | `5` | Minuten vor dem abendlichen Schließen, in denen das Licht eingeschaltet wird. |
+
+#### Morgens öffnen
+
+> Ablauf: Ab „frühestens“ öffnet der Adapter die Tür, sobald das Licht ≥ Schwelle ist. Spätestens zur „spätestens“-Uhrzeit wird sie geöffnet.
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
 | Morgens öffnen aktiv | `morningOpenEnabled` | checkbox | `true` | Morgendliche Öffnungsregel aktiv: öffnet die Tür, wenn der Lichtwert die Schwelle erreicht. |
 | Morgens: öffnen ab Licht ≥ % | `morningOpenLightPct` | number | `30` | Lichtwert in Prozent, ab dem die Morgen-Öffnung ausgelöst wird (≥). |
 | Morgens: frühestens (HH:MM) | `morningEarliest` | text | `07:00` | Früheste Uhrzeit (HH:MM) für die Morgen-Öffnung. |

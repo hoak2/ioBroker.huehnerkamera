@@ -1726,109 +1726,6 @@
           "xl": 12,
           "tooltip": "help_infoDoorHistoryState"
         },
-        "_hAutomationControl": {
-          "type": "header",
-          "size": 5,
-          "text": "secAutomationControl",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "controlHint": {
-          "type": "staticText",
-          "label": "controlHint",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "doorStateId": {
-          "type": "objectId",
-          "label": "doorStateId",
-          "types": [
-            "state"
-          ],
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 8,
-          "xl": 8,
-          "tooltip": "help_doorStateId"
-        },
-        "doorControlId": {
-          "type": "objectId",
-          "label": "doorControlId",
-          "types": [
-            "state"
-          ],
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 8,
-          "xl": 8,
-          "tooltip": "help_doorControlId"
-        },
-        "lightControlId": {
-          "type": "objectId",
-          "label": "lightControlId",
-          "types": [
-            "state"
-          ],
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 8,
-          "xl": 8,
-          "tooltip": "help_lightControlId"
-        },
-        "controlDoorAutoModeState": {
-          "type": "state",
-          "oid": "control.doorAutoMode",
-          "control": "select",
-          "label": {
-            "en": "Door automation mode",
-            "de": "Tür-Automatikmodus"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_controlDoorAutoModeState"
-        },
-        "controlDoorStateSwitch": {
-          "type": "state",
-          "oid": "control.door",
-          "control": "switch",
-          "label": {
-            "en": "Open door (manual)",
-            "de": "Tür öffnen (manuell)"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_controlDoorStateSwitch"
-        },
-        "controlLightStateSwitch": {
-          "type": "state",
-          "oid": "control.light",
-          "control": "switch",
-          "label": {
-            "en": "Light on (manual)",
-            "de": "Licht an (manuell)"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_controlLightStateSwitch"
-        },
         "_hRetry": {
           "type": "header",
           "size": 5,
@@ -1946,6 +1843,27 @@
           "xl": 12,
           "hidden": "data.automationMode !== 'adapter'"
         },
+        "_hEveningRule": {
+          "type": "header",
+          "size": 4,
+          "text": "secEveningRule",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "data.automationMode !== 'adapter'"
+        },
+        "eveningFlowHint": {
+          "type": "staticText",
+          "label": "eveningFlowHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "data.automationMode !== 'adapter'"
+        },
         "eveningCloseEnabled": {
           "type": "checkbox",
           "label": "eveningCloseEnabled",
@@ -2004,6 +1922,27 @@
           "xl": 4,
           "hidden": "data.automationMode !== 'adapter' || !data.eveningCloseEnabled",
           "tooltip": "help_eveningLightBeforeMin"
+        },
+        "_hMorningRule": {
+          "type": "header",
+          "size": 4,
+          "text": "secMorningRule",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "data.automationMode !== 'adapter'"
+        },
+        "morningFlowHint": {
+          "type": "staticText",
+          "label": "morningFlowHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "hidden": "data.automationMode !== 'adapter'"
         },
         "morningOpenEnabled": {
           "type": "checkbox",
