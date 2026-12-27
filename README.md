@@ -336,8 +336,6 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 #### Status & nächste Aktion
 
-#### Aktueller Status
-
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
 | Aktiver Modus | `infoAutomationModeState` | state | Anzeige (`info.automationMode`) | Zeigt den aktuell wirksamen Automatikmodus. |
