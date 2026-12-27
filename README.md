@@ -195,7 +195,7 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
-| Erkannte Zahl (aktuelles Bild) | `infoCountState` | state | Anzeige (`info.countHtml`) | Vom Modell auf dem aktuellen Snapshot erkannte Hühneranzahl – grün und fett bei Erreichen der Sollzahl, sonst rot und fett. |
+| Erkannte Zahl (aktuelles Bild) | `infoCountState` | state | Anzeige (`info.countHtml`) | Vom Modell auf dem aktuellen Snapshot erkannte Hühneranzahl – grün und fett bei Erreichen der Sollzahl, sonst rot und fett. Rechts daneben: letzte Prüfung und Status „Alle Hühner im Stall“ mit grünem Haken bzw. rotem X. |
 | Sollzahl Hühner | `targetCount` | number | `6` | Wie viele Hühner normalerweise im Stall sein sollen. Weniger erkannte Hühner lösen Alarm/Retry aus. |
 | Wartezeit nach Türschluss (Minuten) | `checkDelayMin` | number | `3` | Wartezeit nach Türschluss in Minuten, bevor die Zählung startet. |
 
@@ -204,7 +204,6 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
 | Prüfstatus | `infoStatusState` | state | Anzeige (`info.status`) | Aktueller Prüfstatus des Adapters (z. B. idle, waiting, done, failed). |
-| Letzte Prüfung | `infoLastCheckState` | state | Anzeige (`info.lastCheck`) | Zeitstempel der letzten abgeschlossenen Prüfung. |
 | Letzter Fehler | `infoLastErrorState` | state | Anzeige (`info.lastError`) | Letzte Fehlermeldung (z. B. Kamera nicht erreichbar oder Modellfehler). |
 
 ### KI & Modell (`tabModel`)

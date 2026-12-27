@@ -344,8 +344,8 @@
           "xs": 12,
           "sm": 12,
           "md": 6,
-          "lg": 4,
-          "xl": 4,
+          "lg": 6,
+          "xl": 6,
           "tooltip": "help_infoCountState",
           "newLine": true
         },
@@ -400,22 +400,6 @@
           "lg": 4,
           "xl": 4,
           "tooltip": "help_infoStatusState"
-        },
-        "infoLastCheckState": {
-          "type": "state",
-          "oid": "info.lastCheck",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Last check",
-            "de": "Letzte Prüfung"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoLastCheckState"
         },
         "infoLastErrorState": {
           "type": "state",
