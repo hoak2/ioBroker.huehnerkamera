@@ -959,44 +959,26 @@
           "xl": 12,
           "tooltip": "doorManualHint"
         },
-        "doorOpenAction": {
+        "omlet_door": {
           "type": "state",
           "oid": "omlet.door",
-          "control": "button",
+          "control": "switch",
           "readOnly": false,
           "label": {
-            "en": "Open door",
-            "de": "Tür öffnen"
+            "en": "Door open",
+            "de": "Tür geöffnet"
           },
           "xs": 12,
           "sm": 6,
           "md": 4,
-          "lg": 2,
-          "xl": 2,
-          "buttonValue": true,
-          "tooltip": "help_doorOpenAction"
+          "lg": 3,
+          "xl": 3,
+          "tooltip": "help_omlet_door"
         },
-        "doorCloseAction": {
-          "type": "state",
-          "oid": "omlet.door",
-          "control": "button",
-          "readOnly": false,
-          "label": {
-            "en": "Close door",
-            "de": "Tür schließen"
-          },
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "lg": 2,
-          "xl": 2,
-          "buttonValue": false,
-          "tooltip": "help_doorCloseAction"
-        },
-        "lightOnAction": {
+        "omlet_light": {
           "type": "state",
           "oid": "omlet.light",
-          "control": "button",
+          "control": "switch",
           "readOnly": false,
           "label": {
             "en": "Light on",
@@ -1005,46 +987,28 @@
           "xs": 12,
           "sm": 6,
           "md": 4,
-          "lg": 2,
-          "xl": 2,
-          "buttonValue": true,
-          "tooltip": "help_lightOnAction"
+          "lg": 3,
+          "xl": 3,
+          "tooltip": "help_omlet_light"
         },
-        "lightOffAction": {
-          "type": "state",
-          "oid": "omlet.light",
-          "control": "button",
-          "readOnly": false,
-          "label": {
-            "en": "Light off",
-            "de": "Licht aus"
-          },
-          "xs": 12,
-          "sm": 6,
-          "md": 4,
-          "lg": 2,
-          "xl": 2,
-          "buttonValue": false,
-          "tooltip": "help_lightOffAction"
-        },
-        "doorStopAction": {
+        "omlet_doorstop": {
           "type": "state",
           "oid": "omlet.doorstop",
           "control": "button",
           "readOnly": false,
           "label": {
-            "en": "Stop",
-            "de": "Stopp"
+            "en": "Stop door",
+            "de": "Tür stoppen"
           },
           "xs": 12,
           "sm": 6,
           "md": 4,
-          "lg": 2,
-          "xl": 2,
+          "lg": 3,
+          "xl": 3,
           "buttonValue": true,
           "tooltip": "help_doorStopAction"
         },
-        "refreshAction": {
+        "omlet_refresh": {
           "type": "state",
           "oid": "omlet.refresh",
           "control": "button",
@@ -1056,8 +1020,8 @@
           "xs": 12,
           "sm": 6,
           "md": 4,
-          "lg": 2,
-          "xl": 2,
+          "lg": 3,
+          "xl": 3,
           "buttonValue": true,
           "tooltip": "help_refreshAction"
         },

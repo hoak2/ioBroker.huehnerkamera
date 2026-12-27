@@ -285,12 +285,10 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
-| Tür öffnen | `doorOpenAction` | state | Anzeige (`omlet.door`) | Öffnet die Tür sofort über die Omlet-API. |
-| Tür schließen | `doorCloseAction` | state | Anzeige (`omlet.door`) | Schließt die Tür sofort über die Omlet-API. |
-| Licht an | `lightOnAction` | state | Anzeige (`omlet.light`) | Schaltet das Licht der Autodoor ein. |
-| Licht aus | `lightOffAction` | state | Anzeige (`omlet.light`) | Schaltet das Licht der Autodoor aus. |
-| Stopp | `doorStopAction` | state | Anzeige (`omlet.doorstop`) | Stoppt eine laufende Türbewegung. |
-| Aktualisieren | `refreshAction` | state | Anzeige (`omlet.refresh`) | Fragt den aktuellen Gerätestatus sofort bei Omlet ab. |
+| Tür geöffnet | `omlet_door` | state | Anzeige (`omlet.door`) | Manueller Schalter: Tür öffnen (true) oder schließen (false), sofortige Ausführung über die Omlet-API. |
+| Licht an | `omlet_light` | state | Anzeige (`omlet.light`) | Manueller Schalter: Licht der Autodoor ein-/ausschalten. |
+| Tür stoppen | `omlet_doorstop` | state | Anzeige (`omlet.doorstop`) | Stoppt eine laufende Türbewegung. |
+| Aktualisieren | `omlet_refresh` | state | Anzeige (`omlet.refresh`) | Fragt den aktuellen Gerätestatus sofort bei Omlet ab. |
 
 #### Autodoor-Konfiguration
 
