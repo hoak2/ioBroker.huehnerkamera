@@ -343,10 +343,39 @@
           "max": 100,
           "xs": 12,
           "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
+          "md": 12,
+          "lg": 8,
+          "xl": 8,
           "tooltip": "help_targetCount"
+        },
+        "manualActualCount": {
+          "type": "number",
+          "label": "manualCount",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 8,
+          "tooltip": "help_manualActualCount"
+        },
+        "infoCountState": {
+          "type": "state",
+          "oid": "info.count",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Detected count (current image)",
+            "de": "Erkannte Zahl (aktuelles Bild)"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 8,
+          "tooltip": "help_infoCountState"
         },
         "checkDelayMin": {
           "type": "number",
@@ -355,9 +384,9 @@
           "max": 120,
           "xs": 12,
           "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
+          "md": 12,
+          "lg": 8,
+          "xl": 8,
           "tooltip": "help_checkDelayMin"
         },
         "_hManualRating": {
@@ -369,19 +398,6 @@
           "md": 12,
           "lg": 12,
           "xl": 12
-        },
-        "manualActualCount": {
-          "type": "number",
-          "label": "manualCount",
-          "min": 0,
-          "max": 100,
-          "step": 1,
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_manualActualCount"
         },
         "saveActualBtn": {
           "type": "sendTo",
@@ -433,22 +449,6 @@
           "lg": 4,
           "xl": 4,
           "tooltip": "help_infoStatusState"
-        },
-        "infoCountState": {
-          "type": "state",
-          "oid": "info.count",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Detected on current image",
-            "de": "Auf aktuellem Bild erkannt"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoCountState"
         },
         "infoAllInsideState": {
           "type": "state",

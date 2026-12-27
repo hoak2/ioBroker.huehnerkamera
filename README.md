@@ -199,13 +199,14 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
 | Sollzahl Hühner | `targetCount` | number | `6` | Wie viele Hühner normalerweise im Stall sein sollen. Weniger erkannte Hühner lösen Alarm/Retry aus. |
+| Ist-Zahl (tatsächlich im Stall) | `manualActualCount` | number | `0` | Tatsächlich im Stall befindliche Anzahl für die manuelle Bewertung der Zählung. |
+| Erkannte Zahl (aktuelles Bild) | `infoCountState` | state | Anzeige (`info.count`) | Vom Modell auf dem aktuellen Snapshot erkannte Hühneranzahl. |
 | Wartezeit nach Türschluss (Minuten) | `checkDelayMin` | number | `3` | Wartezeit nach Türschluss in Minuten, bevor die Zählung startet. |
 
 #### Manuelle Bewertung
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
-| Ist-Zahl (tatsächlich im Stall) | `manualActualCount` | number | `0` | Tatsächlich im Stall befindliche Anzahl für die manuelle Bewertung der Zählung. |
 | Ist-Zahl speichern & bewerten | `saveActualBtn` | sendTo | Button (`saveActualCount`) | Speichert die Ist-Zahl samt aktuellem Snapshot und gleicht sie mit der Modell-Vorhersage ab. |
 | Letzte Bewertung verwerfen | `discardLastRatingBtn` | sendTo | Button (`discardLastRating`) | Entfernt die zuletzt gespeicherte manuelle Bewertung (z. B. bei Fehleingabe). |
 
@@ -214,7 +215,6 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
 | Prüfstatus | `infoStatusState` | state | Anzeige (`info.status`) | Aktueller Prüfstatus des Adapters (z. B. idle, waiting, done, failed). |
-| Auf aktuellem Bild erkannt | `infoCountState` | state | Anzeige (`info.count`) | Vom Modell auf dem aktuellen Snapshot erkannte Hühneranzahl. |
 | Alle Hühner im Stall | `infoAllInsideState` | state | Anzeige (`info.allInside`) | Zeigt an, ob die Sollzahl erreicht wurde und alle Hühner als im Stall gelten. |
 | Letzte Prüfung | `infoLastCheckState` | state | Anzeige (`info.lastCheck`) | Zeitstempel der letzten abgeschlossenen Prüfung. |
 | Letzter Fehler | `infoLastErrorState` | state | Anzeige (`info.lastError`) | Letzte Fehlermeldung (z. B. Kamera nicht erreichbar oder Modellfehler). |
