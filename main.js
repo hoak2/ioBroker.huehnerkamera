@@ -329,29 +329,29 @@ class Huehnerkamera extends utils.Adapter {
           this.sendTo(obj.from, obj.command, { result: `Fehler: ${err.message}` }, obj.callback);
         }
       });
+      return;
+    }
+    if (obj.command === 'trainModel') {
+      if (!String(this.config.trainScript || '').trim()) {
+        if (obj.callback) {
+          this.sendTo(obj.from, obj.command, { result: 'Kein Trainingsskript konfiguriert (KI-Tab)' }, obj.callback);
+        }
+        return;
+      }
+      this.runTraining().catch(err => this.log.error(`Modell-Training fehlgeschlagen: ${err.message}`));
+      if (obj.callback) {
+        this.sendTo(obj.from, obj.command, { result: 'Training gestartet – Details im Log' }, obj.callback);
+      }
     }
   }
 
   async handleFetchSnapshotMessage(obj) {
-    const host = String(this.config.cameraHost || '').trim();
-    if (!host) {
-      throw new Error('Keine Kamera-IP konfiguriert');
-    }
-    const jpeg = await fetchSnapshot({
-      host,
-      port: Math.round(this.num('cameraPort', 80)),
-      channel: String(this.config.cameraChannel || '101').trim(),
-      username: String(this.config.cameraUser || ''),
-      password: String(this.config.cameraPassword || ''),
-      timeoutMs: Math.max(1, this.num('cameraTimeoutSec', 10)) * 1000
-    });
-    const snapshotPath = await this.saveSnapshot(jpeg);
-    await this.setStateAsync('info.connection', { val: true, ack: true });
-    await this.setStateAsync('info.lastSnapshot', { val: snapshotPath, ack: true });
-    await this.setStateAsync('info.lastError', { val: '', ack: true }).catch(() => {});
-    this.log.info('Snapshot manuell über Admin abgerufen');
+    const res = await this.performCheck();
     if (obj.callback) {
-      this.sendTo(obj.from, obj.command, { result: 'Snapshot geladen', reloadBrowser: true }, obj.callback);
+      const result = res.ok
+        ? `${res.count} Huhn/Hühner erkannt`
+        : `Snapshot geholt, Zählung fehlgeschlagen: ${res.error || 'unbekannter Fehler'}`;
+      this.sendTo(obj.from, obj.command, { result, reloadBrowser: !!res.snapshotPath || res.ok }, obj.callback);
     }
   }
 

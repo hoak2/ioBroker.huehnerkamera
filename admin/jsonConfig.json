@@ -228,6 +228,385 @@
           "md": 6,
           "lg": 4,
           "xl": 4
+        },
+        "headCounting": {
+          "type": "staticText",
+          "label": {
+            "en": "Counting",
+            "de": "Zählung"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "targetCount": {
+          "type": "number",
+          "label": "targetCount",
+          "min": 1,
+          "max": 100,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "checkDelayMin": {
+          "type": "number",
+          "label": "checkDelayMin",
+          "min": 0,
+          "max": 120,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "headCountStatus": {
+          "type": "staticText",
+          "label": {
+            "en": "Current result (read-only)",
+            "de": "Aktuelles Ergebnis (nur lesend)"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "infoCountState": {
+          "type": "state",
+          "oid": "info.count",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Detected on current image",
+            "de": "Auf aktuellem Bild erkannt"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "infoAllInsideState": {
+          "type": "state",
+          "oid": "info.allInside",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "All chickens inside",
+            "de": "Alle Hühner im Stall"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "trueText": "✓",
+          "falseText": "✗"
+        },
+        "infoStatusState": {
+          "type": "state",
+          "oid": "info.status",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Check status",
+            "de": "Prüfstatus"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "infoLastCheckState": {
+          "type": "state",
+          "oid": "info.lastCheck",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Last check",
+            "de": "Letzte Prüfung"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "infoModelLoadedState": {
+          "type": "state",
+          "oid": "info.modelLoaded",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Local model loaded",
+            "de": "Lokales Modell geladen"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "trueText": "✓",
+          "falseText": "✗"
+        },
+        "infoLastErrorState": {
+          "type": "state",
+          "oid": "info.lastError",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Last error",
+            "de": "Letzter Fehler"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "infoModelVersionState": {
+          "type": "state",
+          "oid": "info.modelVersion",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Model version",
+            "de": "Modellversion"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "infoRecognitionRateState": {
+          "type": "state",
+          "oid": "info.recognitionRate",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Recognition rate (target hits) %",
+            "de": "Erkennungsrate (Sollzahl-Treffer) %"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "infoVlmAgreementState": {
+          "type": "state",
+          "oid": "info.vlmAgreementRate",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Agreement with Blablador reference %",
+            "de": "Übereinstimmung mit Blablador-Referenz %"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "infoEvaluationCountState": {
+          "type": "state",
+          "oid": "info.evaluationCount",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Checks for current model",
+            "de": "Prüfungen der Modellversion"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "infoLabeledCountState": {
+          "type": "state",
+          "oid": "info.labeledCount",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Labeled training images",
+            "de": "Gelabelte Trainingsbilder"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "infoDatasetSizeMBState": {
+          "type": "state",
+          "oid": "info.datasetSizeMB",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Training images size (MB)",
+            "de": "Trainingsbilder-Größe (MB)"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "infoTrainingActiveState": {
+          "type": "state",
+          "oid": "info.trainingActive",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Training running",
+            "de": "Training läuft"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "trueText": "✓",
+          "falseText": "✗"
+        },
+        "headTraining": {
+          "type": "staticText",
+          "label": {
+            "en": "Local model training / continual learning",
+            "de": "Lokales Modell nachtrainieren / Weitertraining"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "trainingHint": {
+          "type": "staticText",
+          "label": "trainingHint",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
+        "trainScript": {
+          "type": "text",
+          "label": "trainScript",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 8
+        },
+        "trainPython": {
+          "type": "text",
+          "label": "trainPython",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "trainEpochs": {
+          "type": "number",
+          "label": "trainEpochs",
+          "min": 1,
+          "max": 1000,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "trainImgsz": {
+          "type": "number",
+          "label": "trainImgsz",
+          "min": 128,
+          "max": 1280,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "collectSnapshots": {
+          "type": "checkbox",
+          "label": "collectSnapshots",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "autoLabelSnapshots": {
+          "type": "checkbox",
+          "label": "autoLabelSnapshots",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "autoTrainEnabled": {
+          "type": "checkbox",
+          "label": "autoTrainEnabled",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "autoTrainEveryN": {
+          "type": "number",
+          "label": "autoTrainEveryN",
+          "min": 1,
+          "max": 1000,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "datasetKeepDays": {
+          "type": "number",
+          "label": "datasetKeepDays",
+          "min": 0,
+          "max": 3650,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "datasetMaxMB": {
+          "type": "number",
+          "label": "datasetMaxMB",
+          "min": 0,
+          "max": 100000,
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
+        },
+        "trainModelBtn": {
+          "type": "sendTo",
+          "command": "trainModel",
+          "label": "trainModelBtn",
+          "variant": "contained",
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4
         }
       }
     },
@@ -751,28 +1130,6 @@
           "md": 12,
           "lg": 8,
           "xl": 8
-        },
-        "targetCount": {
-          "type": "number",
-          "label": "targetCount",
-          "min": 1,
-          "max": 100,
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4
-        },
-        "checkDelayMin": {
-          "type": "number",
-          "label": "checkDelayMin",
-          "min": 0,
-          "max": 120,
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4
         },
         "retryEnabled": {
           "type": "checkbox",
@@ -1537,115 +1894,6 @@
           "min": 0.05,
           "max": 0.95,
           "step": 0.05,
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4
-        },
-        "trainingHint": {
-          "type": "staticText",
-          "label": "trainingHint",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "trainScript": {
-          "type": "text",
-          "label": "trainScript",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 8,
-          "xl": 8
-        },
-        "trainPython": {
-          "type": "text",
-          "label": "trainPython",
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4
-        },
-        "trainEpochs": {
-          "type": "number",
-          "label": "trainEpochs",
-          "min": 1,
-          "max": 1000,
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4
-        },
-        "trainImgsz": {
-          "type": "number",
-          "label": "trainImgsz",
-          "min": 128,
-          "max": 1280,
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4
-        },
-        "collectSnapshots": {
-          "type": "checkbox",
-          "label": "collectSnapshots",
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4
-        },
-        "autoLabelSnapshots": {
-          "type": "checkbox",
-          "label": "autoLabelSnapshots",
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4
-        },
-        "autoTrainEnabled": {
-          "type": "checkbox",
-          "label": "autoTrainEnabled",
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4
-        },
-        "autoTrainEveryN": {
-          "type": "number",
-          "label": "autoTrainEveryN",
-          "min": 1,
-          "max": 1000,
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4
-        },
-        "datasetKeepDays": {
-          "type": "number",
-          "label": "datasetKeepDays",
-          "min": 0,
-          "max": 3650,
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4
-        },
-        "datasetMaxMB": {
-          "type": "number",
-          "label": "datasetMaxMB",
-          "min": 0,
-          "max": 100000,
           "xs": 12,
           "sm": 12,
           "md": 6,

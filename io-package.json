@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.10.0",
+    "version": "0.10.1",
     "news": {
+      "0.10.1": {
+        "en": "Move counting config, current count states and local training to Camera tab; AI tab only holds model/provider settings",
+        "de": "Zählkonfiguration, aktuellen Zählerstand und lokales Training in den Kamera-Tab verschoben; KI-Tab enthält nur Modell-/Provider-Einstellungen"
+      },
       "0.10.0": {
         "en": "New config layout: first tab unlocks tabs via checkboxes; Omlet states moved into adapter object tree (huehnerkamera.0.omlet.*); door/feeder tabs; inline automations",
         "de": "Neues Konfig-Layout: erster Tab schaltet Tabs per Haken frei; Omlet-States in den Adapter-Objektbaum verschoben (huehnerkamera.0.omlet.*); Door-/Feeder-Tabs; Automatisierungen inline"

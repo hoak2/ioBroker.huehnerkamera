@@ -1,5 +1,5 @@
 {
-  "tabCamera": "Camera",
+  "tabCamera": "Camera & counting",
   "tabDoor": "Door",
   "tabRetry": "Control & retry",
   "tabOmlet": "Omlet",
@@ -31,7 +31,7 @@
   "precloseLeadMin": "Start checking X minutes before closing",
   "precloseHoldMin": "Max. delay (minutes)",
   "precloseCheckIntervalMin": "Re-count every X minutes",
-  "tabModel": "Model & AI",
+  "tabModel": "AI",
   "tabBlablador": "Blablador (API)",
   "tabTelegram": "Telegram",
   "countingBackend": "Counting method",
@@ -99,5 +99,6 @@
   "tabFeeder": "Feeder",
   "cameraEnabled": "Camera enabled (unlock tab)",
   "omletAutodoorEnabled": "Omlet Autodoor enabled (unlock Door tab)",
-  "omletFeederEnabled": "Omlet Feeder enabled (unlock Feeder tab)"
+  "omletFeederEnabled": "Omlet Feeder enabled (unlock Feeder tab)",
+  "trainModelBtn": "Retrain local model now"
 }
