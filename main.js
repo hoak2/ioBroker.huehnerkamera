@@ -249,6 +249,13 @@ const STATE_DEFINITIONS = {
     read: true,
     write: false
   },
+  'info.manualClosedDay': {
+    name: 'Manuell geschlossen am (Tag)',
+    type: 'string',
+    role: 'text',
+    read: true,
+    write: false
+  },
   'info.trainingActive': {
     name: 'Modell-Training läuft',
     type: 'boolean',
@@ -386,7 +393,8 @@ const INITIAL_VALUES = {
   'info.lastDoorClose': '',
   'info.precloseStatusText': '',
   'info.lightLevelSummary': '',
-  'info.omletModesSaved': ''
+  'info.omletModesSaved': '',
+  'info.manualClosedDay': ''
 };
 
 class Huehnerkamera extends utils.Adapter {
@@ -422,6 +430,7 @@ class Huehnerkamera extends utils.Adapter {
     this._lastDoorCommandVal = null;
     this._lastDoorCommandReason = '';
     this._persistAutomationMode = '';
+    this._manualClosedDay = '';
     this._doorHistory = [];
     this._precloseHandledDate = '';
     this._lightPrecloseHandledDate = '';
@@ -967,7 +976,23 @@ class Huehnerkamera extends utils.Adapter {
     } catch {
       this._doorHistory = [];
     }
+    const dayState = await this.getStateAsync('info.manualClosedDay').catch(() => null);
+    this._manualClosedDay = dayState && dayState.val ? String(dayState.val) : '';
     await this.setStateAsync('info.doorHistory', { val: this.formatDoorHistory(), ack: true }).catch(() => {});
+  }
+
+  markManualClosedToday() {
+    const now = new Date();
+    this._manualClosedDay = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    this.setStateAsync('info.manualClosedDay', { val: this._manualClosedDay, ack: true }).catch(() => {});
+  }
+
+  clearManualClosedToday() {
+    if (!this._manualClosedDay) {
+      return;
+    }
+    this._manualClosedDay = '';
+    this.setStateAsync('info.manualClosedDay', { val: '', ack: true }).catch(() => {});
   }
 
   formatDoorHistory() {
@@ -1098,8 +1123,11 @@ class Huehnerkamera extends utils.Adapter {
     const minutes = now.getHours() * 60 + now.getMinutes();
     const doorState = String(this._lastDoorState || '').toLowerCase();
     let nextAction = '';
+    const todayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
     if (this._precloseHolding) {
       nextAction = `Tür wird offen gehalten (max. noch ${Math.max(1, Math.round(this.num('precloseHoldMin', 20)))} min, Prüfung alle ${this.num('precloseCheckIntervalMin', 1)} min)`;
+    } else if (mode === 'adapter' && this._manualClosedDay === todayKey) {
+      nextAction = 'Heute manuell geschlossen – Tür bleibt geschlossen, keine Automatik bis morgen';
     } else if (mode === 'adapter') {
       const notBefore = this.parseTime(this.config.eveningNotBefore);
       const latest = this.parseTime(this.config.eveningLatest);
@@ -1429,6 +1457,11 @@ class Huehnerkamera extends utils.Adapter {
         } else if (this._precloseActive) {
           reason = 'Verzögerung';
         }
+        if (val === 'closed' && reason === 'Manuell') {
+          this.markManualClosedToday();
+        } else if (val === 'open') {
+          this.clearManualClosedToday();
+        }
         this.recordDoorEvent(val, reason).catch(() => {});
         this.updateAutomationStatus().catch(() => {});
       }
@@ -1459,6 +1492,9 @@ class Huehnerkamera extends utils.Adapter {
         }
         this.isManualDoorClose()
           .then(manualClose => {
+            if (manualClose) {
+              this.markManualClosedToday();
+            }
             if (this._cycleToken) {
               return;
             }
@@ -1678,6 +1714,7 @@ class Huehnerkamera extends utils.Adapter {
         if (this._manualClosedDuringCycle) {
           this._manualClosedDuringCycle = false;
           this._doorOpenedByAdapter = false;
+          this.markManualClosedToday();
           await this.setControl(this.config.lightControlId, false);
           await this.finishFailed(
             `Tür wurde manuell geschlossen – bleibt geschlossen (${check.count} von ${target} Hühnern im Stall)`,
@@ -2535,6 +2572,7 @@ class Huehnerkamera extends utils.Adapter {
 
       if (manualClosed) {
         this.log.info('Tür wurde während der Verzögerung manuell geschlossen – bleibt geschlossen, Verzögerung beendet');
+        this.markManualClosedToday();
         this.sendTelegram('🐔 Tür wurde während der Verzögerung manuell geschlossen – bleibt geschlossen.', '');
         if (lightOn) {
           await this.setControl(this.config.lightControlId, false);
@@ -2647,6 +2685,13 @@ class Huehnerkamera extends utils.Adapter {
       this._ruleLightOn = false;
       this._rulePendingCloseAt = 0;
     }
+    if (this._manualClosedDay === dayKey) {
+      if (this._rulePendingCloseAt) {
+        this._rulePendingCloseAt = 0;
+        this._ruleLightOn = false;
+      }
+      return;
+    }
 
     const notBefore = this.parseTime(this.config.eveningNotBefore);
     const latest = this.parseTime(this.config.eveningLatest);
@@ -2701,13 +2746,23 @@ class Huehnerkamera extends utils.Adapter {
       }
     }
 
-    // Morgen: öffnen (Licht >= xx%, frühestens uu, spätestens oo)
-    if (this.config.morningOpenEnabled && isClosed && earliest !== null && morningLatest !== null && !this._ruleBusy && !this._precloseActive) {
+    // Morgen: öffnen (Licht >= xx%, frühestens uu, spätestens oo) – nur innerhalb des Morgenfensters
+    if (
+      this.config.morningOpenEnabled &&
+      isClosed &&
+      earliest !== null &&
+      morningLatest !== null &&
+      earliest <= morningLatest &&
+      minutes >= earliest &&
+      minutes <= morningLatest &&
+      !this._ruleBusy &&
+      !this._precloseActive
+    ) {
       if (minutes >= morningLatest) {
         await this.ruleOpenDoor(`Türregel Morgen: spätestens ${this.config.morningLatest} – öffne`);
         return;
       }
-      if (minutes >= earliest && lightLevel !== null && lightLevel >= openPct) {
+      if (lightLevel !== null && lightLevel >= openPct) {
         await this.ruleOpenDoor(`Türregel Morgen: Licht ${lightLevel}% ≥ ${openPct}% – öffne`);
       }
     }

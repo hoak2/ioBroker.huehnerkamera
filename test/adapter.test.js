@@ -17,7 +17,7 @@ test('critical lifecycle methods exist', () => {
     'performCheck', 'evaluateJpeg', 'callBlablador', 'handleFetchSnapshotMessage', 'handleCountSnapshotMessage', 'handleSaveActualCountMessage', 'runCycle', 'runPrecloseHold', 'checkDoorRules',
     'isManualDoorClose', 'isExternalLightSource', 'getLightLevelStateId', 'normalizeExternalLightLevel', 'readLightLevel',
     'resolveAutomationMode', 'persistAutomationMode', 'getAutomationMode', 'ensureAdapterDoorModes', 'restoreOmletDoorModes', 'loadDoorHistory',
-    'formatDoorHistory', 'seedDoorHistoryFromOmlet', 'updateLastDoorTimes', 'recordDoorEvent', 'statusLoop', 'updateAutomationStatus', 'runTraining', 'resolveTrainingScript', 'trainingPreconditions', 'getTrainingPython', 'setupTrainingDependencies',
+    'formatDoorHistory', 'seedDoorHistoryFromOmlet', 'updateLastDoorTimes', 'markManualClosedToday', 'clearManualClosedToday', 'recordDoorEvent', 'statusLoop', 'updateAutomationStatus', 'runTraining', 'resolveTrainingScript', 'trainingPreconditions', 'getTrainingPython', 'setupTrainingDependencies',
     'ensureStates', 'loadDetector', 'migratePrefixedConfig', 'migrateDoorStateIds'
   ]) {
     assert.match(src, new RegExp(`^\\s+(async\\s+)?${name}\\s*\\(`, 'm'), `${name} must be defined`);
