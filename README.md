@@ -7,10 +7,9 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 - **Tür-Trigger:** beobachtet einen fremden Türstatus-Datenpunkt (z. B. `0_userdata.0.omlet.Lotta_s_autodoor.doorstate`). Sobald die Tür von `open` auf `closed` wechselt, startet die Prüfung.
 - **Snapshot:** holt per ISAPI (`/ISAPI/Streaming/channels/<channel>/picture`, HTTP-Digest) ein Bild von der Kamera und speichert es im Instanz-Datenverzeichnis (`snapshot.jpg`).
 - **Lokale Zählung:** zählt Hühner mit einem lokalen YOLO-ONNX-Modell (`onnxruntime-node`, kein Cloud-Zwang).
-- **Read-only per Default:** Tür-/Lichtsteuerung ist standardmäßig **deaktiviert** (`controlEnabled = false`). Der Adapter schreibt dann nirgends hin.
-- **Türschließung verzögern (optional, nur mit `controlEnabled`):** X Minuten vor der geplanten Schließzeit (State `precloseCloseTimeStateId` oder feste `precloseTime`) wird gezählt. Fehlen Hühner, schaltet der Adapter das Licht ein und hält die Tür offen (bis Sollzahl erreicht oder `precloseHoldMin` abgelaufen). Wird sie von Omlet zwischenzeitlich geschlossen, öffnet der Adapter während des Holds erneut. Danach schließt er die Tür und schaltet das Licht aus.
-- **Retry (optional, nur mit `controlEnabled`):** sind nicht alle Hühner drin, kann der Adapter nach Wartezeit Licht einschalten, die Tür öffnen, nach Lichtdauer schließen und erneut prüfen (begrenzte Versuche + Zeitfenster).
-- **Manuelle Steuerung:** States `control.door` (true = auf) und `control.light` (true = an) – nur wirksam bei `controlEnabled = true`.
+- **Manuelle Steuerung jederzeit:** Die Gerätesteuerung im Tab „Tür (Autodoor)“ (Tür auf/zu, Licht, Stopp, Aktualisieren, Geräte-Konfiguration) ist immer verfügbar, sofern Omlet aktiviert und die API erreichbar ist. Zusätzlich: States `control.door` (true = auf) und `control.light` (true = an).
+- **Türschließung verzögern (optional, separat schaltbar über `precloseHoldEnabled`):** X Minuten vor der geplanten Schließzeit (State `precloseCloseTimeStateId` oder feste `precloseTime`) wird gezählt. Fehlen Hühner, schaltet der Adapter das Licht ein und hält die Tür offen (bis Sollzahl erreicht oder `precloseHoldMin` abgelaufen). Wird sie von Omlet zwischenzeitlich geschlossen, öffnet der Adapter während des Holds erneut. Danach schließt er die Tür und schaltet das Licht aus.
+- **Retry (optional, separat schaltbar über `retryEnabled`):** sind nicht alle Hühner drin, kann der Adapter nach Wartezeit Licht einschalten, die Tür öffnen, nach Lichtdauer schließen und erneut prüfen (begrenzte Versuche + Zeitfenster).
 - **Benachrichtigungen schaltbar:** Telegram-Nachrichten werden nur bei `notificationsEnabled = true` gesendet (Abweichung/Fehler mit Bild; optional auch Erfolg).
 - **Trainingsdaten:** Adapter sammelt Snapshots unter `<Instanz>/dataset/images`, mit Tage- und Größenlimit (`datasetMaxMB`, Schutz vor Überlauf; älteste Bilder werden entfernt).
 - **Modell-Management:** lädt `model.onnx` automatisch aus dem GitHub-Release (URL konfigurierbar), Button-State `control.updateModel`.
@@ -44,13 +43,13 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 | `control.checkNow` | boolean | manuelle Prüfung starten |
 | `control.updateModel` | boolean | Modell erneut herunterladen/laden |
 | `control.trainModel` | boolean | Training starten (nur mit `trainScript`) |
-| `control.door` | boolean | Tür steuern (nur mit `controlEnabled`) |
-| `control.light` | boolean | Licht steuern (nur mit `controlEnabled`) |
+| `control.door` | boolean | Tür steuern (jederzeit) |
+| `control.light` | boolean | Licht steuern (jederzeit) |
 
 ## Omlet-Controller & eigene Türregeln (optional)
 
-- **Tab „Omlet“:** integrierter Omlet-Controller (Autodoor + Feeder) als Ersatz für das ioBroker-JavaScript. Behält die States unter `0_userdata.0.omlet.<Gerät>`. Token, Base-URL, Basis-DP und Polling-Intervall sind konfigurierbar. Bei Aktivierung das alte Script deaktivieren.
-- **Tab „Türregeln (Licht & Zeiten)“:** eigene Regeln, die die Lichtautomatik der Tür übersteuern (Steuerung muss aktiv sein):
+- **Tab „Allgemein → Omlet-Verbindung“:** integrierter Omlet-Controller (Autodoor + Feeder) als Ersatz für das ioBroker-JavaScript. Behält die States unter `0_userdata.0.omlet.<Gerät>`. Token, Base-URL, Basis-DP und Polling-Intervall sind konfigurierbar. Bei Aktivierung das alte Script deaktivieren.
+- **Tab „Automatisierung → Türregeln (Licht & Zeiten)“:** eigene Regeln, die die Lichtautomatik der Tür übersteuern (separat aktivierbar über `doorRulesEnabled`):
   - Abends: schließen wenn Licht ≤ `yy %`, nicht vor `xx`, spätestens `zz`, Licht `N` Minuten vor dem Schließen an.
   - Morgens: öffnen wenn Licht ≥ `xx %`, frühestens `uu`, spätestens `oo`.
   - Fehlen beim Schließen Hühner, greift die Hold-Logik aus „Türschließung verzögern“.
@@ -58,7 +57,7 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 
 ## Zählmethoden
 
-Im Tab „Zählmodell & Training“ gibt es die Auswahl **Zählmethode**:
+Im Tab „KI & Modell“ gibt es die Auswahl **Zählmethode**:
 
 - **Lokal (Standard):** lokales YOLO-ONNX-Modell im Adapter, keine Cloud.
 - **Blablador (API):** Snapshot wird an die multimodale Blablador-API geschickt und dort gezählt (Tab „Blablador (API)“). Empfohlenes, eigenes Modell: `alias-qwen4-35b` (Qwen4 35B, multimodal, eigenes 20/min-Bucket; Adapter begrenzt auf 16/min und 3 s Mindestabstand). Fallback: `alias-code` (40/min). Praktisch als Alternative oder Übergangslösung, während das lokale Modell noch trainiert wird. Trainingsbilder werden in beiden Modi gesammelt.
@@ -112,7 +111,7 @@ iobroker url https://github.com/hoak2/ioBroker.huehnerkamera
 
 ## Konfiguration
 
-Alles über die Admin-Seite des Adapters (Tabs Kamera, Tür & Zählung, Steuerung & Retry, Zählmodell & Training, Benachrichtigungen).
+Alles über die Admin-Seite des Adapters (Tabs Allgemein, Kamera, KI & Modell, Tür (Autodoor), Automatisierung, Feeder, Benachrichtigungen).
 Kamera-Passwort wird über `encryptedNative`/`protectedNative` geschützt.
 
 ## Lizenz

@@ -317,6 +317,7 @@ class Huehnerkamera extends utils.Adapter {
     this._precloseActive = false;
     this._precloseHolding = false;
     this._precloseHandledDate = '';
+    this._lightPrecloseHandledDate = '';
     this._precloseOpts = {};
     this._rulePendingCloseAt = 0;
     this._ruleLightOn = false;
@@ -684,22 +685,40 @@ class Huehnerkamera extends utils.Adapter {
     await this.updateDatasetSize().catch(() => {});
     await this.updateLabeledCount().catch(() => {});
     await this.setStateAsync('info.precloseStatus', { val: 'idle', ack: true });
-    if (this.config.doorRulesEnabled && this.config.controlEnabled) {
+    if (this.config.doorRulesEnabled) {
       this.log.info('Eigene Türregeln aktiv (Abend/Morgen Licht + Zeiten)');
       this.doorRulesLoop().catch(err => this.log.debug(`Türregeln: ${err.message}`));
-    } else if (this.config.doorRulesEnabled && !this.config.controlEnabled) {
-      this.log.warn('Eigene Türregeln konfiguriert, aber Steuerung ist deaktiviert (read-only)');
     }
-    if (this.config.precloseHoldEnabled && this.config.controlEnabled && !this.config.doorRulesEnabled) {
+    if (this.config.precloseHoldEnabled && !this.config.doorRulesEnabled) {
       this.log.info('Türschließ-Verzögerung aktiv');
       this.precloseSchedulerLoop().catch(err => this.log.debug(`Preclose-Scheduler: ${err.message}`));
-    } else if (this.config.precloseHoldEnabled && !this.config.controlEnabled) {
-      this.log.warn('Türschließ-Verzögerung konfiguriert, aber Steuerung ist deaktiviert (read-only)');
     }
     await this.setStatus('idle');
+    await this.checkCameraConnectionOnStart();
     this.log.info(
-      `Hühnerkamera-Adapter gestartet (Steuerung: ${this.config.controlEnabled ? 'aktiv' : 'deaktiviert/read-only'}, Benachrichtigungen: ${this.config.notificationsEnabled ? 'an' : 'aus'})`
+      `Hühnerkamera-Adapter gestartet (Automatik: Türregeln ${this.config.doorRulesEnabled ? 'an' : 'aus'}, Retry ${this.config.retryEnabled ? 'an' : 'aus'}, Schließverzögerung ${this.config.precloseHoldEnabled ? 'an' : 'aus'}; Benachrichtigungen: ${this.config.notificationsEnabled ? 'an' : 'aus'})`
     );
+  }
+
+  async checkCameraConnectionOnStart() {
+    const host = String(this.config.cameraHost || '').trim();
+    if (!host) {
+      return;
+    }
+    try {
+      await fetchSnapshot({
+        host,
+        port: Math.round(this.num('cameraPort', 80)),
+        channel: String(this.config.cameraChannel || '101').trim(),
+        username: String(this.config.cameraUser || ''),
+        password: String(this.config.cameraPassword || ''),
+        timeoutMs: Math.max(1, this.num('cameraTimeoutSec', 10)) * 1000
+      });
+      await this.setStateAsync('info.connection', { val: true, ack: true });
+    } catch (err) {
+      await this.setStateAsync('info.connection', { val: false, ack: true }).catch(() => {});
+      this.log.warn(`Kamera beim Start nicht erreichbar: ${err.message}`);
+    }
   }
 
   resolveModelPath() {
@@ -803,6 +822,7 @@ class Huehnerkamera extends utils.Adapter {
         iouThreshold: this.num('iouThreshold', 0.45)
       });
       await this.setStateAsync('info.modelLoaded', { val: true, ack: true });
+      await this.setStateAsync('info.lastError', { val: '', ack: true }).catch(() => {});
       await this.setModelVersionState().catch(() => {});
       this.log.info(`Zählmodell geladen: ${this._modelPath}`);
     } catch (err) {
@@ -826,8 +846,9 @@ class Huehnerkamera extends utils.Adapter {
         this._omlet
           .forwardMirrorWrite(id, state)
           .catch(err => this.log.warn(`Omlet-Steuerung ${id}: ${err.message}`));
+        return;
       }
-      return;
+      // ack=true mirror updates may be the configured doorStateId – continue below
     }
 
     if (this._omlet && this._omlet.handleStateChange(id, state)) {
@@ -842,7 +863,7 @@ class Huehnerkamera extends utils.Adapter {
       const value = allowed.includes(String(state.val)) ? String(state.val) : 'auto';
       this.setState('control.doorAutoMode', { val: value, ack: true });
       this.log.info(`Tür-Automatikmodus: ${value}`);
-      if (value !== 'auto' && this.config.doorRulesEnabled && this.config.controlEnabled) {
+      if (value !== 'auto' && this.config.doorRulesEnabled) {
         this.checkDoorRules().catch(err => this.log.debug(`Türregeln: ${err.message}`));
       }
       return;
@@ -971,15 +992,21 @@ class Huehnerkamera extends utils.Adapter {
       // Zu wenige Hühner erkannt
       await this.setStateAsync('info.allInside', { val: false, ack: true });
 
+      if (this.config.precloseHoldEnabled) {
+        const handled = await this.runPrecloseHold(null, {
+          reason: `Tür geschlossen (${check.count} von ${target} Hühnern erkannt)`,
+          lightOn: this.config.precloseLightOn !== false,
+          closeWhenAllInside: false,
+          initialCheck: check,
+          doorClosed: true
+        });
+        if (handled) {
+          return;
+        }
+      }
+
       if (!this.config.retryEnabled) {
         await this.finishFailed(`Nur ${check.count} von ${target} Hühnern im Stall`, check);
-        return;
-      }
-      if (!this.config.controlEnabled) {
-        await this.finishFailed(
-          `Nur ${check.count} von ${target} Hühnern im Stall (Türsteuerung im Adapter deaktiviert – read-only)`,
-          check
-        );
         return;
       }
 
@@ -1360,11 +1387,6 @@ class Huehnerkamera extends utils.Adapter {
   async handleManualControl(kind, value, stateId) {
     const isDoor = kind === 'door';
     const targetId = String((isDoor ? this.config.doorControlId : this.config.lightControlId) || '').trim();
-    if (!this.config.controlEnabled) {
-      this.log.warn(`Steuerung deaktiviert (read-only) – ${isDoor ? 'Tür' : 'Licht'} wird nicht geschaltet`);
-      await this.setStateAsync(stateId, { val: false, ack: true }).catch(() => {});
-      return;
-    }
     if (!targetId) {
       this.log.warn(`Kein ${isDoor ? 'Tür' : 'Licht'}-Steuer-Datenpunkt konfiguriert`);
       await this.setStateAsync(stateId, { val: false, ack: true }).catch(() => {});
@@ -1535,10 +1557,67 @@ class Huehnerkamera extends utils.Adapter {
       }
       try {
         await this.checkPrecloseSchedule();
+        await this.checkLightPreclose();
       } catch (err) {
         this.log.debug(`Preclose-Scheduler Fehler: ${err.message}`);
       }
     }
+  }
+
+  /**
+   * Erkennt eine bevorstehende Schließung über den Lichtsensor-Modus der Omlet-Tür:
+   * closeMode = "light" und aktueller Lichtwert <= konfigurierte Schließ-Schwelle.
+   * Stellt die Tür-Automatik auf manuell um und startet die Verlängerung.
+   */
+  async checkLightPreclose() {
+    if (this._precloseActive || this._precloseHolding || this._shuttingDown) {
+      return;
+    }
+    if (!this.config.precloseHoldEnabled || this.config.doorRulesEnabled) {
+      return;
+    }
+    const doorStateId = String(this.config.doorStateId || '').trim();
+    if (!doorStateId) {
+      return;
+    }
+    const doorState = await this.getAnyStateAsync(doorStateId).catch(() => null);
+    if (!doorState || String(doorState.val || '').toLowerCase() !== 'open') {
+      return;
+    }
+    const modeState = await this.getStateAsync('omlet.doormodeclose').catch(() => null);
+    if (!modeState || String(modeState.val || '').toLowerCase() !== 'light') {
+      return;
+    }
+    const thresholdState = await this.getStateAsync('omlet.LightLevelclose').catch(() => null);
+    const threshold =
+      thresholdState && thresholdState.val !== null && Number.isFinite(Number(thresholdState.val))
+        ? Number(thresholdState.val)
+        : null;
+    const lightStateId = String(this.config.lightLevelStateId || 'omlet.currentlightlevel').trim();
+    const lightState = await this.getAnyStateAsync(lightStateId).catch(() => null);
+    const lightLevel =
+      lightState && lightState.val !== null && Number.isFinite(Number(lightState.val)) ? Number(lightState.val) : null;
+    if (threshold === null || lightLevel === null || lightLevel > threshold) {
+      return;
+    }
+    const now = new Date();
+    const dateKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    if (this._lightPrecloseHandledDate === dateKey) {
+      return;
+    }
+    this._lightPrecloseHandledDate = dateKey;
+    const reason = `Türschließung per Lichtsensor (Lichtwert ${lightLevel}, Schwelle ${threshold})`;
+    this.log.info(`${reason} erkannt – verhindere Schließung und prüfe Hühner`);
+    this.runPrecloseHold(null, {
+      reason,
+      lightOn: this.config.precloseLightOn !== false,
+      closeWhenAllInside: true,
+      doorClosed: false
+    }).catch(err => {
+      this.log.error(`Licht-Preclose fehlgeschlagen: ${err.message}`);
+      this._precloseActive = false;
+      this._precloseHolding = false;
+    });
   }
 
   async getPlannedCloseMinutes() {
@@ -1565,7 +1644,7 @@ class Huehnerkamera extends utils.Adapter {
     if (this._precloseActive || this._precloseHolding || this._shuttingDown) {
       return;
     }
-    if (!this.config.precloseHoldEnabled || !this.config.controlEnabled) {
+    if (!this.config.precloseHoldEnabled) {
       return;
     }
     const closeMinutes = await this.getPlannedCloseMinutes();
@@ -1604,13 +1683,29 @@ class Huehnerkamera extends utils.Adapter {
     const intervalMin = Math.max(0.25, this.num('precloseCheckIntervalMin', 1));
     const lightOn = opts.lightOn !== undefined ? !!opts.lightOn : this.config.precloseLightOn !== false;
     const closeWhenAllInside = !!opts.closeWhenAllInside;
-    const closeLabel = `${String(Math.floor(closeMinutes / 60)).padStart(2, '0')}:${String(closeMinutes % 60).padStart(2, '0')}`;
+    const closeLabel =
+      closeMinutes === null || closeMinutes === undefined
+        ? ''
+        : `${String(Math.floor(closeMinutes / 60)).padStart(2, '0')}:${String(closeMinutes % 60).padStart(2, '0')}`;
     const reason = opts.reason || `Türschließung um ${closeLabel}`;
     const doorControlId = String(this.config.doorControlId || '').trim();
+    let restoreModes = null;
     try {
+      if (this._omlet && this._omlet.enabled) {
+        try {
+          restoreModes = await this._omlet.setDoorModes({ openMode: 'manual', closeMode: 'manual' });
+          if (restoreModes) {
+            this.log.info('Omlet-Tür-Automatik während der Verlängerung auf manuell gestellt (Lichtsensor kann die Tür nicht schließen)');
+          } else {
+            this.log.warn('Omlet-Tür-Automatik konnte nicht auf manuell gestellt werden – öffne bei Bedarf erneut');
+          }
+        } catch (err) {
+          this.log.warn(`Omlet-Tür-Automatik konnte nicht auf manuell gestellt werden: ${err.message}`);
+        }
+      }
       this.log.info(`${reason}: prüfe, ob alle Hühner im Stall sind`);
       await this.setStateAsync('info.precloseStatus', { val: 'checking', ack: true });
-      let check = await this.performCheck();
+      let check = opts.initialCheck || (await this.performCheck());
       if (this._shuttingDown) {
         return false;
       }
@@ -1627,6 +1722,7 @@ class Huehnerkamera extends utils.Adapter {
             await this.setControl(this.config.lightControlId, false);
           }
           this.log.info(`Alle ${target} Hühner im Stall – Tür geschlossen, Licht aus`);
+          this.sendTelegram(`🐔 Alle ${target} Hühner sind im Stall – Tür geschlossen, Licht aus.`, check && check.snapshotPath ? check.snapshotPath : '');
           await this.setStateAsync('info.precloseStatus', { val: 'released', ack: true });
           await this.setStatus('done');
           return true;
@@ -1641,9 +1737,11 @@ class Huehnerkamera extends utils.Adapter {
         await this.setStateAsync('info.precloseStatus', { val: 'error', ack: true });
         return false;
       }
-      this.log.warn(
-        `Nur ${check.count} von ${target} Hühnern im Stall – halte Tür offen${lightOn ? ' und schalte Licht ein' : ''} (max. ${holdMin} min)`
-      );
+      const holdMsg = opts.doorClosed
+        ? `Tür wurde geschlossen, aber nur ${check.count} von ${target} Hühnern im Stall – öffne wieder und halte offen (max. ${Math.round(holdMin)} min${lightOn ? ', Licht an' : ''})`
+        : `${reason}: nur ${check.count} von ${target} Hühnern im Stall – Türschließung wird verzögert (max. ${Math.round(holdMin)} min${lightOn ? ', Licht an' : ''})`;
+      this.log.warn(holdMsg);
+      this.sendTelegram(`🐔 ${holdMsg}`, check && check.snapshotPath ? check.snapshotPath : '');
       await this.setStateAsync('info.precloseStatus', { val: 'holding', ack: true });
       if (lightOn) {
         await this.setControl(this.config.lightControlId, true);
@@ -1697,7 +1795,9 @@ class Huehnerkamera extends utils.Adapter {
       this._precloseHolding = false;
       this._doorOpenedByAdapter = false;
       if (success) {
-        this.log.info(`Alle ${target} Hühner eingetroffen – Tür geschlossen, Licht aus`);
+        const successMsg = `Alle ${target} Hühner sind im Stall – Tür geschlossen, Licht aus`;
+        this.log.info(successMsg);
+        this.sendTelegram(`🐔 ${successMsg}`, check && check.snapshotPath ? check.snapshotPath : '');
         await this.setStateAsync('info.precloseStatus', { val: 'released', ack: true });
         await this.setStatus('done');
         return true;
@@ -1705,10 +1805,17 @@ class Huehnerkamera extends utils.Adapter {
       const message = `${reason}: um ${Math.round(holdMin)} min verzögert, aber nur ${check.ok ? check.count : '?'} von ${target} Hühnern erkannt – Tür jetzt geschlossen`;
       this.log.warn(message);
       await this.setStateAsync('info.precloseStatus', { val: 'timeout', ack: true });
-      this.sendTelegram(`🐔 ${message}`, check && check.snapshotPath ? check.snapshotPath : '');
       await this.finishFailed(message, check);
-      return false;
+      return true;
     } finally {
+      if (restoreModes && this._omlet && this._omlet.enabled) {
+        try {
+          await this._omlet.setDoorModes(restoreModes);
+          this.log.info('Omlet-Tür-Automatik nach der Verlängerung wiederhergestellt');
+        } catch (err) {
+          this.log.warn(`Omlet-Tür-Automatik konnte nicht wiederhergestellt werden: ${err.message}`);
+        }
+      }
       this._precloseActive = false;
       this._precloseHolding = false;
     }
@@ -1752,7 +1859,7 @@ class Huehnerkamera extends utils.Adapter {
   }
 
   async checkDoorRules() {
-    if (!this.config.doorRulesEnabled || !this.config.controlEnabled || this._shuttingDown) {
+    if (!this.config.doorRulesEnabled || this._shuttingDown) {
       return;
     }
     const doorControlId = String(this.config.doorControlId || '').trim();
