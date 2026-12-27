@@ -221,6 +221,13 @@ const STATE_DEFINITIONS = {
     read: true,
     write: false
   },
+  'info.doorHistoryHtml': {
+    name: 'Letzte Türereignisse (Hover)',
+    type: 'string',
+    role: 'html',
+    read: true,
+    write: false
+  },
   'info.lastDoorOpen': {
     name: 'Zuletzt geöffnet',
     type: 'string',
@@ -372,6 +379,7 @@ const INITIAL_VALUES = {
   'info.automationMode': '',
   'info.nextAction': '',
   'info.doorHistory': '',
+  'info.doorHistoryHtml': '',
   'info.lastDoorOpen': '',
   'info.lastDoorClose': '',
   'info.precloseStatusText': '',
@@ -886,6 +894,25 @@ class Huehnerkamera extends utils.Adapter {
       .join(' | ');
   }
 
+  formatDoorHistoryHtml() {
+    const entries = this._doorHistory.slice().reverse();
+    if (!entries.length) {
+      return '<span style="font-size:13px;color:rgba(0,0,0,0.6)">Letzte Türereignisse: keine</span>';
+    }
+    const lines = entries.map(e => {
+      const d = new Date(e.ts);
+      const date = `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.`;
+      const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      const label = e.state === 'open' ? 'geöffnet' : 'geschlossen';
+      return `${date} ${time} ${label}${e.reason ? ` (${e.reason})` : ''}`;
+    });
+    const tooltip = lines.join('&#10;').replace(/\n/g, '&#10;');
+    return (
+      `<span title="${tooltip}" style="cursor:help;font-size:13px;color:rgba(0,0,0,0.7);border-bottom:1px dotted rgba(0,0,0,0.4)">` +
+      `Letzte Türereignisse (${entries.length}) ⓘ</span>`
+    );
+  }
+
   async seedDoorHistoryFromOmlet() {
     if (this._doorHistory.length) {
       return;
@@ -1121,6 +1148,7 @@ class Huehnerkamera extends utils.Adapter {
     await this.setStateAsync('info.automationMode', { val: modeLabel, ack: true }).catch(() => {});
     await this.setStateAsync('info.nextAction', { val: nextAction, ack: true }).catch(() => {});
     await this.setStateAsync('info.precloseStatusText', { val: statusText, ack: true }).catch(() => {});
+    await this.setStateAsync('info.doorHistoryHtml', { val: this.formatDoorHistoryHtml(), ack: true }).catch(() => {});
     await this.updateLastDoorTimes().catch(() => {});
   }
 

@@ -1611,13 +1611,9 @@
         },
         "infoDoorHistoryState": {
           "type": "state",
-          "oid": "info.doorHistory",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Recent events (max. 8)",
-            "de": "Letzte Ereignisse (max. 8)"
-          },
+          "oid": "info.doorHistoryHtml",
+          "control": "html",
+          "label": "",
           "xs": 12,
           "sm": 12,
           "md": 12,
@@ -1730,17 +1726,8 @@
           "md": 12,
           "lg": 12,
           "xl": 12,
-          "hidden": "data.automationMode !== 'adapter'"
-        },
-        "doorRulesHint": {
-          "type": "staticText",
-          "label": "doorRulesHint",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "hidden": "data.automationMode !== 'adapter'"
+          "hidden": "data.automationMode !== 'adapter'",
+          "tooltip": "doorRulesHint"
         },
         "_hEveningRule": {
           "type": "header",
@@ -1751,17 +1738,8 @@
           "md": 12,
           "lg": 12,
           "xl": 12,
-          "hidden": "data.automationMode !== 'adapter'"
-        },
-        "eveningFlowHint": {
-          "type": "staticText",
-          "label": "eveningFlowHint",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "hidden": "data.automationMode !== 'adapter'"
+          "hidden": "data.automationMode !== 'adapter'",
+          "tooltip": "eveningFlowHint"
         },
         "eveningCloseEnabled": {
           "type": "checkbox",
@@ -1831,17 +1809,8 @@
           "md": 12,
           "lg": 12,
           "xl": 12,
-          "hidden": "data.automationMode !== 'adapter'"
-        },
-        "morningFlowHint": {
-          "type": "staticText",
-          "label": "morningFlowHint",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "hidden": "data.automationMode !== 'adapter'"
+          "hidden": "data.automationMode !== 'adapter'",
+          "tooltip": "morningFlowHint"
         },
         "morningOpenEnabled": {
           "type": "checkbox",
@@ -1898,7 +1867,8 @@
           "md": 12,
           "lg": 12,
           "xl": 12,
-          "hidden": "!data.automationMode || data.automationMode === 'manual'"
+          "hidden": "!data.automationMode || data.automationMode === 'manual'",
+          "tooltip": "precloseHint"
         },
         "precloseHoldEnabled": {
           "type": "checkbox",
@@ -1910,16 +1880,6 @@
           "xl": 4,
           "tooltip": "help_precloseHoldEnabled",
           "hidden": "data.automationMode !== 'omlet'"
-        },
-        "precloseHint": {
-          "type": "staticText",
-          "label": "precloseHint",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12,
-          "hidden": "!data.automationMode || data.automationMode === 'manual'"
         },
         "precloseLightOn": {
           "type": "checkbox",
