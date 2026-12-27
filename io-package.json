@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.10.10",
+    "version": "0.11.0",
     "news": {
+      "0.11.0": {
+        "en": "Admin UX overhaul (guard-aware status, dark mode, responsive cards, accessible details, DE/EN texts, separated model metrics), plus automation modes, external light source, door safety hardening and training setup",
+        "de": "Admin-UX-Überarbeitung (Guard-Status, Dark Mode, responsive Karten, barrierefreie Details, DE/EN-Texte, getrennte Modellwerte) sowie Automatik-Modi, externe Lichtquelle, Tür-Sicherheitshärtung und Trainings-Einrichtung"
+      },
       "0.10.10": {
         "en": "Remove automatic page reload after snapshot fetch; switch tab to refresh image",
         "de": "Automatischen Seiten-Reload nach Bildabruf entfernt; Tab-Wechsel aktualisiert das Bild"
