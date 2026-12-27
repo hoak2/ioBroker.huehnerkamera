@@ -296,8 +296,7 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 |---|---|---|---|---|
 | Öffnungszeit (HH:MM) | `omlet_doortimeopen` | state | Anzeige (`omlet.doortimeopen`) | Geplante Öffnungszeit der Autodoor im Format HH:MM. |
 | Schließzeit (HH:MM) | `omlet_doortimeclose` | state | Anzeige (`omlet.doortimeclose`) | Geplante Schließzeit der Autodoor im Format HH:MM. |
-| Öffnungsmodus | `omlet_doormodeopen` | state | Anzeige (`omlet.doormodeopen`) | Wie die Autodoor öffnet: Manuell = nur auf Befehl, Lichtsensor = ab eingestelltem Lichtwert, Zeitplan = zur Öffnungszeit. |
-| Schließmodus | `omlet_doormodeclose` | state | Anzeige (`omlet.doormodeclose`) | Wie die Autodoor schließt: Manuell = nur auf Befehl, Lichtsensor = ab eingestelltem Lichtwert, Zeitplan = zur Schließzeit. |
+| Öffnungs-/Schließmodus | `omlet_doormode` | state | Anzeige (`omlet.doormode`) | Gemeinsamer Modus für Öffnen und Schließen: Manuell = nur auf Befehl, Lichtsensor = automatisch ab eingestelltem Lichtwert, Zeitplan = zur festen Öffnungs-/Schließzeit. Setzt Öffnungs- und Schließmodus immer zusammen. |
 | Öffnen Lichtwert | `omlet_LightLevelopen` | state | Anzeige (`omlet.LightLevelopen`) | Licht-Schwellwert, ab dem die Autodoor öffnet (Lichtsensor-Modus). |
 | Schließen Lichtwert | `omlet_LightLevelclose` | state | Anzeige (`omlet.LightLevelclose`) | Licht-Schwellwert, ab dem die Autodoor schließt (Lichtsensor-Modus). |
 | Öffnungsverzögerung | `omlet_Delayopen` | state | Anzeige (`omlet.Delayopen`) | Verzögerung in Sekunden nach Öffnungsbedingung, bevor die Tür öffnet. |

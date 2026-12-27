@@ -292,5 +292,6 @@
   "help_lightOnAction": "Turns the Autodoor light on.",
   "help_lightOffAction": "Turns the Autodoor light off.",
   "help_doorStopAction": "Stops any running door movement.",
-  "help_refreshAction": "Immediately requests the current device status from Omlet."
+  "help_refreshAction": "Immediately requests the current device status from Omlet.",
+  "help_omlet_doormode": "Shared mode for opening and closing: Manual = only on command, light sensor = automatically at the configured light level, schedule = at the fixed open/close time. Always sets open and close mode together."
 }

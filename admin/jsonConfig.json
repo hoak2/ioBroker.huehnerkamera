@@ -1072,21 +1072,15 @@
           "setOnEnterKey": true,
           "tooltip": "help_omlet_doortimeclose"
         },
-        "omlet_doormodeopen": {
+        "omlet_doormode": {
           "type": "state",
-          "oid": "omlet.doormodeopen",
+          "oid": "omlet.doormode",
           "control": "select",
           "readOnly": false,
           "label": {
-            "en": "Open mode",
-            "de": "Öffnungsmodus"
+            "en": "Open/close mode",
+            "de": "Öffnungs-/Schließmodus"
           },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_omlet_doormodeopen",
           "options": [
             {
               "label": {
@@ -1109,46 +1103,13 @@
               },
               "value": "time"
             }
-          ]
-        },
-        "omlet_doormodeclose": {
-          "type": "state",
-          "oid": "omlet.doormodeclose",
-          "control": "select",
-          "readOnly": false,
-          "label": {
-            "en": "Close mode",
-            "de": "Schließmodus"
-          },
+          ],
           "xs": 12,
           "sm": 12,
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "tooltip": "help_omlet_doormodeclose",
-          "options": [
-            {
-              "label": {
-                "en": "Manual",
-                "de": "Manuell"
-              },
-              "value": "manual"
-            },
-            {
-              "label": {
-                "en": "Light sensor",
-                "de": "Lichtsensor"
-              },
-              "value": "light"
-            },
-            {
-              "label": {
-                "en": "Schedule",
-                "de": "Zeitplan"
-              },
-              "value": "time"
-            }
-          ]
+          "tooltip": "help_omlet_doormode"
         },
         "omlet_LightLevelopen": {
           "type": "state",
