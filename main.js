@@ -383,6 +383,22 @@ class Huehnerkamera extends utils.Adapter {
     });
   }
 
+  isOwnId(id) {
+    return String(id || '').startsWith(`${this.namespace}.`);
+  }
+
+  async getAnyStateAsync(id) {
+    return this.isOwnId(id) ? this.getStateAsync(id) : this.getForeignStateAsync(id);
+  }
+
+  subscribeAnyState(id) {
+    if (this.isOwnId(id)) {
+      this.subscribeStates(id);
+    } else {
+      this.subscribeForeignStates(id);
+    }
+  }
+
   migratePrefixedConfig() {
     for (const key of Object.keys(this.config || {})) {
       const m = /^(bl_|preclose_|doorRules_)(.+)$/.exec(key);
@@ -398,9 +414,30 @@ class Huehnerkamera extends utils.Adapter {
     }
   }
 
+  migrateDoorStateIds() {
+    if (!this.config.omletEnabled) {
+      return;
+    }
+    const ns = `${this.namespace}.omlet.`;
+    const map = {
+      doorStateId: 'doorstate',
+      doorControlId: 'door',
+      lightControlId: 'light',
+      lightLevelStateId: 'currentlightlevel',
+      precloseCloseTimeStateId: 'doortimeclose'
+    };
+    for (const [key, suffix] of Object.entries(map)) {
+      const cur = String(this.config[key] || '').trim();
+      if (!cur || cur.startsWith('0_userdata.0.omlet.')) {
+        this.config[key] = ns + suffix;
+      }
+    }
+  }
+
   async onReady() {
     this._instanceDir = utils.getAbsoluteInstanceDataDir(this);
     this.migratePrefixedConfig();
+    this.migrateDoorStateIds();
     await this.ensureStates();
     this._omlet = new OmletController(this);
     await this._omlet.ensureMirrorStates().catch(() => {});
@@ -432,15 +469,15 @@ class Huehnerkamera extends utils.Adapter {
     const doorStateId = String(this.config.doorStateId || '').trim();
     if (doorStateId) {
       try {
-        const current = await this.getForeignStateAsync(doorStateId);
+        const current = await this.getAnyStateAsync(doorStateId);
         this._lastDoorState =
           current && current.val !== undefined && current.val !== null ? String(current.val).toLowerCase() : null;
-        this.subscribeForeignStates(doorStateId);
+        this.subscribeAnyState(doorStateId);
         await this.setStateAsync('info.doorState', { val: this._lastDoorState ?? '', ack: true });
         this.log.info(`Überwache Türstatus ${doorStateId} (aktuell: ${this._lastDoorState ?? 'unbekannt'})`);
       } catch (err) {
         this.log.warn(`Türstatus ${doorStateId} konnte nicht gelesen werden: ${err.message}`);
-        this.subscribeForeignStates(doorStateId);
+        this.subscribeAnyState(doorStateId);
       }
     } else {
       this.log.warn('Kein Tür-Datenpunkt konfiguriert – Prüfung nur manuell über control.checkNow möglich');
@@ -1136,7 +1173,7 @@ class Huehnerkamera extends utils.Adapter {
       return;
     }
     this.log.info(`Manuelle Steuerung: ${isDoor ? 'Tür' : 'Licht'} = ${value}`);
-    await this.setForeignStateAsync(targetId, { val: value, ack: false });
+    await this.setControl(targetId, value);
     await this.setStateAsync(stateId, { val: value, ack: true });
   }
 
@@ -1250,7 +1287,11 @@ class Huehnerkamera extends utils.Adapter {
     if (!target) {
       return;
     }
-    await this.setForeignStateAsync(target, { val: value, ack: false });
+    if (this.isOwnId(target)) {
+      await this.setStateAsync(target, { val: value, ack: false });
+    } else {
+      await this.setForeignStateAsync(target, { val: value, ack: false });
+    }
     this.log.debug(`Setze ${target} = ${value}`);
   }
 
@@ -1312,7 +1353,7 @@ class Huehnerkamera extends utils.Adapter {
       return null;
     }
     try {
-      const st = await this.getForeignStateAsync(stateId);
+      const st = await this.getAnyStateAsync(stateId);
       if (st && st.val !== undefined && st.val !== null) {
         return this.parseTime(String(st.val));
       }
@@ -1425,7 +1466,7 @@ class Huehnerkamera extends utils.Adapter {
         const doorStateId = String(this.config.doorStateId || '').trim();
         if (doorStateId) {
           try {
-            const ds = await this.getForeignStateAsync(doorStateId);
+            const ds = await this.getAnyStateAsync(doorStateId);
             if (ds && String(ds.val || '').toLowerCase() === 'closed') {
               this.log.info('Tür wurde während des Holds geschlossen – öffne erneut');
               await this.setControl(doorControlId, true);
@@ -1491,7 +1532,7 @@ class Huehnerkamera extends utils.Adapter {
     const doorStateId = String(this.config.doorStateId || '').trim();
     let doorState = null;
     if (doorStateId) {
-      const st = await this.getForeignStateAsync(doorStateId);
+      const st = await this.getAnyStateAsync(doorStateId);
       if (st && st.val !== undefined && st.val !== null) {
         doorState = String(st.val).toLowerCase();
       }
@@ -1499,7 +1540,7 @@ class Huehnerkamera extends utils.Adapter {
     const lightStateId = String(this.config.lightLevelStateId || '').trim();
     let lightLevel = null;
     if (lightStateId) {
-      const st = await this.getForeignStateAsync(lightStateId);
+      const st = await this.getAnyStateAsync(lightStateId);
       if (st && st.val !== undefined && st.val !== null && Number.isFinite(Number(st.val))) {
         lightLevel = Number(st.val);
         await this.setStateAsync('info.lightLevel', { val: lightLevel, ack: true }).catch(() => {});

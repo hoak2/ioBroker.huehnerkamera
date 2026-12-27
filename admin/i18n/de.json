@@ -1,6 +1,6 @@
 {
-  "tabCamera": "Kamera & Bild",
-  "tabDoor": "Tür & Zählung",
+  "tabCamera": "Kamera",
+  "tabDoor": "Door (Tür)",
   "tabRetry": "Steuerung & Retry",
   "tabOmlet": "Omlet",
   "omletHint": "Integrierter Omlet-Controller (Autodoor + Feeder) als Ersatz für das ioBroker-JavaScript. Behält die States unter 0_userdata.0.omlet.<Gerät> bei. Wenn aktiv, das alte Script deaktivieren (sonst zwei Controller).",
@@ -33,7 +33,7 @@
   "precloseCheckIntervalMin": "Erneut zählen alle X Minuten",
   "tabModel": "Modell & KI",
   "tabBlablador": "Blablador (API)",
-  "tabTelegram": "Benachrichtigungen",
+  "tabTelegram": "Telegram",
   "countingBackend": "Zählmethode",
   "backendLocal": "Lokales ONNX-Modell",
   "backendBlablador": "Blablador VLM-API (alias-code)",
@@ -94,5 +94,10 @@
   "tabControl": "Tür & Steuerung",
   "fetchSnapshot": "Bild jetzt abrufen",
   "showOmletDoor": "Tab „Omlet Tür“ anzeigen",
-  "showOmletFeeder": "Tab „Omlet Feeder“ anzeigen"
+  "showOmletFeeder": "Tab „Omlet Feeder“ anzeigen",
+  "tabConfig": "Konfig",
+  "tabFeeder": "Feeder",
+  "cameraEnabled": "Kamera aktiv (Tab freischalten)",
+  "omletAutodoorEnabled": "Omlet Autodoor aktiv (Tab Door freischalten)",
+  "omletFeederEnabled": "Omlet Feeder aktiv (Tab Feeder freischalten)"
 }

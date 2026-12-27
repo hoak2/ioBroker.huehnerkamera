@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.9.4",
+    "version": "0.10.0",
     "news": {
+      "0.10.0": {
+        "en": "New config layout: first tab unlocks tabs via checkboxes; Omlet states moved into adapter object tree (huehnerkamera.0.omlet.*); door/feeder tabs; inline automations",
+        "de": "Neues Konfig-Layout: erster Tab schaltet Tabs per Haken frei; Omlet-States in den Adapter-Objektbaum verschoben (huehnerkamera.0.omlet.*); Door-/Feeder-Tabs; Automatisierungen inline"
+      },
       "0.9.4": {
         "en": "Conditional tabs: door/feeder and preclose/door-rule tabs appear when their function is enabled",
         "de": "Bedingte Tabs: Tür/Feeder- sowie Preclose-/Türregeln-Tabs erscheinen, wenn die Funktion aktiviert ist"
@@ -112,10 +116,9 @@
     "omletEnabled": false,
     "omletToken": "",
     "omletBaseUrl": "https://x107.omlet.co.uk/api/v1",
-    "omletBaseDp": "0_userdata.0.omlet",
     "omletRefreshSec": 300,
     "doorRulesEnabled": false,
-    "lightLevelStateId": "0_userdata.0.omlet.Lotta_s_autodoor.currentlightlevel",
+    "lightLevelStateId": "huehnerkamera.0.omlet.currentlightlevel",
     "eveningCloseEnabled": true,
     "eveningCloseLightPct": 30,
     "eveningNotBefore": "16:30",
@@ -131,9 +134,9 @@
     "cameraPassword": "",
     "cameraChannel": "101",
     "cameraTimeoutSec": 10,
-    "doorStateId": "0_userdata.0.omlet.Lotta_s_autodoor.doorstate",
-    "doorControlId": "0_userdata.0.omlet.Lotta_s_autodoor.door",
-    "lightControlId": "0_userdata.0.omlet.Lotta_s_autodoor.light",
+    "doorStateId": "huehnerkamera.0.omlet.doorstate",
+    "doorControlId": "huehnerkamera.0.omlet.door",
+    "lightControlId": "huehnerkamera.0.omlet.light",
     "targetCount": 6,
     "checkDelayMin": 3,
     "controlEnabled": false,
@@ -145,7 +148,7 @@
     "retryWindowFrom": "19:00",
     "retryWindowTo": "23:00",
     "precloseHoldEnabled": false,
-    "precloseCloseTimeStateId": "0_userdata.0.omlet.Lotta_s_autodoor.doortimeclose",
+    "precloseCloseTimeStateId": "huehnerkamera.0.omlet.doortimeclose",
     "precloseTime": "",
     "precloseLeadMin": 5,
     "precloseHoldMin": 20,
@@ -179,8 +182,9 @@
     "telegramUser": "Chr",
     "notificationsEnabled": false,
     "notifyOnSuccess": false,
-    "showOmletDoor": true,
-    "showOmletFeeder": false
+    "cameraEnabled": true,
+    "omletAutodoorEnabled": false,
+    "omletFeederEnabled": false
   },
   "encryptedNative": [
     "cameraPassword",
