@@ -290,9 +290,16 @@
   "help_infoLightLevelState": "Current light level in percent (converted from raw value for external source).",
   "help_infoLightLevelRawState": "Raw value of the light source (e.g. lux for an external datapoint).",
   "help_infoPrecloseStatusState": "Closing delay status: idle, checking, holding, released, timeout or error.",
-  "help_infoDoorHistoryState": "Last up to 8 detected open/close events with time and trigger (adapter, rule, hold, retry, manual, Omlet/external).",
+  "help_infoDoorHistoryState": "Last up to 8 detected open/close events with date, time and trigger (adapter, rule, hold, retry, manual, Omlet).",
   "secEveningRule": "Close in the evening",
   "eveningFlowHint": "Sequence: As soon as light ≤ threshold (and “not before” has been reached), the adapter turns the light on, waits the configured minutes and then checks the chickens. If any are missing, the door stays open while counting continues; otherwise it closes. At the latest at the “latest” time the door is closed.",
   "secMorningRule": "Open in the morning",
-  "morningFlowHint": "Sequence: From “earliest” the adapter opens the door as soon as light ≥ threshold. At the latest at the “latest” time it opens the door."
+  "morningFlowHint": "Sequence: From “earliest” the adapter opens the door as soon as light ≥ threshold. At the latest at the “latest” time it opens the door.",
+  "secStatusLive": "Current status",
+  "secStatusLight": "Light level",
+  "secStatusHistory": "Recent open/close times",
+  "help_infoPrecloseStatusTextState": "Human-readable closing delay status (e.g. ready, checking chickens, door held open).",
+  "help_infoLightLevelSummaryState": "Current light level in percent, raw value and source in one line.",
+  "help_infoLastDoorOpenState": "Last known door opening time (from Omlet or event history).",
+  "help_infoLastDoorCloseState": "Last known door closing time (from Omlet or event history)."
 }

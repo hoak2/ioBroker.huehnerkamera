@@ -1614,14 +1614,24 @@
           "lg": 12,
           "xl": 12
         },
+        "_hStatusLive": {
+          "type": "header",
+          "size": 4,
+          "text": "secStatusLive",
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 12,
+          "xl": 12
+        },
         "infoAutomationModeState": {
           "type": "state",
           "oid": "info.automationMode",
           "control": "text",
           "readOnly": true,
           "label": {
-            "en": "Active automation mode",
-            "de": "Aktiver Automatikmodus"
+            "en": "Active mode",
+            "de": "Aktiver Modus"
           },
           "xs": 12,
           "sm": 12,
@@ -1629,6 +1639,22 @@
           "lg": 4,
           "xl": 4,
           "tooltip": "help_infoAutomationModeState"
+        },
+        "infoPrecloseStatusTextState": {
+          "type": "state",
+          "oid": "info.precloseStatusText",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Hold status",
+            "de": "Verzögerungsstatus"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "tooltip": "help_infoPrecloseStatusTextState"
         },
         "infoAutomationNextActionState": {
           "type": "state",
@@ -1641,74 +1667,78 @@
           },
           "xs": 12,
           "sm": 12,
-          "md": 6,
-          "lg": 8,
-          "xl": 8,
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
           "tooltip": "help_infoAutomationNextActionState"
         },
-        "infoLightLevelSourceState": {
-          "type": "state",
-          "oid": "info.lightLevelSource",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Light level source",
-            "de": "Lichtquelle"
-          },
+        "_hStatusLight": {
+          "type": "header",
+          "size": 4,
+          "text": "secStatusLight",
           "xs": 12,
           "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoLightLevelSourceState"
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
-        "infoLightLevelState": {
+        "infoLightLevelSummaryState": {
           "type": "state",
-          "oid": "info.lightLevel",
+          "oid": "info.lightLevelSummary",
           "control": "text",
           "readOnly": true,
           "label": {
-            "en": "Light level (%)",
-            "de": "Lichtwert (%)"
+            "en": "Light level",
+            "de": "Lichtwert"
           },
           "xs": 12,
           "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoLightLevelState"
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "tooltip": "help_infoLightLevelSummaryState"
         },
-        "infoLightLevelRawState": {
-          "type": "state",
-          "oid": "info.lightLevelRaw",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Raw value (e.g. lux)",
-            "de": "Rohwert (z. B. lux)"
-          },
+        "_hStatusHistory": {
+          "type": "header",
+          "size": 4,
+          "text": "secStatusHistory",
           "xs": 12,
           "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoLightLevelRawState"
+          "md": 12,
+          "lg": 12,
+          "xl": 12
         },
-        "infoPrecloseStatusState": {
+        "infoLastDoorOpenState": {
           "type": "state",
-          "oid": "info.precloseStatus",
+          "oid": "info.lastDoorOpen",
           "control": "text",
           "readOnly": true,
           "label": {
-            "en": "Hold status",
-            "de": "Verzögerungsstatus"
+            "en": "Last opened",
+            "de": "Zuletzt geöffnet"
           },
           "xs": 12,
           "sm": 12,
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "tooltip": "help_infoPrecloseStatusState"
+          "tooltip": "help_infoLastDoorOpenState"
+        },
+        "infoLastDoorCloseState": {
+          "type": "state",
+          "oid": "info.lastDoorClose",
+          "control": "text",
+          "readOnly": true,
+          "label": {
+            "en": "Last closed",
+            "de": "Zuletzt geschlossen"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 6,
+          "lg": 4,
+          "xl": 4,
+          "tooltip": "help_infoLastDoorCloseState"
         },
         "infoDoorHistoryState": {
           "type": "state",
@@ -1716,8 +1746,8 @@
           "control": "text",
           "readOnly": true,
           "label": {
-            "en": "Recent open/close times (max. 8)",
-            "de": "Letzte Öffnungs-/Schließzeiten (max. 8)"
+            "en": "Recent events (max. 8)",
+            "de": "Letzte Ereignisse (max. 8)"
           },
           "xs": 12,
           "sm": 12,

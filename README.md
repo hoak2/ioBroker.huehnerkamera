@@ -63,6 +63,10 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 | `info.automationMode` | string | aktiver Automatikmodus (Adapter / Omlet + Sicherung / Nur manuell) |
 | `info.nextAction` | string | nächste geplante oder laufende Aktion |
 | `info.doorHistory` | string | letzte Öffnungs-/Schließereignisse (max. 8) |
+| `info.lastDoorOpen` | string | zuletzt bekannte Öffnungszeit der Tür |
+| `info.lastDoorClose` | string | zuletzt bekannte Schließzeit der Tür |
+| `info.precloseStatusText` | string | Verzögerungsstatus im Klartext |
+| `info.lightLevelSummary` | string | Lichtwert, Rohwert und Quelle in einer Zeile |
 ## Omlet-Controller & eigene Türregeln (optional)
 
 - **Tab „Allgemein → Omlet-Verbindung“:** integrierter Omlet-Controller (Autodoor + Feeder) als Ersatz für das ioBroker-JavaScript. Behält die States unter `0_userdata.0.omlet.<Gerät>`. Token, Base-URL, Basis-DP und Polling-Intervall sind konfigurierbar. Bei Aktivierung das alte Script deaktivieren.
@@ -347,15 +351,27 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 #### Status & nächste Aktion
 
+#### Aktueller Status
+
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
-| Aktiver Automatikmodus | `infoAutomationModeState` | state | Anzeige (`info.automationMode`) | Zeigt den aktuell wirksamen Automatikmodus. |
+| Aktiver Modus | `infoAutomationModeState` | state | Anzeige (`info.automationMode`) | Zeigt den aktuell wirksamen Automatikmodus. |
+| Verzögerungsstatus | `infoPrecloseStatusTextState` | state | Anzeige (`info.precloseStatusText`) | Verständlicher Status der Schließverzögerung (z. B. bereit, prüft Hühner, Tür wird offen gehalten). |
 | Nächste Aktion | `infoAutomationNextActionState` | state | Anzeige (`info.nextAction`) | Zeigt, welche Aktion als Nächstes geplant ist bzw. gerade läuft. |
-| Lichtquelle | `infoLightLevelSourceState` | state | Anzeige (`info.lightLevelSource`) | Zeigt, woher der aktuell verwendete Lichtwert kommt. |
-| Lichtwert (%) | `infoLightLevelState` | state | Anzeige (`info.lightLevel`) | Aktueller Lichtwert in Prozent (bei externer Quelle aus Rohwert umgerechnet). |
-| Rohwert (z. B. lux) | `infoLightLevelRawState` | state | Anzeige (`info.lightLevelRaw`) | Unverarbeiteter Wert der Lichtquelle (bei externem Datenpunkt z. B. Lux). |
-| Verzögerungsstatus | `infoPrecloseStatusState` | state | Anzeige (`info.precloseStatus`) | Status der Schließverzögerung: idle, checking, holding, released, timeout oder error. |
-| Letzte Öffnungs-/Schließzeiten (max. 8) | `infoDoorHistoryState` | state | Anzeige (`info.doorHistory`) | Die letzten bis zu 8 erkannten Öffnungs- und Schließereignisse mit Uhrzeit und Auslöser (Adapter, Regel, Verzögerung, Retry, Manuell, Omlet/Extern). |
+
+#### Lichtwert
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Lichtwert | `infoLightLevelSummaryState` | state | Anzeige (`info.lightLevelSummary`) | Aktueller Lichtwert in Prozent, Rohwert und Quelle in einer Zeile. |
+
+#### Letzte Öffnungs-/Schließzeiten
+
+| Feld | Key | Typ | Standard | Beschreibung |
+|---|---|---|---|---|
+| Zuletzt geöffnet | `infoLastDoorOpenState` | state | Anzeige (`info.lastDoorOpen`) | Zuletzt bekannte Öffnungszeit der Tür (aus Omlet bzw. Ereignisverlauf). |
+| Zuletzt geschlossen | `infoLastDoorCloseState` | state | Anzeige (`info.lastDoorClose`) | Zuletzt bekannte Schließzeit der Tür (aus Omlet bzw. Ereignisverlauf). |
+| Letzte Ereignisse (max. 8) | `infoDoorHistoryState` | state | Anzeige (`info.doorHistory`) | Die letzten bis zu 8 erkannten Öffnungs- und Schließereignisse mit Datum, Uhrzeit und Auslöser (Adapter, Regel, Verzögerung, Retry, Manuell, Omlet). |
 
 #### Retry
 

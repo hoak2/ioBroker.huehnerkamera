@@ -214,6 +214,34 @@ const STATE_DEFINITIONS = {
     read: true,
     write: false
   },
+  'info.lastDoorOpen': {
+    name: 'Zuletzt geöffnet',
+    type: 'string',
+    role: 'text',
+    read: true,
+    write: false
+  },
+  'info.lastDoorClose': {
+    name: 'Zuletzt geschlossen',
+    type: 'string',
+    role: 'text',
+    read: true,
+    write: false
+  },
+  'info.precloseStatusText': {
+    name: 'Verzögerungsstatus (Text)',
+    type: 'string',
+    role: 'text',
+    read: true,
+    write: false
+  },
+  'info.lightLevelSummary': {
+    name: 'Lichtwert (Zusammenfassung)',
+    type: 'string',
+    role: 'text',
+    read: true,
+    write: false
+  },
   'info.omletModesSaved': {
     name: 'Gespeicherte Omlet-Türmodi',
     type: 'string',
@@ -354,6 +382,10 @@ const INITIAL_VALUES = {
   'info.automationMode': '',
   'info.nextAction': '',
   'info.doorHistory': '',
+  'info.lastDoorOpen': '',
+  'info.lastDoorClose': '',
+  'info.precloseStatusText': '',
+  'info.lightLevelSummary': '',
   'info.omletModesSaved': ''
 };
 
@@ -763,6 +795,7 @@ class Huehnerkamera extends utils.Adapter {
       } else {
         await this.restoreOmletDoorModes();
       }
+      await this.seedDoorHistoryFromOmlet();
     }
     this._modelPath = this.resolveModelPath();
     const backend = this.getCountingBackend();
@@ -949,6 +982,78 @@ class Huehnerkamera extends utils.Adapter {
       .join(' | ');
   }
 
+  async seedDoorHistoryFromOmlet() {
+    if (this._doorHistory.length) {
+      return;
+    }
+    try {
+      const open = await this.getStateAsync('omlet.lastopentime').catch(() => null);
+      const close = await this.getStateAsync('omlet.lastclosetime').catch(() => null);
+      const parse = value => {
+        const m = /^(\d{2})\.(\d{2})\.(\d{4}) (\d{2}):(\d{2})/.exec(String(value || ''));
+        if (!m) {
+          return null;
+        }
+        return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]), Number(m[4]), Number(m[5])).toISOString();
+      };
+      const entries = [];
+      if (open && open.val) {
+        const ts = parse(open.val);
+        if (ts) {
+          entries.push({ ts, state: 'open', reason: 'Omlet' });
+        }
+      }
+      if (close && close.val) {
+        const ts = parse(close.val);
+        if (ts) {
+          entries.push({ ts, state: 'closed', reason: 'Omlet' });
+        }
+      }
+      entries.sort((a, b) => new Date(a.ts) - new Date(b.ts));
+      if (entries.length) {
+        this._doorHistory = entries.slice(-8);
+        await fs.promises
+          .writeFile(path.join(this._instanceDir, 'door_history.json'), JSON.stringify(this._doorHistory, null, 2))
+          .catch(() => {});
+        await this.setStateAsync('info.doorHistory', { val: this.formatDoorHistory(), ack: true }).catch(() => {});
+      }
+    } catch (err) {
+      this.log.debug(`Türhistorie konnte nicht aus Omlet übernommen werden: ${err.message}`);
+    }
+  }
+
+  async updateLastDoorTimes() {
+    let openVal = '';
+    let closeVal = '';
+    const open = await this.getStateAsync('omlet.lastopentime').catch(() => null);
+    const close = await this.getStateAsync('omlet.lastclosetime').catch(() => null);
+    if (open && open.val) {
+      openVal = String(open.val).replace(/\s*Uhr$/, '');
+    }
+    if (close && close.val) {
+      closeVal = String(close.val).replace(/\s*Uhr$/, '');
+    }
+    const formatEntry = e => {
+      const d = new Date(e.ts);
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    };
+    if (!openVal) {
+      const lastOpen = [...this._doorHistory].reverse().find(e => e.state === 'open');
+      if (lastOpen) {
+        openVal = formatEntry(lastOpen);
+      }
+    }
+    if (!closeVal) {
+      const lastClose = [...this._doorHistory].reverse().find(e => e.state === 'closed');
+      if (lastClose) {
+        closeVal = formatEntry(lastClose);
+      }
+    }
+    await this.setStateAsync('info.lastDoorOpen', { val: openVal, ack: true }).catch(() => {});
+    await this.setStateAsync('info.lastDoorClose', { val: closeVal, ack: true }).catch(() => {});
+  }
+
   async recordDoorEvent(doorState, reason) {
     this._doorHistory.push({ ts: new Date().toISOString(), state: doorState, reason: reason || '' });
     if (this._doorHistory.length > 8) {
@@ -963,6 +1068,7 @@ class Huehnerkamera extends utils.Adapter {
       // ignore persistence errors
     }
     await this.setStateAsync('info.doorHistory', { val: this.formatDoorHistory(), ack: true }).catch(() => {});
+    await this.updateLastDoorTimes().catch(() => {});
   }
 
   async statusLoop() {
@@ -1052,8 +1158,21 @@ class Huehnerkamera extends utils.Adapter {
     } else {
       nextAction = 'Keine Automatik – Tür nur manuell über Tab „Tür (Autodoor)“ oder control.door';
     }
+    const statusState = await this.getStateAsync('info.precloseStatus').catch(() => null);
+    const statusRaw = statusState && statusState.val ? String(statusState.val) : 'idle';
+    const statusLabels = {
+      idle: 'bereit',
+      checking: 'prüft Hühner',
+      holding: 'Tür wird offen gehalten',
+      released: 'Tür geschlossen / freigegeben',
+      timeout: 'Zeit abgelaufen – Tür geschlossen',
+      error: 'Fehler'
+    };
+    const statusText = statusLabels[statusRaw] || statusRaw;
     await this.setStateAsync('info.automationMode', { val: modeLabel, ack: true }).catch(() => {});
     await this.setStateAsync('info.nextAction', { val: nextAction, ack: true }).catch(() => {});
+    await this.setStateAsync('info.precloseStatusText', { val: statusText, ack: true }).catch(() => {});
+    await this.updateLastDoorTimes().catch(() => {});
   }
 
   async checkCameraConnectionOnStart() {
@@ -1366,7 +1485,7 @@ class Huehnerkamera extends utils.Adapter {
     if (this.isExternalLightSource()) {
       return String(this.config.lightLevelStateId || '').trim();
     }
-    return 'omlet.currentlightlevel';
+    return `${this.namespace}.omlet.currentlightlevel`;
   }
 
   normalizeExternalLightLevel(raw) {
@@ -1385,12 +1504,18 @@ class Huehnerkamera extends utils.Adapter {
       if (state && state.val !== null && state.val !== undefined && Number.isFinite(Number(state.val))) {
         const raw = Number(state.val);
         const lightLevel = external ? this.normalizeExternalLightLevel(raw) : raw;
+        const summary = external
+          ? `${lightLevel} % · Rohwert ${raw} (Max ${Math.max(1, this.num('lightLevelExternalMax', 1000))}) · ${sourceLabel}`
+          : `${lightLevel} % · ${sourceLabel}`;
         await this.setStateAsync('info.lightLevelRaw', { val: raw, ack: true }).catch(() => {});
         await this.setStateAsync('info.lightLevel', { val: lightLevel, ack: true }).catch(() => {});
+        await this.setStateAsync('info.lightLevelSummary', { val: summary, ack: true }).catch(() => {});
         return lightLevel;
       }
+      await this.setStateAsync('info.lightLevelSummary', { val: `kein Wert · ${sourceLabel}`, ack: true }).catch(() => {});
     } catch (err) {
       this.log.debug(`Lichtwert ${lightStateId} nicht lesbar: ${err.message}`);
+      await this.setStateAsync('info.lightLevelSummary', { val: `nicht lesbar · ${sourceLabel}`, ack: true }).catch(() => {});
     }
     return null;
   }
