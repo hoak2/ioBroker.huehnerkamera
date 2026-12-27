@@ -336,6 +336,22 @@
           "lg": 12,
           "xl": 12
         },
+        "infoCountState": {
+          "type": "state",
+          "oid": "info.count",
+          "control": "input",
+          "label": {
+            "en": "Detected count (current image)",
+            "de": "Erkannte Zahl (aktuelles Bild)"
+          },
+          "xs": 12,
+          "sm": 12,
+          "md": 12,
+          "lg": 8,
+          "xl": 8,
+          "tooltip": "help_infoCountState",
+          "readOnly": true
+        },
         "targetCount": {
           "type": "number",
           "label": "targetCount",
@@ -360,22 +376,6 @@
           "lg": 8,
           "xl": 8,
           "tooltip": "help_manualActualCount"
-        },
-        "infoCountState": {
-          "type": "state",
-          "oid": "info.count",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Detected count (current image)",
-            "de": "Erkannte Zahl (aktuelles Bild)"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 8,
-          "xl": 8,
-          "tooltip": "help_infoCountState"
         },
         "checkDelayMin": {
           "type": "number",
@@ -515,22 +515,6 @@
           "lg": 4,
           "xl": 4,
           "tooltip": "help_infoActualAccuracyRateState"
-        },
-        "infoManualEvaluationsState": {
-          "type": "state",
-          "oid": "info.manualEvaluations",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Manual ratings saved",
-            "de": "Manuelle Bewertungen gespeichert"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoManualEvaluationsState"
         }
       },
       "hidden": "!data.cameraEnabled"

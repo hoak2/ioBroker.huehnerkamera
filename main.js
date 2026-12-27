@@ -327,13 +327,6 @@ const STATE_DEFINITIONS = {
     read: true,
     write: false
   },
-  'info.manualEvaluations': {
-    name: 'Manuelle Bewertungen',
-    type: 'number',
-    role: 'value',
-    read: true,
-    write: false
-  },
   'control.doorAutoMode': {
     name: 'Tür-Automatikmodus',
     type: 'string',
@@ -382,7 +375,6 @@ const INITIAL_VALUES = {
   'control.doorAutoMode': 'auto',
   'control.manualCount': 0,
   'info.actualAccuracyRate': 0,
-  'info.manualEvaluations': 0,
   'info.lightLevel': 0,
   'info.lightLevelRaw': 0,
   'info.lightLevelSource': '',
@@ -617,7 +609,6 @@ class Huehnerkamera extends utils.Adapter {
       ? Math.round((relevant.filter(e => e.predictedCount === e.actualCount).length / relevant.length) * 1000) / 10
       : 0;
     await this.setStateAsync('info.actualAccuracyRate', { val: rate, ack: true });
-    await this.setStateAsync('info.manualEvaluations', { val: entries.length, ack: true });
     this.log.info(`Manuelle Bewertung gespeichert: Ist=${actual}, Modell=${predicted === null ? '?' : predicted} (Trefferquote ${rate}%)`);
     if (obj.callback) {
       this.sendTo(
@@ -653,7 +644,6 @@ class Huehnerkamera extends utils.Adapter {
       ? Math.round((relevant.filter(e => e.predictedCount === e.actualCount).length / relevant.length) * 1000) / 10
       : 0;
     await this.setStateAsync('info.actualAccuracyRate', { val: rate, ack: true });
-    await this.setStateAsync('info.manualEvaluations', { val: entries.length, ack: true });
     this.log.info(`Letzte manuelle Bewertung verworfen (Ist=${removed.actualCount}, Modell=${removed.predictedCount})`);
     if (obj.callback) {
       this.sendTo(

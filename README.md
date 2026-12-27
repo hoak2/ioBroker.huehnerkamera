@@ -55,7 +55,6 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 | `info.lightLevel` | number | aktueller Lichtwert für die Türregeln |
 | `control.manualCount` | number | manuell gesetzte Ist-Zahl |
 | `info.actualAccuracyRate` | number | Trefferquote der letzten manuellen Bewertungen (%) |
-| `info.manualEvaluations` | number | Anzahl gespeicherter manueller Bewertungen |
 | `control.doorAutoMode` | string | Tür-Automatikmodus (`auto` / `force_open` / `force_close` / `hold_open`) |
 
 | `info.lightLevelRaw` | number | Rohwert der Lichtquelle (z. B. lux) |
@@ -198,9 +197,9 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
+| Erkannte Zahl (aktuelles Bild) | `infoCountState` | state | Anzeige (`info.count`) | Vom Modell auf dem aktuellen Snapshot erkannte Hühneranzahl (nur lesend). |
 | Sollzahl Hühner | `targetCount` | number | `6` | Wie viele Hühner normalerweise im Stall sein sollen. Weniger erkannte Hühner lösen Alarm/Retry aus. |
 | Ist-Zahl (tatsächlich im Stall) | `manualActualCount` | number | `0` | Tatsächlich im Stall befindliche Anzahl für die manuelle Bewertung der Zählung. |
-| Erkannte Zahl (aktuelles Bild) | `infoCountState` | state | Anzeige (`info.count`) | Vom Modell auf dem aktuellen Snapshot erkannte Hühneranzahl. |
 | Wartezeit nach Türschluss (Minuten) | `checkDelayMin` | number | `3` | Wartezeit nach Türschluss in Minuten, bevor die Zählung startet. |
 
 #### Manuelle Bewertung
@@ -219,7 +218,6 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 | Letzte Prüfung | `infoLastCheckState` | state | Anzeige (`info.lastCheck`) | Zeitstempel der letzten abgeschlossenen Prüfung. |
 | Letzter Fehler | `infoLastErrorState` | state | Anzeige (`info.lastError`) | Letzte Fehlermeldung (z. B. Kamera nicht erreichbar oder Modellfehler). |
 | Trefferquote vs. manuell % | `infoActualAccuracyRateState` | state | Anzeige (`info.actualAccuracyRate`) | Trefferquote der letzten manuellen Bewertungen in Prozent. |
-| Manuelle Bewertungen gespeichert | `infoManualEvaluationsState` | state | Anzeige (`info.manualEvaluations`) | Anzahl gespeicherter manueller Bewertungen. |
 
 ### KI & Modell (`tabModel`)
 
