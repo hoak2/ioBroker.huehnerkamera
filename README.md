@@ -285,10 +285,12 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
-| Tür geöffnet | `omlet_door` | state | Anzeige (`omlet.door`) | Manueller Schalter: Tür öffnen (true) oder schließen (false), sofortige Ausführung über die Omlet-API. |
-| Licht an | `omlet_light` | state | Anzeige (`omlet.light`) | Manueller Schalter: Licht der Autodoor ein-/ausschalten. |
-| Tür stoppen | `omlet_doorstop` | state | Anzeige (`omlet.doorstop`) | Stoppt eine laufende Türbewegung sofort. |
-| Gerät aktualisieren | `omlet_refresh` | state | Anzeige (`omlet.refresh`) | Fragt den aktuellen Gerätestatus bei Omlet sofort ab. |
+| Tür öffnen | `doorOpenAction` | state | Anzeige (`omlet.door`) | Öffnet die Tür sofort über die Omlet-API. |
+| Tür schließen | `doorCloseAction` | state | Anzeige (`omlet.door`) | Schließt die Tür sofort über die Omlet-API. |
+| Licht an | `lightOnAction` | state | Anzeige (`omlet.light`) | Schaltet das Licht der Autodoor ein. |
+| Licht aus | `lightOffAction` | state | Anzeige (`omlet.light`) | Schaltet das Licht der Autodoor aus. |
+| Stopp | `doorStopAction` | state | Anzeige (`omlet.doorstop`) | Stoppt eine laufende Türbewegung. |
+| Aktualisieren | `refreshAction` | state | Anzeige (`omlet.refresh`) | Fragt den aktuellen Gerätestatus sofort bei Omlet ab. |
 
 #### Autodoor-Konfiguration
 
@@ -296,8 +298,8 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 |---|---|---|---|---|
 | Öffnungszeit (HH:MM) | `omlet_doortimeopen` | state | Anzeige (`omlet.doortimeopen`) | Geplante Öffnungszeit der Autodoor im Format HH:MM. |
 | Schließzeit (HH:MM) | `omlet_doortimeclose` | state | Anzeige (`omlet.doortimeclose`) | Geplante Schließzeit der Autodoor im Format HH:MM. |
-| Öffnungsmodus | `omlet_doormodeopen` | state | Anzeige (`omlet.doormodeopen`) | Öffnungsmodus der Autodoor (z. B. Zeitplan oder Lichtsensor). |
-| Schließmodus | `omlet_doormodeclose` | state | Anzeige (`omlet.doormodeclose`) | Schließmodus der Autodoor (z. B. Zeitplan oder Lichtsensor). |
+| Öffnungsmodus | `omlet_doormodeopen` | state | Anzeige (`omlet.doormodeopen`) | Wie die Autodoor öffnet: Manuell = nur auf Befehl, Lichtsensor = ab eingestelltem Lichtwert, Zeitplan = zur Öffnungszeit. |
+| Schließmodus | `omlet_doormodeclose` | state | Anzeige (`omlet.doormodeclose`) | Wie die Autodoor schließt: Manuell = nur auf Befehl, Lichtsensor = ab eingestelltem Lichtwert, Zeitplan = zur Schließzeit. |
 | Öffnen Lichtwert | `omlet_LightLevelopen` | state | Anzeige (`omlet.LightLevelopen`) | Licht-Schwellwert, ab dem die Autodoor öffnet (Lichtsensor-Modus). |
 | Schließen Lichtwert | `omlet_LightLevelclose` | state | Anzeige (`omlet.LightLevelclose`) | Licht-Schwellwert, ab dem die Autodoor schließt (Lichtsensor-Modus). |
 | Öffnungsverzögerung | `omlet_Delayopen` | state | Anzeige (`omlet.Delayopen`) | Verzögerung in Sekunden nach Öffnungsbedingung, bevor die Tür öffnet. |

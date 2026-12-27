@@ -117,7 +117,7 @@
   "secBlablador": "Blablador VLM API ℹ️",
   "secTraining": "Training (local model) ℹ️",
   "secDoorControl": "Autodoor – control ℹ️",
-  "secDoorConfig": "Autodoor – configuration",
+  "secDoorConfig": "Autodoor – configuration ℹ️",
   "secAutomationControl": "Door & counting control",
   "secRetry": "Retry",
   "secDoorRules": "Door rules (light & times) ℹ️",
@@ -192,8 +192,8 @@
   "help_omlet_refresh": "Immediately requests the current device status from Omlet.",
   "help_omlet_doortimeopen": "Scheduled opening time of the Autodoor in HH:MM format.",
   "help_omlet_doortimeclose": "Scheduled closing time of the Autodoor in HH:MM format.",
-  "help_omlet_doormodeopen": "Opening mode of the Autodoor (e.g. schedule or light sensor).",
-  "help_omlet_doormodeclose": "Closing mode of the Autodoor (e.g. schedule or light sensor).",
+  "help_omlet_doormodeopen": "How the Autodoor opens: Manual = only on command, light sensor = at configured light level, schedule = at the opening time.",
+  "help_omlet_doormodeclose": "How the Autodoor closes: Manual = only on command, light sensor = at configured light level, schedule = at the closing time.",
   "help_omlet_LightLevelopen": "Light threshold at which the Autodoor opens (light sensor mode).",
   "help_omlet_LightLevelclose": "Light threshold at which the Autodoor closes (light sensor mode).",
   "help_omlet_Delayopen": "Delay in seconds after the opening condition before the door opens.",
@@ -285,5 +285,12 @@
   "secDataset": "Collect training data",
   "secNotifications": "Notifications ℹ️",
   "help_infoOmletDetailsState": "Hover over “Gerätedetails” to see light level, firmware, uptime, last connection/open/close, power source, device ID and Wi-Fi info.",
-  "help_infoOmletCardState": "Status card of the Omlet Autodoor: device name, power/Wi-Fi/battery, door state, light state, door fault and last door event."
+  "help_infoOmletCardState": "Status card of the Omlet Autodoor: device name, power/Wi-Fi/battery, door state, light state, door fault and last door event.",
+  "doorConfigHint": "Autodoor settings. Open/close mode: Manual = only on command, light sensor = automatically at the configured light level, schedule = at the fixed open/close time.",
+  "help_doorOpenAction": "Opens the door immediately via the Omlet API.",
+  "help_doorCloseAction": "Closes the door immediately via the Omlet API.",
+  "help_lightOnAction": "Turns the Autodoor light on.",
+  "help_lightOffAction": "Turns the Autodoor light off.",
+  "help_doorStopAction": "Stops any running door movement.",
+  "help_refreshAction": "Immediately requests the current device status from Omlet."
 }

@@ -959,71 +959,107 @@
           "xl": 12,
           "tooltip": "doorManualHint"
         },
-        "omlet_door": {
+        "doorOpenAction": {
           "type": "state",
           "oid": "omlet.door",
-          "control": "switch",
+          "control": "button",
           "readOnly": false,
           "label": {
-            "en": "Door open",
-            "de": "Tür geöffnet"
+            "en": "Open door",
+            "de": "Tür öffnen"
           },
           "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_omlet_door"
+          "sm": 6,
+          "md": 4,
+          "lg": 2,
+          "xl": 2,
+          "buttonValue": true,
+          "tooltip": "help_doorOpenAction"
         },
-        "omlet_light": {
+        "doorCloseAction": {
+          "type": "state",
+          "oid": "omlet.door",
+          "control": "button",
+          "readOnly": false,
+          "label": {
+            "en": "Close door",
+            "de": "Tür schließen"
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 2,
+          "xl": 2,
+          "buttonValue": false,
+          "tooltip": "help_doorCloseAction"
+        },
+        "lightOnAction": {
           "type": "state",
           "oid": "omlet.light",
-          "control": "switch",
+          "control": "button",
           "readOnly": false,
           "label": {
             "en": "Light on",
             "de": "Licht an"
           },
           "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_omlet_light"
+          "sm": 6,
+          "md": 4,
+          "lg": 2,
+          "xl": 2,
+          "buttonValue": true,
+          "tooltip": "help_lightOnAction"
         },
-        "omlet_doorstop": {
+        "lightOffAction": {
+          "type": "state",
+          "oid": "omlet.light",
+          "control": "button",
+          "readOnly": false,
+          "label": {
+            "en": "Light off",
+            "de": "Licht aus"
+          },
+          "xs": 12,
+          "sm": 6,
+          "md": 4,
+          "lg": 2,
+          "xl": 2,
+          "buttonValue": false,
+          "tooltip": "help_lightOffAction"
+        },
+        "doorStopAction": {
           "type": "state",
           "oid": "omlet.doorstop",
           "control": "button",
           "readOnly": false,
           "label": {
-            "en": "Stop door",
-            "de": "Tür stoppen"
+            "en": "Stop",
+            "de": "Stopp"
           },
           "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
+          "sm": 6,
+          "md": 4,
+          "lg": 2,
+          "xl": 2,
           "buttonValue": true,
-          "tooltip": "help_omlet_doorstop"
+          "tooltip": "help_doorStopAction"
         },
-        "omlet_refresh": {
+        "refreshAction": {
           "type": "state",
           "oid": "omlet.refresh",
           "control": "button",
           "readOnly": false,
           "label": {
-            "en": "Refresh device",
-            "de": "Gerät aktualisieren"
+            "en": "Refresh",
+            "de": "Aktualisieren"
           },
           "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
+          "sm": 6,
+          "md": 4,
+          "lg": 2,
+          "xl": 2,
           "buttonValue": true,
-          "tooltip": "help_omlet_refresh"
+          "tooltip": "help_refreshAction"
         },
         "_hDoorConfig": {
           "type": "header",
@@ -1033,7 +1069,8 @@
           "sm": 12,
           "md": 12,
           "lg": 12,
-          "xl": 12
+          "xl": 12,
+          "tooltip": "doorConfigHint"
         },
         "omlet_doortimeopen": {
           "type": "state",
@@ -1074,7 +1111,7 @@
         "omlet_doormodeopen": {
           "type": "state",
           "oid": "omlet.doormodeopen",
-          "control": "input",
+          "control": "select",
           "readOnly": false,
           "label": {
             "en": "Open mode",
@@ -1085,14 +1122,35 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "showEnterButton": true,
-          "setOnEnterKey": true,
-          "tooltip": "help_omlet_doormodeopen"
+          "tooltip": "help_omlet_doormodeopen",
+          "options": [
+            {
+              "label": {
+                "en": "Manual",
+                "de": "Manuell"
+              },
+              "value": "manual"
+            },
+            {
+              "label": {
+                "en": "Light sensor",
+                "de": "Lichtsensor"
+              },
+              "value": "light"
+            },
+            {
+              "label": {
+                "en": "Schedule",
+                "de": "Zeitplan"
+              },
+              "value": "time"
+            }
+          ]
         },
         "omlet_doormodeclose": {
           "type": "state",
           "oid": "omlet.doormodeclose",
-          "control": "input",
+          "control": "select",
           "readOnly": false,
           "label": {
             "en": "Close mode",
@@ -1103,9 +1161,30 @@
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "showEnterButton": true,
-          "setOnEnterKey": true,
-          "tooltip": "help_omlet_doormodeclose"
+          "tooltip": "help_omlet_doormodeclose",
+          "options": [
+            {
+              "label": {
+                "en": "Manual",
+                "de": "Manuell"
+              },
+              "value": "manual"
+            },
+            {
+              "label": {
+                "en": "Light sensor",
+                "de": "Lichtsensor"
+              },
+              "value": "light"
+            },
+            {
+              "label": {
+                "en": "Schedule",
+                "de": "Zeitplan"
+              },
+              "value": "time"
+            }
+          ]
         },
         "omlet_LightLevelopen": {
           "type": "state",

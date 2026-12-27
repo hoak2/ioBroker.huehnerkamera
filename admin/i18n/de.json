@@ -117,7 +117,7 @@
   "secBlablador": "Blablador VLM-API ℹ️",
   "secTraining": "Training (lokales Modell) ℹ️",
   "secDoorControl": "Autodoor – Steuerung ℹ️",
-  "secDoorConfig": "Autodoor – Konfiguration",
+  "secDoorConfig": "Autodoor – Konfiguration ℹ️",
   "secAutomationControl": "Tür- & Zählsteuerung",
   "secRetry": "Retry",
   "secDoorRules": "Türregeln (Licht & Zeiten) ℹ️",
@@ -192,8 +192,8 @@
   "help_omlet_refresh": "Fragt den aktuellen Gerätestatus bei Omlet sofort ab.",
   "help_omlet_doortimeopen": "Geplante Öffnungszeit der Autodoor im Format HH:MM.",
   "help_omlet_doortimeclose": "Geplante Schließzeit der Autodoor im Format HH:MM.",
-  "help_omlet_doormodeopen": "Öffnungsmodus der Autodoor (z. B. Zeitplan oder Lichtsensor).",
-  "help_omlet_doormodeclose": "Schließmodus der Autodoor (z. B. Zeitplan oder Lichtsensor).",
+  "help_omlet_doormodeopen": "Wie die Autodoor öffnet: Manuell = nur auf Befehl, Lichtsensor = ab eingestelltem Lichtwert, Zeitplan = zur Öffnungszeit.",
+  "help_omlet_doormodeclose": "Wie die Autodoor schließt: Manuell = nur auf Befehl, Lichtsensor = ab eingestelltem Lichtwert, Zeitplan = zur Schließzeit.",
   "help_omlet_LightLevelopen": "Licht-Schwellwert, ab dem die Autodoor öffnet (Lichtsensor-Modus).",
   "help_omlet_LightLevelclose": "Licht-Schwellwert, ab dem die Autodoor schließt (Lichtsensor-Modus).",
   "help_omlet_Delayopen": "Verzögerung in Sekunden nach Öffnungsbedingung, bevor die Tür öffnet.",
@@ -285,5 +285,12 @@
   "secDataset": "Trainingsdaten sammeln",
   "secNotifications": "Benachrichtigungen ℹ️",
   "help_infoOmletDetailsState": "Fahre mit der Maus über „Gerätedetails“, um Lichtwert, Firmware, Betriebszeit, letzte Verbindung/Öffnung/Schließung, Stromversorgung, Geräte-ID und WLAN-Infos zu sehen.",
-  "help_infoOmletCardState": "Statuskarte der Omlet-Autodoor: Gerätename, Strom/WLAN/Batterie, Türstatus, Lichtstatus, Türfehler und letztes Türereignis."
+  "help_infoOmletCardState": "Statuskarte der Omlet-Autodoor: Gerätename, Strom/WLAN/Batterie, Türstatus, Lichtstatus, Türfehler und letztes Türereignis.",
+  "doorConfigHint": "Einstellungen der Autodoor. Öffnungs-/Schließmodus: Manuell = nur auf Befehl, Lichtsensor = automatisch ab dem eingestellten Lichtwert, Zeitplan = zur festen Öffnungs-/Schließzeit.",
+  "help_doorOpenAction": "Öffnet die Tür sofort über die Omlet-API.",
+  "help_doorCloseAction": "Schließt die Tür sofort über die Omlet-API.",
+  "help_lightOnAction": "Schaltet das Licht der Autodoor ein.",
+  "help_lightOffAction": "Schaltet das Licht der Autodoor aus.",
+  "help_doorStopAction": "Stoppt eine laufende Türbewegung.",
+  "help_refreshAction": "Fragt den aktuellen Gerätestatus sofort bei Omlet ab."
 }
