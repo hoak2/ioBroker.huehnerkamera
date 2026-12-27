@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.10.6",
+    "version": "0.10.7",
     "news": {
+      "0.10.7": {
+        "en": "Allow discarding the last manual rating (fixes wrong 0 rating)",
+        "de": "Letzte manuelle Bewertung verwerfbar (behebt falsche 0-Bewertung)"
+      },
       "0.10.6": {
         "en": "Make manual actual-count field editable (number input with set button)",
         "de": "Ist-Zahl-Feld bearbeitbar gemacht (Zahleneingabe mit Set-Button)"

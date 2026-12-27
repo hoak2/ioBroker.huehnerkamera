@@ -103,5 +103,6 @@
   "trainModelBtn": "Retrain local model now",
   "countSnapshot": "Evaluate current image",
   "manualCount": "Actual count (manual)",
-  "saveActualBtn": "Save actual count & rate"
+  "saveActualBtn": "Save actual count & rate",
+  "discardLastRatingBtn": "Discard last rating"
 }

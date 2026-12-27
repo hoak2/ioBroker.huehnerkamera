@@ -374,6 +374,15 @@ class Huehnerkamera extends utils.Adapter {
       });
       return;
     }
+    if (obj.command === 'discardLastRating') {
+      this.handleDiscardLastRatingMessage(obj).catch(err => {
+        this.log.warn(`Bewertung verwerfen fehlgeschlagen: ${err.message}`);
+        if (obj.callback) {
+          this.sendTo(obj.from, obj.command, { result: `Fehler: ${err.message}` }, obj.callback);
+        }
+      });
+      return;
+    }
     if (obj.command === 'trainModel') {
       if (!String(this.config.trainScript || '').trim()) {
         if (obj.callback) {
@@ -441,6 +450,42 @@ class Huehnerkamera extends utils.Adapter {
         obj.from,
         obj.command,
         { result: `Ist-Zahl ${actual} gespeichert (Modell zählte ${predicted === null ? '?' : predicted}) – Trefferquote ${rate}%` },
+        obj.callback
+      );
+    }
+  }
+
+  async handleDiscardLastRatingMessage(obj) {
+    const evalDir = path.join(this._instanceDir, 'manual_eval');
+    const ratingsPath = path.join(evalDir, 'ratings.jsonl');
+    let lines = [];
+    try {
+      lines = (await fs.promises.readFile(ratingsPath, 'utf8')).trim().split('\n').filter(Boolean);
+    } catch {
+      lines = [];
+    }
+    if (!lines.length) {
+      if (obj.callback) {
+        this.sendTo(obj.from, obj.command, { result: 'Keine Bewertung zum Verwerfen vorhanden' }, obj.callback);
+      }
+      return;
+    }
+    const removed = JSON.parse(lines.pop());
+    await fs.promises.writeFile(ratingsPath, lines.length ? lines.join('\n') + '\n' : '');
+    const entries = lines.slice(-50).map(l => JSON.parse(l));
+    const curModel = this.getModelVersion();
+    const relevant = entries.filter(e => e.modelVersion === curModel && e.predictedCount !== null);
+    const rate = relevant.length
+      ? Math.round((relevant.filter(e => e.predictedCount === e.actualCount).length / relevant.length) * 1000) / 10
+      : 0;
+    await this.setStateAsync('info.actualAccuracyRate', { val: rate, ack: true });
+    await this.setStateAsync('info.manualEvaluations', { val: entries.length, ack: true });
+    this.log.info(`Letzte manuelle Bewertung verworfen (Ist=${removed.actualCount}, Modell=${removed.predictedCount})`);
+    if (obj.callback) {
+      this.sendTo(
+        obj.from,
+        obj.command,
+        { result: `Letzte Bewertung (Ist=${removed.actualCount}) verworfen – Trefferquote ${rate}%` },
         obj.callback
       );
     }
