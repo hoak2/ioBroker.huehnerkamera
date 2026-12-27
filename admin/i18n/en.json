@@ -152,11 +152,6 @@
   "help_modelInputSize": "Square input size of the ONNX model in pixels; must match the trained model resolution.",
   "help_confThreshold": "Minimum confidence (0–1) for a detection to count as a chicken.",
   "help_iouThreshold": "IoU threshold for non-maximum suppression to remove duplicate boxes (0–1).",
-  "help_infoModelLoadedState": "Shows whether the local ONNX model was loaded successfully.",
-  "help_infoModelVersionState": "Version/label of the currently loaded model.",
-  "help_infoRecognitionRateState": "Share of checks where the target count was detected correctly (%).",
-  "help_infoVlmAgreementState": "Agreement of the local count with the Blablador reference (%).",
-  "help_infoEvaluationCountState": "Number of evaluated checks for the current model version.",
   "help_blabladorApiKey": "API key for Blablador (https://token.blablador.fz-juelich.de), stored encrypted.",
   "help_blabladorModel": "Multimodal model alias for Blablador; recommended alias-qwen4-35b (fallback alias-code).",
   "help_blabladorBaseUrl": "Base URL of the Blablador API, default https://api.blablador.fz-juelich.de.",
@@ -194,8 +189,8 @@
   "help_omlet_doortimeclose": "Scheduled closing time of the Autodoor in HH:MM format.",
   "help_omlet_doormodeopen": "How the Autodoor opens: Manual = only on command, light sensor = at configured light level, schedule = at the opening time.",
   "help_omlet_doormodeclose": "How the Autodoor closes: Manual = only on command, light sensor = at configured light level, schedule = at the closing time.",
-  "help_omlet_LightLevelopen": "Light threshold at which the Autodoor opens (light sensor mode).",
-  "help_omlet_LightLevelclose": "Light threshold at which the Autodoor closes (light sensor mode).",
+  "help_omlet_LightLevelopen": "Light threshold in percent at which the Autodoor opens (light sensor mode).",
+  "help_omlet_LightLevelclose": "Light threshold in percent at which the Autodoor closes (light sensor mode).",
   "help_omlet_Delayopen": "Delay in seconds after the opening condition before the door opens.",
   "help_omlet_Delayclose": "Delay in seconds after the closing condition before the door closes.",
   "help_doorStateId": "External or own state providing the door status (open/closed); triggers the check after the door closes.",
@@ -294,5 +289,6 @@
   "help_doorStopAction": "Stops any running door movement.",
   "help_refreshAction": "Immediately requests the current device status from Omlet.",
   "help_omlet_doormode": "Shared mode for opening and closing: Manual = only on command, light sensor = automatically at the configured light level, schedule = at the fixed open/close time. Always sets open and close mode together.",
-  "help_infoDoorConfigNoticeState": "Shows whether the Omlet configuration is currently active or inactive depending on the automation mode."
+  "help_infoDoorConfigNoticeState": "Shows whether the Omlet configuration is currently active or inactive depending on the automation mode.",
+  "help_infoModelStatusState": "Compact model status: loaded, version, recognition rate, Blablador agreement and checks."
 }

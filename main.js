@@ -242,6 +242,13 @@ const STATE_DEFINITIONS = {
     read: true,
     write: false
   },
+  'info.modelStatusHtml': {
+    name: 'Modellstatus (HTML)',
+    type: 'string',
+    role: 'html',
+    read: true,
+    write: false
+  },
   'info.omletDetailsHtml': {
     name: 'Omlet-Gerätedetails (Hover)',
     type: 'string',
@@ -410,6 +417,7 @@ const INITIAL_VALUES = {
   'info.doorHistoryHtml': '',
   'info.omletCardHtml': '',
   'info.doorConfigNoticeHtml': '',
+  'info.modelStatusHtml': '',
   'info.omletDetailsHtml': '',
   'info.lastErrorHtml': '',
   'info.lastDoorOpen': '',
@@ -934,6 +942,35 @@ class Huehnerkamera extends utils.Adapter {
       .replace(/"/g, '&quot;');
   }
 
+  async updateModelStatusHtml() {
+    const get = async id => {
+      const st = await this.getStateAsync(id).catch(() => null);
+      return st && st.val !== undefined && st.val !== null ? st.val : '';
+    };
+    const [loaded, version, rate, vlmRate, evalCount] = await Promise.all([
+      get('info.modelLoaded'),
+      get('info.modelVersion'),
+      get('info.recognitionRate'),
+      get('info.vlmAgreementRate'),
+      get('info.evaluationCount')
+    ]);
+    const isLoaded = loaded === true || String(loaded).toLowerCase() === 'true';
+    const stat = (title, value, color = '') =>
+      '<div style="min-width:150px">' +
+      `<div style="font-size:11px;color:rgba(0,0,0,0.55);line-height:1.3;margin-bottom:2px">${this.htmlEscape(title)}</div>` +
+      `<div style="font-size:15px;font-weight:700;line-height:1.35;${color ? `color:${color};` : ''}">${value}</div>` +
+      '</div>';
+    const html =
+      '<div style="display:flex;flex-wrap:wrap;gap:12px 26px;max-width:900px;background:rgba(0,0,0,0.03);border:1px solid rgba(0,0,0,0.08);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.4">' +
+      stat('Modell geladen', isLoaded ? '✓ Ja' : '✗ Nein', isLoaded ? '#2e7d32' : '#c62828') +
+      stat('Modellversion', this.htmlEscape(String(version || '–'))) +
+      stat('Erkennungsrate (Sollzahl-Treffer)', `${rate === '' ? 0 : rate} %`) +
+      stat('Übereinstimmung mit Blablador-Referenz', `${vlmRate === '' ? 0 : vlmRate} %`) +
+      stat('Prüfungen der Modellversion', String(evalCount === '' ? 0 : evalCount)) +
+      '</div>';
+    await this.setStateAsync('info.modelStatusHtml', { val: html, ack: true }).catch(() => {});
+  }
+
   async updateDoorConfigNoticeHtml() {
     const mode = this.getAutomationMode();
     let html;
@@ -1329,6 +1366,7 @@ class Huehnerkamera extends utils.Adapter {
     await this.setStateAsync('info.doorHistoryHtml', { val: this.formatDoorHistoryHtml(), ack: true }).catch(() => {});
     await this.updateOmletCardHtml().catch(() => {});
     await this.updateDoorConfigNoticeHtml().catch(() => {});
+    await this.updateModelStatusHtml().catch(() => {});
     await this.updateOmletDetailsHtml().catch(() => {});
     await this.updateLastErrorHtml().catch(() => {});
     await this.updateLastDoorTimes().catch(() => {});

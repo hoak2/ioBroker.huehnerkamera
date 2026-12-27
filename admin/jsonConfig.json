@@ -502,87 +502,17 @@
           "lg": 12,
           "xl": 12
         },
-        "infoModelLoadedState": {
+        "infoModelStatusState": {
           "type": "state",
-          "oid": "info.modelLoaded",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Local model loaded",
-            "de": "Lokales Modell geladen"
-          },
+          "oid": "info.modelStatusHtml",
+          "control": "html",
+          "label": "",
           "xs": 12,
           "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "trueText": "✓",
-          "falseText": "✗",
-          "tooltip": "help_infoModelLoadedState"
-        },
-        "infoModelVersionState": {
-          "type": "state",
-          "oid": "info.modelVersion",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Model version",
-            "de": "Modellversion"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoModelVersionState"
-        },
-        "infoRecognitionRateState": {
-          "type": "state",
-          "oid": "info.recognitionRate",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Recognition rate (target hits) %",
-            "de": "Erkennungsrate (Sollzahl-Treffer) %"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoRecognitionRateState"
-        },
-        "infoVlmAgreementState": {
-          "type": "state",
-          "oid": "info.vlmAgreementRate",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Agreement with Blablador reference %",
-            "de": "Übereinstimmung mit Blablador-Referenz %"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoVlmAgreementState"
-        },
-        "infoEvaluationCountState": {
-          "type": "state",
-          "oid": "info.evaluationCount",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Checks for current model",
-            "de": "Prüfungen der Modellversion"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoEvaluationCountState"
+          "md": 12,
+          "lg": 12,
+          "xl": 12,
+          "tooltip": "help_infoModelStatusState"
         },
         "_hBlablador": {
           "type": "header",
@@ -1126,66 +1056,74 @@
         "omlet_LightLevelopen": {
           "type": "state",
           "oid": "omlet.LightLevelopen",
-          "control": "number",
+          "control": "input",
           "readOnly": false,
           "label": {
-            "en": "Open light level",
-            "de": "Öffnen Lichtwert"
+            "en": "Open light level (%)",
+            "de": "Öffnen Lichtwert (%)"
           },
           "xs": 12,
           "sm": 12,
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "tooltip": "help_omlet_LightLevelopen"
+          "tooltip": "help_omlet_LightLevelopen",
+          "showEnterButton": true,
+          "setOnEnterKey": true
         },
         "omlet_LightLevelclose": {
           "type": "state",
           "oid": "omlet.LightLevelclose",
-          "control": "number",
+          "control": "input",
           "readOnly": false,
           "label": {
-            "en": "Close light level",
-            "de": "Schließen Lichtwert"
+            "en": "Close light level (%)",
+            "de": "Schließen Lichtwert (%)"
           },
           "xs": 12,
           "sm": 12,
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "tooltip": "help_omlet_LightLevelclose"
+          "tooltip": "help_omlet_LightLevelclose",
+          "showEnterButton": true,
+          "setOnEnterKey": true
         },
         "omlet_Delayopen": {
           "type": "state",
           "oid": "omlet.Delayopen",
-          "control": "number",
+          "control": "input",
           "readOnly": false,
           "label": {
-            "en": "Open delay",
-            "de": "Öffnungsverzögerung"
+            "en": "Open delay (seconds)",
+            "de": "Öffnungsverzögerung (Sekunden)"
           },
           "xs": 12,
           "sm": 12,
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "tooltip": "help_omlet_Delayopen"
+          "tooltip": "help_omlet_Delayopen",
+          "showEnterButton": true,
+          "setOnEnterKey": true
         },
         "omlet_Delayclose": {
           "type": "state",
           "oid": "omlet.Delayclose",
-          "control": "number",
+          "control": "input",
           "readOnly": false,
           "label": {
-            "en": "Close delay",
-            "de": "Schließverzögerung"
+            "en": "Close delay (seconds)",
+            "de": "Schließverzögerung (Sekunden)"
           },
           "xs": 12,
           "sm": 12,
           "md": 6,
           "lg": 4,
           "xl": 4,
-          "tooltip": "help_omlet_Delayclose"
+          "tooltip": "help_omlet_Delayclose",
+          "showEnterButton": true,
+          "setOnEnterKey": true
         }
       },
       "hidden": "!data.omletEnabled || !data.omletAutodoorEnabled"

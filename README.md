@@ -68,6 +68,7 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 | `info.omletDetailsHtml` | string | kompakte Hover-Anzeige der Omlet-Gerätedetails |
 | `info.lastErrorHtml` | string | Fehleranzeige im Kamera-Tab (HTML) |
 | `info.omletCardHtml` | string | Omlet-Autodoor-Statuskarte (HTML) |
+| `info.modelStatusHtml` | string | kompakte Modellstatus-Anzeige (HTML) |
 ## Omlet-Controller & eigene Türregeln (optional)
 
 - **Tab „Allgemein → Omlet-Verbindung“:** integrierter Omlet-Controller (Autodoor + Feeder) als Ersatz für das ioBroker-JavaScript. Behält die States unter `0_userdata.0.omlet.<Gerät>`. Token, Base-URL, Basis-DP und Polling-Intervall sind konfigurierbar. Bei Aktivierung das alte Script deaktivieren.
@@ -227,11 +228,7 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 
 | Feld | Key | Typ | Standard | Beschreibung |
 |---|---|---|---|---|
-| Lokales Modell geladen | `infoModelLoadedState` | state | Anzeige (`info.modelLoaded`) | Gibt an, ob das lokale ONNX-Modell erfolgreich geladen wurde. |
-| Modellversion | `infoModelVersionState` | state | Anzeige (`info.modelVersion`) | Version/Bezeichnung des aktuell geladenen Modells. |
-| Erkennungsrate (Sollzahl-Treffer) % | `infoRecognitionRateState` | state | Anzeige (`info.recognitionRate`) | Anteil der Prüfungen, bei denen die Sollzahl korrekt erkannt wurde (%). |
-| Übereinstimmung mit Blablador-Referenz % | `infoVlmAgreementState` | state | Anzeige (`info.vlmAgreementRate`) | Übereinstimmung der lokalen Zählung mit der Blablador-Referenz (%). |
-| Prüfungen der Modellversion | `infoEvaluationCountState` | state | Anzeige (`info.evaluationCount`) | Anzahl ausgewerteter Prüfungen für die aktuelle Modellversion. |
+| Modellstatus (kompakt) | `infoModelStatusState` | state | Anzeige (`info.modelStatusHtml`) | Kompakte Modellstatus-Anzeige: geladen, Version, Erkennungsrate, Blablador-Übereinstimmung und Prüfungen. |
 
 #### Blablador VLM-API
 
@@ -298,10 +295,10 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 | Öffnungszeit (HH:MM) | `omlet_doortimeopen` | state | Anzeige (`omlet.doortimeopen`) | Geplante Öffnungszeit der Autodoor im Format HH:MM. |
 | Schließzeit (HH:MM) | `omlet_doortimeclose` | state | Anzeige (`omlet.doortimeclose`) | Geplante Schließzeit der Autodoor im Format HH:MM. |
 | Öffnungs-/Schließmodus | `omlet_doormode` | state | Anzeige (`omlet.doormode`) | Gemeinsamer Modus für Öffnen und Schließen: Manuell = nur auf Befehl, Lichtsensor = automatisch ab eingestelltem Lichtwert, Zeitplan = zur festen Öffnungs-/Schließzeit. Setzt Öffnungs- und Schließmodus immer zusammen. |
-| Öffnen Lichtwert | `omlet_LightLevelopen` | state | Anzeige (`omlet.LightLevelopen`) | Licht-Schwellwert, ab dem die Autodoor öffnet (Lichtsensor-Modus). |
-| Schließen Lichtwert | `omlet_LightLevelclose` | state | Anzeige (`omlet.LightLevelclose`) | Licht-Schwellwert, ab dem die Autodoor schließt (Lichtsensor-Modus). |
-| Öffnungsverzögerung | `omlet_Delayopen` | state | Anzeige (`omlet.Delayopen`) | Verzögerung in Sekunden nach Öffnungsbedingung, bevor die Tür öffnet. |
-| Schließverzögerung | `omlet_Delayclose` | state | Anzeige (`omlet.Delayclose`) | Verzögerung in Sekunden nach Schließbedingung, bevor die Tür schließt. |
+| Öffnen Lichtwert (%) | `omlet_LightLevelopen` | state | Anzeige (`omlet.LightLevelopen`) | Licht-Schwellwert in Prozent, ab dem die Autodoor öffnet (Lichtsensor-Modus). |
+| Schließen Lichtwert (%) | `omlet_LightLevelclose` | state | Anzeige (`omlet.LightLevelclose`) | Licht-Schwellwert in Prozent, ab dem die Autodoor schließt (Lichtsensor-Modus). |
+| Öffnungsverzögerung (Sekunden) | `omlet_Delayopen` | state | Anzeige (`omlet.Delayopen`) | Verzögerung in Sekunden nach Öffnungsbedingung, bevor die Tür öffnet. |
+| Schließverzögerung (Sekunden) | `omlet_Delayclose` | state | Anzeige (`omlet.Delayclose`) | Verzögerung in Sekunden nach Schließbedingung, bevor die Tür schließt. |
 
 ### Automatisierung (`tabAutomation`)
 

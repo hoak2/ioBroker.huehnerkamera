@@ -152,11 +152,6 @@
   "help_modelInputSize": "Quadratische Eingabegröße des ONNX-Modells in Pixeln; muss zur trainierten Modellauflösung passen.",
   "help_confThreshold": "Mindest-Confidence (0–1), ab der eine Erkennung als Huhn zählt.",
   "help_iouThreshold": "IoU-Schwelle für Non-Maximum-Suppression zur Entfernung doppelter Boxen (0–1).",
-  "help_infoModelLoadedState": "Gibt an, ob das lokale ONNX-Modell erfolgreich geladen wurde.",
-  "help_infoModelVersionState": "Version/Bezeichnung des aktuell geladenen Modells.",
-  "help_infoRecognitionRateState": "Anteil der Prüfungen, bei denen die Sollzahl korrekt erkannt wurde (%).",
-  "help_infoVlmAgreementState": "Übereinstimmung der lokalen Zählung mit der Blablador-Referenz (%).",
-  "help_infoEvaluationCountState": "Anzahl ausgewerteter Prüfungen für die aktuelle Modellversion.",
   "help_blabladorApiKey": "API-Key für Blablador (https://token.blablador.fz-juelich.de), verschlüsselt gespeichert.",
   "help_blabladorModel": "Multimodaler Modell-Alias für Blablador; empfohlen alias-qwen4-35b (Fallback alias-code).",
   "help_blabladorBaseUrl": "Basis-URL der Blablador-API, standardmäßig https://api.blablador.fz-juelich.de.",
@@ -194,8 +189,8 @@
   "help_omlet_doortimeclose": "Geplante Schließzeit der Autodoor im Format HH:MM.",
   "help_omlet_doormodeopen": "Wie die Autodoor öffnet: Manuell = nur auf Befehl, Lichtsensor = ab eingestelltem Lichtwert, Zeitplan = zur Öffnungszeit.",
   "help_omlet_doormodeclose": "Wie die Autodoor schließt: Manuell = nur auf Befehl, Lichtsensor = ab eingestelltem Lichtwert, Zeitplan = zur Schließzeit.",
-  "help_omlet_LightLevelopen": "Licht-Schwellwert, ab dem die Autodoor öffnet (Lichtsensor-Modus).",
-  "help_omlet_LightLevelclose": "Licht-Schwellwert, ab dem die Autodoor schließt (Lichtsensor-Modus).",
+  "help_omlet_LightLevelopen": "Licht-Schwellwert in Prozent, ab dem die Autodoor öffnet (Lichtsensor-Modus).",
+  "help_omlet_LightLevelclose": "Licht-Schwellwert in Prozent, ab dem die Autodoor schließt (Lichtsensor-Modus).",
   "help_omlet_Delayopen": "Verzögerung in Sekunden nach Öffnungsbedingung, bevor die Tür öffnet.",
   "help_omlet_Delayclose": "Verzögerung in Sekunden nach Schließbedingung, bevor die Tür schließt.",
   "help_doorStateId": "Fremder oder eigener State, der den Türstatus (open/closed) liefert; löst die Prüfung nach Türschluss aus.",
@@ -294,5 +289,6 @@
   "help_doorStopAction": "Stoppt eine laufende Türbewegung.",
   "help_refreshAction": "Fragt den aktuellen Gerätestatus sofort bei Omlet ab.",
   "help_omlet_doormode": "Gemeinsamer Modus für Öffnen und Schließen: Manuell = nur auf Befehl, Lichtsensor = automatisch ab eingestelltem Lichtwert, Zeitplan = zur festen Öffnungs-/Schließzeit. Setzt Öffnungs- und Schließmodus immer zusammen.",
-  "help_infoDoorConfigNoticeState": "Zeigt je nach Automatik-Modus an, ob die Omlet-Konfiguration aktuell aktiv oder inaktiv ist."
+  "help_infoDoorConfigNoticeState": "Zeigt je nach Automatik-Modus an, ob die Omlet-Konfiguration aktuell aktiv oder inaktiv ist.",
+  "help_infoModelStatusState": "Kompakte Modellstatus-Anzeige: geladen, Version, Erkennungsrate, Blablador-Übereinstimmung und Prüfungen."
 }
