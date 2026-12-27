@@ -21,7 +21,7 @@ test('door safety guards are present', () => {
 
 test('critical lifecycle methods exist', () => {
   for (const name of [
-    'performCheck', 'evaluateJpeg', 'callBlablador', 'handleFetchSnapshotMessage', 'handleCountSnapshotMessage', 'handleSaveActualCountMessage', 'runCycle', 'runPrecloseHold', 'checkDoorRules',
+    'performCheck', 'evaluateJpeg', 'callBlablador', 'handleFetchSnapshotMessage', 'handleCountSnapshotMessage', 'runCycle', 'runPrecloseHold', 'checkDoorRules',
     'isManualDoorClose', 'isExternalLightSource', 'getLightLevelStateId', 'normalizeExternalLightLevel', 'readLightLevel',
     'resolveAutomationMode', 'persistAutomationMode', 'getAutomationMode', 'ensureAdapterDoorModes', 'restoreOmletDoorModes', 'loadDoorHistory',
     'formatDoorHistory', 'seedDoorHistoryFromOmlet', 'updateLastDoorTimes', 'todayKey', 'markManualClosedToday', 'clearManualClosedToday', 'isNightLockActive', 'recordDoorEvent', 'statusLoop', 'updateCountDisplay', 'updateAutomationStatus', 'runTraining', 'resolveTrainingScript', 'trainingPreconditions', 'getTrainingPython', 'setupTrainingDependencies',

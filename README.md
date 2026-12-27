@@ -53,8 +53,6 @@ ioBroker-Adapter zur Überwachung einer Kamera im Hühnerstall (Annke/Hikvision-
 | `info.countingBackend` | string | aktive Zählmethode (`local` / `blablador`) |
 | `info.precloseStatus` | string | Status der Türschließ-Verzögerung (`idle` / …) |
 | `info.lightLevel` | number | aktueller Lichtwert für die Türregeln |
-| `control.manualCount` | number | manuell gesetzte Ist-Zahl |
-| `info.actualAccuracyRate` | number | Trefferquote der letzten manuellen Bewertungen (%) |
 | `control.doorAutoMode` | string | Tür-Automatikmodus (`auto` / `force_open` / `force_close` / `hold_open`) |
 
 | `info.lightLevelRaw` | number | Rohwert der Lichtquelle (z. B. lux) |
@@ -199,15 +197,7 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 |---|---|---|---|---|
 | Erkannte Zahl (aktuelles Bild) | `infoCountState` | state | Anzeige (`info.countHtml`) | Vom Modell auf dem aktuellen Snapshot erkannte Hühneranzahl – grün und fett bei Erreichen der Sollzahl, sonst rot und fett. |
 | Sollzahl Hühner | `targetCount` | number | `6` | Wie viele Hühner normalerweise im Stall sein sollen. Weniger erkannte Hühner lösen Alarm/Retry aus. |
-| Ist-Zahl (tatsächlich im Stall) | `manualActualCount` | number | `0` | Tatsächlich im Stall befindliche Anzahl für die manuelle Bewertung der Zählung. |
 | Wartezeit nach Türschluss (Minuten) | `checkDelayMin` | number | `3` | Wartezeit nach Türschluss in Minuten, bevor die Zählung startet. |
-
-#### Manuelle Bewertung
-
-| Feld | Key | Typ | Standard | Beschreibung |
-|---|---|---|---|---|
-| Ist-Zahl speichern & bewerten | `saveActualBtn` | sendTo | Button (`saveActualCount`) | Speichert die Ist-Zahl samt aktuellem Snapshot und gleicht sie mit der Modell-Vorhersage ab. |
-| Letzte Bewertung verwerfen | `discardLastRatingBtn` | sendTo | Button (`discardLastRating`) | Entfernt die zuletzt gespeicherte manuelle Bewertung (z. B. bei Fehleingabe). |
 
 #### Status (nur lesend)
 
@@ -217,7 +207,6 @@ Im ioBroker-Admin unter **Instanzen → huehnerkamera.0 → Konfiguration**. Jed
 | Alle Hühner im Stall | `infoAllInsideState` | state | Anzeige (`info.allInside`) | Zeigt an, ob die Sollzahl erreicht wurde und alle Hühner als im Stall gelten. |
 | Letzte Prüfung | `infoLastCheckState` | state | Anzeige (`info.lastCheck`) | Zeitstempel der letzten abgeschlossenen Prüfung. |
 | Letzter Fehler | `infoLastErrorState` | state | Anzeige (`info.lastError`) | Letzte Fehlermeldung (z. B. Kamera nicht erreichbar oder Modellfehler). |
-| Trefferquote vs. manuell % | `infoActualAccuracyRateState` | state | Anzeige (`info.actualAccuracyRate`) | Trefferquote der letzten manuellen Bewertungen in Prozent. |
 
 ### KI & Modell (`tabModel`)
 

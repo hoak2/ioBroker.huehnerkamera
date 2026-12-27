@@ -319,21 +319,6 @@ const STATE_DEFINITIONS = {
     read: true,
     write: true
   },
-  'control.manualCount': {
-    name: 'Ist-Zahl (manuelle Bewertung)',
-    type: 'number',
-    role: 'value',
-    read: true,
-    write: true
-  },
-  'info.actualAccuracyRate': {
-    name: 'Trefferquote vs. manuell (%)',
-    type: 'number',
-    role: 'value',
-    unit: '%',
-    read: true,
-    write: false
-  },
   'control.doorAutoMode': {
     name: 'Tür-Automatikmodus',
     type: 'string',
@@ -381,8 +366,6 @@ const INITIAL_VALUES = {
   'control.door': false,
   'control.light': false,
   'control.doorAutoMode': 'auto',
-  'control.manualCount': 0,
-  'info.actualAccuracyRate': 0,
   'info.lightLevel': 0,
   'info.lightLevelRaw': 0,
   'info.lightLevelSource': '',
@@ -482,24 +465,6 @@ class Huehnerkamera extends utils.Adapter {
       });
       return;
     }
-    if (obj.command === 'saveActualCount') {
-      this.handleSaveActualCountMessage(obj).catch(err => {
-        this.log.warn(`Manuelle Bewertung fehlgeschlagen: ${err.message}`);
-        if (obj.callback) {
-          this.sendTo(obj.from, obj.command, { result: `Fehler: ${err.message}` }, obj.callback);
-        }
-      });
-      return;
-    }
-    if (obj.command === 'discardLastRating') {
-      this.handleDiscardLastRatingMessage(obj).catch(err => {
-        this.log.warn(`Bewertung verwerfen fehlgeschlagen: ${err.message}`);
-        if (obj.callback) {
-          this.sendTo(obj.from, obj.command, { result: `Fehler: ${err.message}` }, obj.callback);
-        }
-      });
-      return;
-    }
     if (obj.command === 'installTrainingDeps') {
       const pre = this.trainingPreconditions();
       if (pre) {
@@ -556,110 +521,6 @@ class Huehnerkamera extends utils.Adapter {
       if (obj.callback) {
         this.sendTo(obj.from, obj.command, { result: 'Training gestartet – Details im Log' }, obj.callback);
       }
-    }
-  }
-
-  async handleSaveActualCountMessage(obj) {
-    let msg = obj.message;
-    if (typeof msg === 'string') {
-      try {
-        msg = JSON.parse(msg);
-      } catch {
-        msg = {};
-      }
-    }
-    let actual = msg && msg.count !== undefined ? Number(msg.count) : NaN;
-    if (!Number.isFinite(actual)) {
-      const manualState = await this.getStateAsync('control.manualCount');
-      actual = manualState ? Number(manualState.val) : NaN;
-    }
-    if (!Number.isInteger(actual) || actual < 0) {
-      if (obj.callback) {
-        this.sendTo(obj.from, obj.command, { result: 'Bitte zuerst eine gültige Ist-Zahl eintragen' }, obj.callback);
-      }
-      return;
-    }
-    const snapshotPath = path.join(this._instanceDir, 'snapshot.jpg');
-    if (!fs.existsSync(snapshotPath)) {
-      if (obj.callback) {
-        this.sendTo(obj.from, obj.command, { result: 'Kein Bild vorhanden – bitte zuerst ein Bild abrufen' }, obj.callback);
-      }
-      return;
-    }
-    const predState = await this.getStateAsync('info.count');
-    const predicted = predState && Number.isFinite(Number(predState.val)) ? Number(predState.val) : null;
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const evalDir = path.join(this._instanceDir, 'manual_eval');
-    await fs.promises.mkdir(evalDir, { recursive: true });
-    const imgName = `manual_${stamp}.jpg`;
-    await fs.promises.copyFile(snapshotPath, path.join(evalDir, imgName));
-    const record = {
-      ts: new Date().toISOString(),
-      image: imgName,
-      actualCount: actual,
-      predictedCount: predicted,
-      modelVersion: this.getModelVersion(),
-      backend: this.getCountingBackend()
-    };
-    await fs.promises.appendFile(path.join(evalDir, 'ratings.jsonl'), JSON.stringify(record) + '\n');
-    await this.setStateAsync('control.manualCount', { val: actual, ack: true }).catch(() => {});
-    // rolling accuracy vs manual evaluations
-    let entries = [];
-    try {
-      const raw = await fs.promises.readFile(path.join(evalDir, 'ratings.jsonl'), 'utf8');
-      entries = raw.trim().split('\n').filter(Boolean).map(l => JSON.parse(l)).slice(-50);
-    } catch {
-      entries = [record];
-    }
-    const curModel = this.getModelVersion();
-    const relevant = entries.filter(e => e.modelVersion === curModel && e.predictedCount !== null);
-    const rate = relevant.length
-      ? Math.round((relevant.filter(e => e.predictedCount === e.actualCount).length / relevant.length) * 1000) / 10
-      : 0;
-    await this.setStateAsync('info.actualAccuracyRate', { val: rate, ack: true });
-    this.log.info(`Manuelle Bewertung gespeichert: Ist=${actual}, Modell=${predicted === null ? '?' : predicted} (Trefferquote ${rate}%)`);
-    if (obj.callback) {
-      this.sendTo(
-        obj.from,
-        obj.command,
-        { result: `Ist-Zahl ${actual} gespeichert (Modell zählte ${predicted === null ? '?' : predicted}) – Trefferquote ${rate}%` },
-        obj.callback
-      );
-    }
-  }
-
-  async handleDiscardLastRatingMessage(obj) {
-    const evalDir = path.join(this._instanceDir, 'manual_eval');
-    const ratingsPath = path.join(evalDir, 'ratings.jsonl');
-    let lines = [];
-    try {
-      lines = (await fs.promises.readFile(ratingsPath, 'utf8')).trim().split('\n').filter(Boolean);
-    } catch {
-      lines = [];
-    }
-    if (!lines.length) {
-      if (obj.callback) {
-        this.sendTo(obj.from, obj.command, { result: 'Keine Bewertung zum Verwerfen vorhanden' }, obj.callback);
-      }
-      return;
-    }
-    const removed = JSON.parse(lines.pop());
-    await fs.promises.writeFile(ratingsPath, lines.length ? lines.join('\n') + '\n' : '');
-    const entries = lines.slice(-50).map(l => JSON.parse(l));
-    const curModel = this.getModelVersion();
-    const relevant = entries.filter(e => e.modelVersion === curModel && e.predictedCount !== null);
-    const rate = relevant.length
-      ? Math.round((relevant.filter(e => e.predictedCount === e.actualCount).length / relevant.length) * 1000) / 10
-      : 0;
-    await this.setStateAsync('info.actualAccuracyRate', { val: rate, ack: true });
-    this.log.info(`Letzte manuelle Bewertung verworfen (Ist=${removed.actualCount}, Modell=${removed.predictedCount})`);
-    if (obj.callback) {
-      this.sendTo(
-        obj.from,
-        obj.command,
-        { result: `Letzte Bewertung (Ist=${removed.actualCount}) verworfen – Trefferquote ${rate}%` },
-        obj.callback
-      );
     }
   }
 

@@ -362,20 +362,6 @@
           "tooltip": "help_targetCount",
           "newLine": true
         },
-        "manualActualCount": {
-          "type": "number",
-          "label": "manualCount",
-          "min": 0,
-          "max": 100,
-          "step": 1,
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_manualActualCount",
-          "newLine": true
-        },
         "checkDelayMin": {
           "type": "number",
           "label": "checkDelayMin",
@@ -388,41 +374,6 @@
           "xl": 4,
           "tooltip": "help_checkDelayMin",
           "newLine": true
-        },
-        "_hManualRating": {
-          "type": "header",
-          "size": 5,
-          "text": "secManualRating",
-          "xs": 12,
-          "sm": 12,
-          "md": 12,
-          "lg": 12,
-          "xl": 12
-        },
-        "saveActualBtn": {
-          "type": "sendTo",
-          "command": "saveActualCount",
-          "label": "saveActualBtn",
-          "variant": "contained",
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "jsonData": "{\"count\": \"${data.manualActualCount}\"}",
-          "tooltip": "help_saveActualBtn"
-        },
-        "discardLastRatingBtn": {
-          "type": "sendTo",
-          "command": "discardLastRating",
-          "label": "discardLastRatingBtn",
-          "variant": "outlined",
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_discardLastRatingBtn"
         },
         "_hStatus": {
           "type": "header",
@@ -507,22 +458,6 @@
           "lg": 4,
           "xl": 4,
           "tooltip": "help_infoLastErrorState"
-        },
-        "infoActualAccuracyRateState": {
-          "type": "state",
-          "oid": "info.actualAccuracyRate",
-          "control": "text",
-          "readOnly": true,
-          "label": {
-            "en": "Accuracy vs. manual ratings %",
-            "de": "Trefferquote vs. manuell %"
-          },
-          "xs": 12,
-          "sm": 12,
-          "md": 6,
-          "lg": 4,
-          "xl": 4,
-          "tooltip": "help_infoActualAccuracyRateState"
         }
       },
       "hidden": "!data.cameraEnabled"

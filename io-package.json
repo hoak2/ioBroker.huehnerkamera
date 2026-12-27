@@ -227,8 +227,7 @@
     "notifyOnSuccess": false,
     "cameraEnabled": true,
     "omletAutodoorEnabled": false,
-    "omletFeederEnabled": false,
-    "manualActualCount": 0
+    "omletFeederEnabled": false
   },
   "encryptedNative": [
     "cameraPassword",
