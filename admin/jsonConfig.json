@@ -227,7 +227,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "reloadBrowser": true
         },
         "fetchSnapshotBtn": {
           "type": "sendTo",
@@ -239,7 +240,8 @@
           "sm": 12,
           "md": 6,
           "lg": 4,
-          "xl": 4
+          "xl": 4,
+          "reloadBrowser": true
         },
         "headCounting": {
           "type": "staticText",

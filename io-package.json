@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.10.8",
+    "version": "0.10.9",
     "news": {
+      "0.10.9": {
+        "en": "Reload config page after fetching a new snapshot so the image refreshes immediately",
+        "de": "Konfig-Seite nach Bildabruf neu laden, damit das Bild sofort aktualisiert wird"
+      },
       "0.10.8": {
         "en": "Manual actual count is now an editable config number field in Camera tab",
         "de": "Ist-Zahl ist jetzt ein editierbares Zahlenfeld in der Konfig-Oberfläche im Kamera-Tab"
