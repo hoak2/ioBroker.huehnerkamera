@@ -478,5 +478,6 @@
   "uiErrCameraNoJpeg": "Camera response is not a JPEG image",
   "uiErrUnexpectedDims": "Unexpected model output dimensions: {dims}",
   "uiErrTooFewChannels": "Model output has too few channels: {channels}",
-  "uiErrOnnxMissing": "onnxruntime-node is not installed (optional dependency). Run \"npm install onnxruntime-node\" in the adapter directory or reinstall the adapter. ({message})"
+  "uiErrOnnxMissing": "onnxruntime-node is not installed (optional dependency). Run \"npm install onnxruntime-node\" in the adapter directory or reinstall the adapter. ({message})",
+  "uiInvalidBooleanValue": "Invalid boolean value for {field}: {value}"
 }

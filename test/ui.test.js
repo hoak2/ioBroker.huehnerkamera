@@ -31,6 +31,9 @@ class FakeAdapter extends EventEmitter {
     this.writes[key] = state.val;
     this.states[key] = state.val;
   }
+  setState(id, state) {
+    return this.setStateAsync(id, state);
+  }
 }
 
 const originalLoad = Module._load;
@@ -107,7 +110,8 @@ test('jsonConfig static texts and visible counting fields are complete', () => {
   }
   const door = config.items.tabDoor.items;
   for (const key of ['omlet_doortimeopen', 'omlet_doortimeclose']) {
-    assert.strictEqual(door[key].placeholder, 'HH:MM');
+    assert.strictEqual(door[key].placeholder, undefined, 'admin jsonConfig rejects placeholder on state items');
+    assert.match(JSON.stringify(door[key].label), /HH:MM/);
   }
   for (const key of ['omlet_LightLevelopen', 'omlet_LightLevelclose']) {
     assert.strictEqual(door[key].control, 'number');
@@ -194,6 +198,34 @@ test('unknown Omlet values stay unknown and details use accessible disclosure', 
   assert.match(details, /<summary>Device details<\/summary>/);
   assert.match(details, /No device details available/);
   assert.doesNotMatch(details, /title="/);
+});
+
+test('door intermediate states do not count as a close and reopening aborts a manual-close cycle', async () => {
+  const adapter = makeAdapter('de', {
+    automationMode: 'adapter',
+    doorStateId: 'huehnerkamera.0.omlet.doorstate'
+  }, { 'info.manualClosedDay': '' });
+  const cycles = [];
+  adapter.recordDoorEvent = async () => {};
+  adapter.updateAutomationStatus = async () => {};
+  adapter.isManualDoorClose = async () => true;
+  adapter.runCycle = async (...args) => { cycles.push(args); };
+  adapter._lastDoorState = 'closed';
+
+  await adapter.onStateChange('huehnerkamera.0.omlet.doorstate', { val: 'closepending', ack: true });
+  await adapter.onStateChange('huehnerkamera.0.omlet.doorstate', { val: 'stopping', ack: true });
+  await adapter.onStateChange('huehnerkamera.0.omlet.doorstate', { val: 'closed', ack: true });
+  assert.strictEqual(adapter._lastDoorState, 'closed');
+  assert.strictEqual(cycles.length, 0, 'closed after intermediate states must not start a check cycle');
+  assert.strictEqual(adapter._manualClosedDay, '');
+
+  adapter._cycleToken = {};
+  adapter._cycleManualClose = true;
+  adapter._lastDoorState = 'closed';
+  await adapter.onStateChange('huehnerkamera.0.omlet.doorstate', { val: 'open', ack: true });
+  assert.strictEqual(adapter._lastDoorState, 'open');
+  assert.strictEqual(adapter._cycleToken, null);
+  assert.strictEqual(adapter.writes['info.status'], 'idle');
 });
 
 test('manual-close guard overrides green readiness in the automation badge', async () => {

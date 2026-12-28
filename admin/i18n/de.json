@@ -478,5 +478,6 @@
   "uiErrCameraNoJpeg": "Kameraantwort ist kein JPEG-Bild",
   "uiErrUnexpectedDims": "Unerwartete Modell-Ausgabedimensionen: {dims}",
   "uiErrTooFewChannels": "Modell-Ausgabe hat zu wenige Kanäle: {channels}",
-  "uiErrOnnxMissing": "onnxruntime-node ist nicht installiert (optionale Abhängigkeit). Bitte im Adapterverzeichnis \"npm install onnxruntime-node\" ausführen oder den Adapter neu installieren. ({message})"
+  "uiErrOnnxMissing": "onnxruntime-node ist nicht installiert (optionale Abhängigkeit). Bitte im Adapterverzeichnis \"npm install onnxruntime-node\" ausführen oder den Adapter neu installieren. ({message})",
+  "uiInvalidBooleanValue": "Ungültiger Schaltwert für {field}: {value}"
 }

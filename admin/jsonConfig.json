@@ -1102,8 +1102,7 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omlet_doortimeopen",
-          "placeholder": "HH:MM"
+          "tooltip": "help_omlet_doortimeopen"
         },
         "omlet_doortimeclose": {
           "type": "state",
@@ -1121,8 +1120,7 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omlet_doortimeclose",
-          "placeholder": "HH:MM"
+          "tooltip": "help_omlet_doortimeclose"
         },
         "omlet_doormode": {
           "type": "state",
@@ -1884,8 +1882,7 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_opentime1",
-          "placeholder": "HH:MM"
+          "tooltip": "help_omletFeeder_opentime1"
         },
         "omletFeeder_closetime1": {
           "type": "state",
@@ -1903,8 +1900,7 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_closetime1",
-          "placeholder": "HH:MM"
+          "tooltip": "help_omletFeeder_closetime1"
         },
         "omletFeeder_opentime2": {
           "type": "state",
@@ -1922,8 +1918,7 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_opentime2",
-          "placeholder": "HH:MM"
+          "tooltip": "help_omletFeeder_opentime2"
         },
         "omletFeeder_closetime2": {
           "type": "state",
@@ -1941,8 +1936,7 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_closetime2",
-          "placeholder": "HH:MM"
+          "tooltip": "help_omletFeeder_closetime2"
         },
         "omletFeeder_opentime3": {
           "type": "state",
@@ -1960,8 +1954,7 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_opentime3",
-          "placeholder": "HH:MM"
+          "tooltip": "help_omletFeeder_opentime3"
         },
         "omletFeeder_closetime3": {
           "type": "state",
@@ -1979,8 +1972,7 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_closetime3",
-          "placeholder": "HH:MM"
+          "tooltip": "help_omletFeeder_closetime3"
         },
         "omletFeeder_opentime4": {
           "type": "state",
@@ -1998,8 +1990,7 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_opentime4",
-          "placeholder": "HH:MM"
+          "tooltip": "help_omletFeeder_opentime4"
         },
         "omletFeeder_closetime4": {
           "type": "state",
@@ -2017,8 +2008,7 @@
           "xl": 4,
           "showEnterButton": true,
           "setOnEnterKey": true,
-          "tooltip": "help_omletFeeder_closetime4",
-          "placeholder": "HH:MM"
+          "tooltip": "help_omletFeeder_closetime4"
         },
         "omletFeeder_openlightlevel": {
           "type": "state",

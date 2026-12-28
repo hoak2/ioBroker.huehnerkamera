@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.11.0",
+    "version": "0.11.1",
     "news": {
+      "0.11.1": {
+        "en": "Fix Omlet mirror switch writes (door/light/stop/refresh) and ignore intermediate door states so manual opening no longer triggers a false manual-close cycle; remove unsupported placeholder from admin jsonConfig",
+        "de": "Omlet-Spiegel-Schreibwerte (Tür/Licht/Stopp/Aktualisieren) korrigiert und Zwischenzustände der Tür ignoriert, damit manuelles Öffnen keinen falschen Manuell-geschlossen-Zyklus mehr auslöst; nicht unterstütztes placeholder aus admin jsonConfig entfernt"
+      },
       "0.11.0": {
         "en": "Admin UX overhaul (guard-aware status, dark mode, responsive cards, accessible details, DE/EN texts, separated model metrics), plus automation modes, external light source, door safety hardening and training setup",
         "de": "Admin-UX-Überarbeitung (Guard-Status, Dark Mode, responsive Karten, barrierefreie Details, DE/EN-Texte, getrennte Modellwerte) sowie Automatik-Modi, externe Lichtquelle, Tür-Sicherheitshärtung und Trainings-Einrichtung"

@@ -45,6 +45,16 @@ test('door times and modes are validated', () => {
   assert.strictEqual(validateOmletValue('autodoor', 'doormodeopen', 'invalid').ok, false);
 });
 
+test('boolean door, light, stop and refresh values keep their truthiness', () => {
+  for (const suffix of ['door', 'light', 'doorstop', 'refresh']) {
+    assert.deepStrictEqual(validateOmletValue('autodoor', suffix, true), { ok: true, value: true });
+    assert.deepStrictEqual(validateOmletValue('autodoor', suffix, false), { ok: true, value: false });
+    assert.deepStrictEqual(validateOmletValue('autodoor', suffix, 'true'), { ok: true, value: true });
+    assert.deepStrictEqual(validateOmletValue('autodoor', suffix, 'false'), { ok: true, value: false });
+    assert.strictEqual(validateOmletValue('autodoor', suffix, 'vielleicht').ok, false);
+  }
+});
+
 test('door light levels and delays enforce numeric ranges', () => {
   assert.deepStrictEqual(validateOmletValue('autodoor', 'LightLevelopen', '42'), { ok: true, value: 42 });
   assert.strictEqual(validateOmletValue('autodoor', 'LightLevelopen', '').ok, false);
@@ -80,4 +90,17 @@ test('valid mirror writes are forwarded to the device base', async () => {
   assert.strictEqual(fixture.states['0_userdata.0.omlet.Lotta.doortimeopen'], '07:15');
   assert.ok(fixture.writes.some(write => write.id === '0_userdata.0.omlet.Lotta.doortimeopen' && write.val === '07:15'));
   assert.strictEqual(fixture.states['huehnerkamera.0.omlet.doortimeopen'], '07:15');
+});
+
+test('door mirror writes forward the actual boolean value instead of undefined', async () => {
+  const fixture = makeController();
+  fixture.states['0_userdata.0.omlet.Lotta.door'] = false;
+  await fixture.controller.forwardMirrorWrite('huehnerkamera.0.omlet.door', { val: true, ack: false });
+  assert.strictEqual(fixture.states['0_userdata.0.omlet.Lotta.door'], true);
+  assert.ok(fixture.writes.some(write => write.id === '0_userdata.0.omlet.Lotta.door' && write.val === true && write.ack === false));
+  assert.strictEqual(fixture.states['huehnerkamera.0.omlet.door'], true);
+
+  await fixture.controller.forwardMirrorWrite('huehnerkamera.0.omlet.door', { val: false, ack: false });
+  assert.strictEqual(fixture.states['0_userdata.0.omlet.Lotta.door'], false);
+  assert.ok(fixture.writes.some(write => write.id === '0_userdata.0.omlet.Lotta.door' && write.val === false && write.ack === false));
 });

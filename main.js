@@ -468,6 +468,7 @@ class Huehnerkamera extends utils.Adapter {
     this._precloseHolding = false;
     this._manualClosedDuringHold = false;
     this._manualClosedDuringCycle = false;
+    this._cycleManualClose = false;
     this._lastDoorCommandAt = 0;
     this._lastDoorCommandVal = null;
     this._lastDoorCommandReason = '';
@@ -1910,9 +1911,13 @@ class Huehnerkamera extends utils.Adapter {
     if (doorStateId && id === doorStateId) {
       const val = String(state.val ?? '').toLowerCase();
       const prev = this._lastDoorState;
-      this._lastDoorState = val;
+      const isStableState = val === 'open' || val === 'closed';
       this.setState('info.doorState', { val, ack: true }).catch(() => {});
-      if ((val === 'open' || val === 'closed') && val !== prev) {
+      if (isStableState) {
+        // Zwischenzustände wie closepending/openpending/stopping nicht als Türwechsel werten.
+        this._lastDoorState = val;
+      }
+      if (isStableState && val !== prev) {
         let reason = 'Omlet/Extern';
         const expectedAdapterClose =
           val === 'closed' && this._expectedCloseUntil && Date.now() <= this._expectedCloseUntil;
@@ -1941,6 +1946,13 @@ class Huehnerkamera extends utils.Adapter {
           this.markManualClosedToday();
         } else if (val === 'open') {
           this.clearManualClosedToday();
+          if (this._cycleToken && this._cycleManualClose) {
+            this._cycleToken = null;
+            this._cycleManualClose = false;
+            this._manualClosedDuringCycle = false;
+            this.log.info('Tür wurde während des Prüfzyklus wieder geöffnet – Prüfzyklus abgebrochen');
+            this.setStatus('idle').catch(() => {});
+          }
         }
         this.recordDoorEvent(val, reason).catch(() => {});
         this.updateAutomationStatus().catch(() => {});
@@ -2109,6 +2121,7 @@ class Huehnerkamera extends utils.Adapter {
     }
     const token = {};
     this._cycleToken = token;
+    this._cycleManualClose = !!opts.manualClose;
     this._manualClosedDuringCycle = false;
     const aborted = () => this._cycleToken !== token || this._shuttingDown;
 
@@ -2147,6 +2160,19 @@ class Huehnerkamera extends utils.Adapter {
       await this.setStateAsync('info.allInside', { val: false, ack: true });
 
       if (opts.manualClose) {
+        const doorStateId = String(this.config.doorStateId || '').trim();
+        const doorState = doorStateId
+          ? await this.getAnyStateAsync(doorStateId).catch(() => null)
+          : null;
+        const currentDoorState =
+          doorState && doorState.val !== undefined && doorState.val !== null
+            ? String(doorState.val).toLowerCase()
+            : '';
+        if (currentDoorState && currentDoorState !== 'closed') {
+          this.log.info(`Prüfzyklus abgebrochen: Tür ist wieder ${currentDoorState}`);
+          await this.setStatus('idle');
+          return;
+        }
         await this.finishFailed(
           this.t('uiErrManualClosedStay', { count: check.count, target }),
           check
@@ -2281,6 +2307,7 @@ class Huehnerkamera extends utils.Adapter {
     } finally {
       if (this._cycleToken === token) {
         this._cycleToken = null;
+        this._cycleManualClose = false;
       }
     }
   }
