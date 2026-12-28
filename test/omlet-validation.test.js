@@ -122,6 +122,36 @@ test('door commands are skipped while pending or when already in target state', 
   assert.deepStrictEqual(posts, ['/device/device-1/action/open']);
 });
 
+test('light commands are skipped while pending or when already in target state', async () => {
+  const fixture = makeController();
+  const posts = [];
+  let lightState = 'onpending';
+  fixture.controller.apiGet = async () => ({
+    deviceId: 'device-1',
+    name: "Lotta's autodoor",
+    state: { door: { state: 'closed' }, light: { state: lightState } },
+    actions: [
+      { actionName: 'on', url: '/device/device-1/action/on' },
+      { actionName: 'off', url: '/device/device-1/action/off' }
+    ]
+  });
+  fixture.controller.apiPost = async url => { posts.push(url); };
+
+  assert.strictEqual(await fixture.controller.doDeviceAction('device-1', 'on'), false);
+  assert.deepStrictEqual(posts, []);
+
+  lightState = 'off';
+  assert.strictEqual(await fixture.controller.doDeviceAction('device-1', 'off'), true);
+  assert.deepStrictEqual(posts, []);
+
+  assert.strictEqual(await fixture.controller.doDeviceAction('device-1', 'on'), true);
+  assert.deepStrictEqual(posts, ['/device/device-1/action/on']);
+
+  lightState = 'on';
+  assert.strictEqual(await fixture.controller.doDeviceAction('device-1', 'on'), true);
+  assert.deepStrictEqual(posts, ['/device/device-1/action/on']);
+});
+
 test('door mirror writes forward the actual boolean value instead of undefined', async () => {
   const fixture = makeController();
   fixture.states['0_userdata.0.omlet.Lotta.door'] = false;
