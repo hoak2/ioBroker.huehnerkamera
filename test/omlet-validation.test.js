@@ -92,6 +92,36 @@ test('valid mirror writes are forwarded to the device base', async () => {
   assert.strictEqual(fixture.states['huehnerkamera.0.omlet.doortimeopen'], '07:15');
 });
 
+test('door commands are skipped while pending or when already in target state', async () => {
+  const fixture = makeController();
+  const posts = [];
+  let doorState = 'closepending';
+  fixture.controller.apiGet = async () => ({
+    deviceId: 'device-1',
+    name: "Lotta's autodoor",
+    state: { door: { state: doorState } },
+    actions: [
+      { actionName: 'open', url: '/device/device-1/action/open' },
+      { actionName: 'close', url: '/device/device-1/action/close' }
+    ]
+  });
+  fixture.controller.apiPost = async url => { posts.push(url); };
+
+  assert.strictEqual(await fixture.controller.doDeviceAction('device-1', 'open'), false);
+  assert.deepStrictEqual(posts, []);
+
+  doorState = 'closed';
+  assert.strictEqual(await fixture.controller.doDeviceAction('device-1', 'close'), true);
+  assert.deepStrictEqual(posts, []);
+
+  assert.strictEqual(await fixture.controller.doDeviceAction('device-1', 'open'), true);
+  assert.deepStrictEqual(posts, ['/device/device-1/action/open']);
+
+  doorState = 'open';
+  assert.strictEqual(await fixture.controller.doDeviceAction('device-1', 'open'), true);
+  assert.deepStrictEqual(posts, ['/device/device-1/action/open']);
+});
+
 test('door mirror writes forward the actual boolean value instead of undefined', async () => {
   const fixture = makeController();
   fixture.states['0_userdata.0.omlet.Lotta.door'] = false;
