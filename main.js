@@ -2270,6 +2270,17 @@ class Huehnerkamera extends utils.Adapter {
         if (aborted()) {
           return;
         }
+        const closed = await this.waitForDoorClosed({ requireLightOff: true });
+        if (aborted()) {
+          return;
+        }
+        if (!closed.ok) {
+          await this.finishFailed(
+            this.t('uiErrDoorNotClosed', { state: closed.doorState || '?' }),
+            check
+          );
+          return;
+        }
 
         check = await this.performCheck();
         if (aborted()) {
@@ -2312,7 +2323,7 @@ class Huehnerkamera extends utils.Adapter {
     }
   }
 
-  async performCheck() {
+  async fetchCameraSnapshot() {
     const host = String(this.config.cameraHost || '').trim();
     if (!host) {
       return { ok: false, error: this.t('uiToastNoCamera'), snapshotPath: '' };
@@ -2330,19 +2341,7 @@ class Huehnerkamera extends utils.Adapter {
       const snapshotPath = await this.saveSnapshot(jpeg);
       await this.setStateAsync('info.connection', { val: true, ack: true });
       await this.setStateAsync('info.lastSnapshot', { val: snapshotPath, ack: true });
-
-      let vlmCount = null;
-      if (this.config.collectSnapshots) {
-        try {
-          const trainingInfo = await this.saveTrainingSnapshot(jpeg);
-          if (trainingInfo && trainingInfo.vlmCount !== null && trainingInfo.vlmCount !== undefined) {
-            vlmCount = trainingInfo.vlmCount;
-          }
-        } catch (err) {
-          this.log.warn(`Trainingsbild konnte nicht gespeichert werden: ${err.message}`);
-        }
-      }
-      return await this.evaluateJpeg(jpeg, { snapshotPath, vlmCount });
+      return { ok: true, jpeg, snapshotPath };
     } catch (err) {
       const message = err && err.message ? err.message : String(err);
       this.log.error(`Snapshot/Prüfung fehlgeschlagen: ${message}`);
@@ -2350,6 +2349,73 @@ class Huehnerkamera extends utils.Adapter {
       await this.setStateAsync('info.lastError', { val: message, ack: true }).catch(() => {});
       return { ok: false, error: this.t('uiSnapshotCheckError', { message }), snapshotPath: '' };
     }
+  }
+
+  async performCheck() {
+    const snapshot = await this.fetchCameraSnapshot();
+    if (!snapshot.ok) {
+      return { ok: false, error: snapshot.error, snapshotPath: '' };
+    }
+    const { jpeg, snapshotPath } = snapshot;
+
+    let vlmCount = null;
+    if (this.config.collectSnapshots) {
+      try {
+        const trainingInfo = await this.saveTrainingSnapshot(jpeg);
+        if (trainingInfo && trainingInfo.vlmCount !== null && trainingInfo.vlmCount !== undefined) {
+          vlmCount = trainingInfo.vlmCount;
+        }
+      } catch (err) {
+        this.log.warn(`Trainingsbild konnte nicht gespeichert werden: ${err.message}`);
+      }
+    }
+    return await this.evaluateJpeg(jpeg, { snapshotPath, vlmCount });
+  }
+
+  /**
+   * Wait until the configured door state reports "closed" (and optionally the
+   * light reports off) before sending a success notification or taking a photo.
+   */
+  async waitForDoorClosed({ timeoutMs = 120000, requireLightOff = false } = {}) {
+    const doorStateId = String(this.config.doorStateId || '').trim();
+    const lightControlId = String(this.config.lightControlId || '').trim();
+    const deadline = Date.now() + Math.max(0, timeoutMs);
+    let doorState = '';
+    let lightOff = true;
+    while (!this._shuttingDown) {
+      if (doorStateId) {
+        const ds = await this.getAnyStateAsync(doorStateId).catch(() => null);
+        doorState = ds && ds.val !== null && ds.val !== undefined ? String(ds.val).toLowerCase() : '';
+      }
+      lightOff = true;
+      if (requireLightOff && lightControlId) {
+        const ls = await this.getAnyStateAsync(lightControlId).catch(() => null);
+        const raw = ls ? ls.val : undefined;
+        if (raw !== undefined && raw !== null && raw !== '') {
+          const text = String(raw).trim().toLowerCase();
+          lightOff = raw === false || raw === 0 || text === 'off' || text === 'false' || text === '0';
+        }
+      }
+      const doorClosed = !doorStateId || doorState === 'closed';
+      if (doorClosed && lightOff) {
+        return { ok: true, doorState, lightOff };
+      }
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) {
+        break;
+      }
+      await this.sleep(Math.min(2000, remaining));
+    }
+    return { ok: false, doorState, lightOff };
+  }
+
+  async refreshSnapshotAfterClose() {
+    const snapshot = await this.fetchCameraSnapshot();
+    if (!snapshot.ok) {
+      this.log.warn(`Bild nach Türschluss konnte nicht abgerufen werden: ${snapshot.error}`);
+      return '';
+    }
+    return snapshot.snapshotPath;
   }
 
   async evaluateJpeg(jpeg, { snapshotPath = '', vlmCount = null } = {}) {
@@ -3068,8 +3134,21 @@ class Huehnerkamera extends utils.Adapter {
           if (lightOn) {
             await this.setControl(this.config.lightControlId, false);
           }
+          const closed = await this.waitForDoorClosed({ requireLightOff: lightOn });
+          if (this._shuttingDown) {
+            return false;
+          }
+          if (!closed.ok) {
+            await this.setStateAsync('info.precloseStatus', { val: 'error', ack: true });
+            await this.finishFailed(
+              this.t('uiErrDoorNotClosed', { state: closed.doorState || '?' }),
+              check
+            );
+            return true;
+          }
+          const snapshotPath = await this.refreshSnapshotAfterClose();
           this.log.info(`Alle ${target} Hühner im Stall – Tür geschlossen, Licht aus`);
-          this.sendTelegram(`🐔 Alle ${target} Hühner sind im Stall – Tür geschlossen, Licht aus.`, check && check.snapshotPath ? check.snapshotPath : '');
+          this.sendTelegram(`🐔 Alle ${target} Hühner sind im Stall – Tür geschlossen, Licht aus.`, snapshotPath);
           await this.setStateAsync('info.precloseStatus', { val: 'released', ack: true });
           await this.setStatus('done');
           return true;
@@ -3185,13 +3264,38 @@ class Huehnerkamera extends utils.Adapter {
       this._precloseHolding = false;
       this._doorOpenedByAdapter = false;
       if (success) {
+        const closed = await this.waitForDoorClosed({ requireLightOff: lightOn });
+        if (this._shuttingDown) {
+          return false;
+        }
+        if (!closed.ok) {
+          await this.setStateAsync('info.precloseStatus', { val: 'error', ack: true });
+          await this.finishFailed(
+            this.t('uiErrDoorNotClosed', { state: closed.doorState || '?' }),
+            check
+          );
+          return true;
+        }
+        const snapshotPath = await this.refreshSnapshotAfterClose();
         const successMsg = `Alle ${target} Hühner sind im Stall – Tür geschlossen, Licht aus`;
         this.log.info(successMsg);
-        this.sendTelegram(`🐔 ${successMsg}`, check && check.snapshotPath ? check.snapshotPath : '');
+        this.sendTelegram(`🐔 ${successMsg}`, snapshotPath);
         await this.setStateAsync('info.precloseStatus', { val: 'released', ack: true });
         await this.setStatus('done');
         return true;
       }
+      const closed = await this.waitForDoorClosed({ requireLightOff: lightOn });
+      if (this._shuttingDown) {
+        return false;
+      }
+      if (!closed.ok) {
+        const snapshotPath = await this.refreshSnapshotAfterClose();
+        const message = this.t('uiErrDoorNotClosed', { state: closed.doorState || '?' });
+        await this.setStateAsync('info.precloseStatus', { val: 'error', ack: true });
+        await this.finishFailed(message, { ...(check || {}), snapshotPath });
+        return true;
+      }
+      const snapshotPath = await this.refreshSnapshotAfterClose();
       const message = this.t('uiErrHoldTimeout', {
         reason,
         hold: Math.round(holdMin),
@@ -3200,7 +3304,7 @@ class Huehnerkamera extends utils.Adapter {
       });
       this.log.warn(message);
       await this.setStateAsync('info.precloseStatus', { val: 'timeout', ack: true });
-      await this.finishFailed(message, check);
+      await this.finishFailed(message, { ...(check || {}), snapshotPath });
       return true;
     } finally {
       if (restoreModes && this._omlet && this._omlet.enabled) {

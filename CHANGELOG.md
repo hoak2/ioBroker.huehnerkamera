@@ -4,6 +4,14 @@ Alle nennenswerten Änderungen an `ioBroker.huehnerkamera`.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.11.4] – 2026-12-29
+
+### Behoben
+
+- Erfolgsmeldungen mit „Tür geschlossen, Licht aus“ (Türregel/Licht-Preclose und Verzögerungsphase) werden erst gesendet, nachdem der konfigurierte Türstatus tatsächlich `closed` meldet und das Licht aus ist. Schlägt die Schließung fehl, wird keine falsche Erfolgsmeldung, sondern eine Fehlermeldung mit aktuellem Türstatus gesendet.
+- Für diese Meldungen wird nach dem Schließen ein neues Kamerabild aufgenommen und angehängt, statt des zuvor während der Verzögerung aufgenommenen Bildes mit offener Tür und Licht an.
+- Auch die Hold-Timeout-Meldung wartet auf den tatsächlichen Türschluss und nutzt das frische Bild; nach einem Schließ-Retry wird ebenfalls die geschlossene Tür abgewartet, bevor neu gezählt und benachrichtigt wird.
+
 ## [0.11.3] – 2026-12-28
 
 ### Behoben

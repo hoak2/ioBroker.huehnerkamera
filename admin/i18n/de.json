@@ -464,6 +464,7 @@
   "uiErrAutoOpenBlocked": "Nur {count} von {target} Hühnern im Stall – automatisches Öffnen blockiert (Nachtruhe/manuell geschlossen)",
   "uiErrNoDoorControl": "Kein Tür-Steuer-Datenpunkt konfiguriert",
   "uiErrAfterRetries": "Nach {max} Versuch(en) nur {count} von {target} Hühnern im Stall",
+  "uiErrDoorNotClosed": "Tür wurde nicht geschlossen (Status: {state}) – Erfolgsmeldung nicht gesendet",
   "uiErrNightLockOnly": "Nachtruhe aktiv – nur {count} von {target} Hühnern im Stall, Tür bleibt geschlossen",
   "uiErrHoldTimeout": "{reason}: um {hold} min verzögert, aber nur {count} von {target} Hühnern erkannt – Tür jetzt geschlossen",
   "uiReasonDoorClosedCount": "Tür geschlossen ({count} von {target} Hühnern erkannt)",

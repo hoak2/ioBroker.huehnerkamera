@@ -21,7 +21,7 @@ test('door safety guards are present', () => {
 
 test('critical lifecycle methods exist', () => {
   for (const name of [
-    'performCheck', 'evaluateJpeg', 'callBlablador', 'handleFetchSnapshotMessage', 'handleCountSnapshotMessage', 'runCycle', 'runPrecloseHold', 'checkDoorRules',
+    'performCheck', 'fetchCameraSnapshot', 'waitForDoorClosed', 'refreshSnapshotAfterClose', 'evaluateJpeg', 'callBlablador', 'handleFetchSnapshotMessage', 'handleCountSnapshotMessage', 'runCycle', 'runPrecloseHold', 'checkDoorRules',
     'isManualDoorClose', 'isExternalLightSource', 'getLightLevelStateId', 'normalizeExternalLightLevel', 'readLightLevel',
     'resolveAutomationMode', 'persistAutomationMode', 'getAutomationMode', 'ensureAdapterDoorModes', 'restoreOmletDoorModes', 'loadDoorHistory',
     'formatDoorHistory', 'formatDoorHistoryHtml', 'htmlEscape', 'updateOmletCardHtml', 'updateDoorConfigNoticeHtml', 'updateModelStatusHtml', 'updateAutomationCardHtml', 'updateOmletDetailsHtml', 'updateLastErrorHtml', 'seedDoorHistoryFromOmlet', 'updateLastDoorTimes', 'todayKey', 'markManualClosedToday', 'clearManualClosedToday', 'isNightLockActive', 'recordDoorEvent', 'statusLoop', 'updateCountDisplay', 'updateAutomationStatus', 'runTraining', 'resolveTrainingScript', 'trainingPreconditions', 'getTrainingPython', 'setupTrainingDependencies',
@@ -29,4 +29,10 @@ test('critical lifecycle methods exist', () => {
   ]) {
     assert.match(src, new RegExp(`^\\s+(async\\s+)?${name}\\s*\\(`, 'm'), `${name} must be defined`);
   }
+});
+
+test('success messages wait for a closed door and take a fresh snapshot afterwards', () => {
+  const waitAndSnapshot = /waitForDoorClosed\([^)]*\)[\s\S]*?refreshSnapshotAfterClose\(\)[\s\S]*?sendTelegram\(/g;
+  assert.ok((src.match(waitAndSnapshot) || []).length >= 2, 'success paths must verify door closed and refresh snapshot before notifying');
+  assert.doesNotMatch(src, /Tür geschlossen, Licht aus\.`, check && check\.snapshotPath/, 'success message must not reuse the open-door snapshot');
 });

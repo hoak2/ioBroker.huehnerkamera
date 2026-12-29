@@ -1,8 +1,12 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.11.3",
+    "version": "0.11.4",
     "news": {
+      "0.11.4": {
+        "en": "Send \"Door closed, light off\" notifications only after the door state is actually closed and the light is off; attach a fresh closed-door camera snapshot instead of the open-door snapshot from the hold phase",
+        "de": "„Tür geschlossen, Licht aus“-Meldungen erst senden, wenn der Türstatus tatsächlich geschlossen und das Licht aus ist; neues Kamerabild mit geschlossener Tür statt des offenen Bildes aus der Verzögerungsphase anhängen"
+      },
       "0.11.3": {
         "en": "Apply the same state guard to light commands: skip on/off while the light is pending or already in the target state",
         "de": "Gleiche Statusprüfung für Lichtbefehle: on/off überspringen, solange das Licht aussteht oder bereits im Zielzustand ist"

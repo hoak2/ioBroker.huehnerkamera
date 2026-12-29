@@ -464,6 +464,7 @@
   "uiErrAutoOpenBlocked": "Only {count} of {target} chickens inside – automatic opening blocked (night lock/manual close)",
   "uiErrNoDoorControl": "No door control datapoint configured",
   "uiErrAfterRetries": "After {max} attempt(s) only {count} of {target} chickens inside",
+  "uiErrDoorNotClosed": "Door was not closed (state: {state}) – success notification not sent",
   "uiErrNightLockOnly": "Night lock active – only {count} of {target} chickens inside, door stays closed",
   "uiErrHoldTimeout": "{reason}: delayed by {hold} min but only {count} of {target} chickens detected – door now closed",
   "uiReasonDoorClosedCount": "Door closed ({count} of {target} chickens detected)",

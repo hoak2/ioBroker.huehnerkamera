@@ -261,3 +261,36 @@ test('German status cards use localized labels and localized empty-state text', 
   assert.match(adapter.writes['info.countHtml'], /Noch keine Prüfung/);
   assert.match(adapter.writes['info.modelStatusHtml'], /Aktive Zählung: Lokales ONNX-Modell/);
 });
+
+test('waitForDoorClosed waits until door is closed and optional light is off', async () => {
+  const adapter = makeAdapter('de', {
+    doorStateId: 'huehnerkamera.0.omlet.doorstate',
+    lightControlId: 'huehnerkamera.0.omlet.light'
+  });
+  const sequence = [
+    { door: 'open', light: true },
+    { door: 'closepending', light: true },
+    { door: 'closed', light: true },
+    { door: 'closed', light: false }
+  ];
+  let index = 0;
+  adapter.getAnyStateAsync = async id => {
+    const entry = sequence[Math.min(index, sequence.length - 1)];
+    if (id.endsWith('doorstate')) return { val: entry.door };
+    if (id.endsWith('light')) return { val: entry.light };
+    return null;
+  };
+  adapter.sleep = async () => { index++; };
+  const result = await adapter.waitForDoorClosed({ requireLightOff: true, timeoutMs: 10000 });
+  assert.deepStrictEqual(result, { ok: true, doorState: 'closed', lightOff: true });
+  assert.strictEqual(index, 3);
+
+  const openAdapter = makeAdapter('de', {
+    doorStateId: 'huehnerkamera.0.omlet.doorstate'
+  });
+  openAdapter.getAnyStateAsync = async () => ({ val: 'open' });
+  openAdapter.sleep = async () => {};
+  const timedOut = await openAdapter.waitForDoorClosed({ timeoutMs: 0 });
+  assert.strictEqual(timedOut.ok, false);
+  assert.strictEqual(timedOut.doorState, 'open');
+});
