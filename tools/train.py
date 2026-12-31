@@ -11,6 +11,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import os
 import random
 import shutil
 from pathlib import Path
@@ -41,11 +42,20 @@ def main():
     workdir = Path(args.workdir)
     output = Path(args.output)
 
+    if not images_dir.is_dir():
+        raise SystemExit(f"Bildverzeichnis nicht gefunden: {images_dir}")
+    if not labels_dir.is_dir():
+        raise SystemExit(f"Label-Verzeichnis nicht gefunden: {labels_dir}")
     exts = {".jpg", ".jpeg", ".png"}
     pairs = []
+    stems = set()
     for img in sorted(images_dir.iterdir()):
         if img.suffix.lower() not in exts:
             continue
+        if img.stem in stems:
+            print(f"skip (doppelter stem): {img.name}")
+            continue
+        stems.add(img.stem)
         label = labels_dir / f"{img.stem}.txt"
         if not label.exists():
             print(f"skip (no label): {img.name}")
@@ -79,6 +89,10 @@ def main():
     yaml_path.write_text(yaml.safe_dump(data_yaml, sort_keys=False))
     print(f"Dataset: {len(splits['train'])} train / {len(splits['val'])} val images")
 
+    weights_dir = workdir / "runs" / "chicken" / "weights"
+    for stale in (weights_dir / "best.pt", weights_dir / "last.pt"):
+        if stale.exists():
+            stale.unlink()
     model = YOLO(args.model)
     train_kwargs = dict(
         data=str(yaml_path),
@@ -105,8 +119,12 @@ def main():
     export_model = YOLO(str(best))
     exported = Path(export_model.export(format="onnx", imgsz=args.imgsz, opset=12, simplify=True, dynamic=False))
     output.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(exported, output)
-    shutil.copy2(best, output.with_suffix(".pt"))
+    tmp_onnx = output.with_name(f".{output.name}.tmp-{os.getpid()}")
+    shutil.copy2(exported, tmp_onnx)
+    os.replace(tmp_onnx, output)
+    tmp_pt = output.with_suffix(".pt.tmp")
+    shutil.copy2(best, tmp_pt)
+    os.replace(tmp_pt, output.with_suffix(".pt"))
     print(f"ONNX exported: {output} ({output.stat().st_size / 1024:.0f} KB)")
     print("Publish with: tools/publish_model.sh")
 

@@ -72,6 +72,7 @@ def main():
     ap.add_argument("--timeout", type=int, default=120)
     ap.add_argument("--max-tokens", type=int, default=3000)
     ap.add_argument("--max-size", type=int, default=1024)
+    ap.add_argument("--overwrite", action="store_true", help="existing label files overwrite")
     args = ap.parse_args()
 
     if not args.token:
@@ -87,37 +88,62 @@ def main():
         raise SystemExit(f"No images found in {images_dir}")
 
     for idx, img_path in enumerate(files):
-        with Image.open(img_path) as im:
-            im = im.convert("RGB")
-            im.thumbnail((args.max_size, args.max_size))
-            buf = io.BytesIO()
-            im.save(buf, format="JPEG", quality=85)
-            img_bytes = buf.getvalue()
         try:
-            obj = request_count(args.base_url, args.token, args.model, img_bytes, args.timeout, args.max_tokens)
-        except (urllib.error.HTTPError, RuntimeError, ValueError) as err:
-            print(f"{img_path.name}: ERROR {err}")
-            continue
-        lines = []
-        boxes = []
-        for b in obj.get("boxes", []):
-            x1, y1, x2, y2 = [max(0.0, min(1000.0, float(v))) for v in b]
-            bw, bh = (x2 - x1) / 1000.0, (y2 - y1) / 1000.0
-            if bw <= 0.002 or bh <= 0.002:
+            label_path = labels_dir / f"{img_path.stem}.txt"
+            if label_path.exists() and not args.overwrite:
+                print(f"[{idx + 1}/{len(files)}] {img_path.name}: übersprungen (Label existiert bereits)")
                 continue
-            lines.append(f"0 {((x1+x2)/2000.0):.6f} {((y1+y2)/2000.0):.6f} {bw:.6f} {bh:.6f}")
-            boxes.append((x1 / 1000.0, y1 / 1000.0, x2 / 1000.0, y2 / 1000.0))
-        (labels_dir / f"{img_path.stem}.txt").write_text("\n".join(lines) + ("\n" if lines else ""))
-        with Image.open(img_path) as im:
-            im = im.convert("RGB")
+            with Image.open(img_path) as im:
+                im = im.convert("RGB")
+                im.thumbnail((args.max_size, args.max_size))
+                buf = io.BytesIO()
+                im.save(buf, format="JPEG", quality=85)
+                img_bytes = buf.getvalue()
+            try:
+                obj = request_count(args.base_url, args.token, args.model, img_bytes, args.timeout, args.max_tokens)
+            except (urllib.error.URLError, RuntimeError, ValueError, TimeoutError, OSError, json.JSONDecodeError) as err:
+                print(f"{img_path.name}: ERROR {err}")
+                continue
+            raw_count = obj.get("count")
+            if not isinstance(raw_count, int) or raw_count < 0 or raw_count > 500:
+                print(f"{img_path.name}: ERROR ungültige Zählung {raw_count!r}")
+                continue
+            lines = []
+            boxes = []
+            for b in obj.get("boxes", []) if isinstance(obj.get("boxes"), list) else []:
+                if not isinstance(b, (list, tuple)) or len(b) < 4:
+                    continue
+                try:
+                    vals = [float(v) for v in b[:4]]
+                except (TypeError, ValueError):
+                    continue
+                if not all(v == v and abs(v) != float("inf") for v in vals):
+                    continue
+                x1, y1, x2, y2 = [max(0.0, min(1000.0, v)) for v in vals]
+                bw, bh = (x2 - x1) / 1000.0, (y2 - y1) / 1000.0
+                if bw <= 0.002 or bh <= 0.002:
+                    continue
+                lines.append(f"0 {((x1+x2)/2000.0):.6f} {((y1+y2)/2000.0):.6f} {bw:.6f} {bh:.6f}")
+                boxes.append((x1 / 1000.0, y1 / 1000.0, x2 / 1000.0, y2 / 1000.0))
+            if raw_count > 0 and not lines:
+                print(f"{img_path.name}: WARNUNG count={raw_count}, aber keine gültigen Boxen – Label wird nicht geschrieben")
+                continue
+            tmp_label = label_path.with_suffix(f".txt.tmp-{os.getpid()}")
+            tmp_label.write_text("\n".join(lines) + ("\n" if lines else ""))
+            tmp_label.replace(label_path)
+            with Image.open(img_path) as src:
+                im = src.convert("RGB")
             draw = ImageDraw.Draw(im)
             w, h = im.size
             for x1, y1, x2, y2 in boxes:
                 draw.rectangle([x1 * w, y1 * h, x2 * w, y2 * h], outline=(0, 255, 0), width=6)
             im.save(previews_dir / img_path.name, quality=85)
-        print(f"[{idx + 1}/{len(files)}] {img_path.name}: {len(lines)} chicken(s)")
-        if idx + 1 < len(files):
-            time.sleep(args.delay)
+            print(f"[{idx + 1}/{len(files)}] {img_path.name}: {len(lines)} chicken(s)")
+        except Exception as err:  # noqa: BLE001
+            print(f"{img_path.name}: ERROR {err}")
+        finally:
+            if idx + 1 < len(files):
+                time.sleep(args.delay)
 
 
 if __name__ == "__main__":

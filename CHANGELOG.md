@@ -4,6 +4,19 @@ Alle nennenswerten Änderungen an `ioBroker.huehnerkamera`.
 Das Format orientiert sich an [Keep a Changelog](https://keepachangelog.com/de/1.1.0/),
 die Versionierung folgt [Semantic Versioning](https://semver.org/lang/de/).
 
+## [0.11.5] – 2026-12-31
+
+### Behoben
+
+- Morgenregel „spätestens öffnen“ gilt jetzt innerhalb eines Gnadenfensters (Default 10 min, `morningLatestGraceMin`) nach `morningLatest` statt nur in exakt einer Minute; ungültige Abend-Zeitfenster (`eveningNotBefore` nach `eveningLatest`) werden nicht mehr ausgewertet und einmalig geloggt.
+- Dataset-Pruning und Größenlimit löschen jetzt auch die zugehörigen Label-Dateien; Auto-Labeling überschreibt vorhandene/manuell korrigierte Labels nicht mehr, filtert ungültige/NaN-Boxen und schreibt Labels atomar.
+- Auto-Training: Fehlversuch wird quittiert (kein sofortiger Retry bis neue Labels), läuft nicht mehr parallel zu Zyklus/Hold, `close`-Handler fangen Fehler ab, Trainings-/Setup-Prozesse haben Timeouts, Modell-Backup wird nach Erfolg entfernt.
+- Modell-Download: Größenlimit, manuelle Redirect-Prüfung, optionale SHA-256-Prüfung (`modelSha256`), Backup des vorherigen Modells mit Rollback bei Ladefehler.
+- Digest-Client: Body-Limit, Fehler-Listener, ein Retry bei Netzwerkfehler, SHA-256/MD5-SESS Unterstützung, robustere Header-/Fehlerbehandlung; Kamera-Kanal wird validiert; VLM-Antworten werden auf Zählung/Boxen validiert; Detector serialisiert `detect()` und lehnt mehrdeutige Ausgabedimensionen ab.
+- Persistente Button-/Training-States werden beim Start zurückgesetzt; `htmlEscape` escaped auch Hochkommata; `renderStat` escaped Werte; `waitForDoorClosed` wertet unbekannten Lichtzustand nicht mehr als „aus“; `closeDoorAndLight`/Regel-Schließen melden nur noch verifizierten Erfolg; `statusLoop` isoliert Teilfehler; Türhistorie/Metriken/Snapshots werden atomar geschrieben; Seed der Türhistorie führt Ereignisse zusammen statt zu überschreiben.
+- Omlet: Feeder-`door`-Watcher löst keine Tür-Aktion mehr aus, Konfigurations-Updates sind serialisiert, Watcher/Subscriptions werden beim Stop aufgeräumt.
+- Tools: `autolabel.py` zeichnet Previews korrekt und überspringt vorhandene Labels (`--overwrite`), `autolabel_blablador.py` behandelt Netzwerkfehler/Rate-Limit-Delay/ungültige Boxen robust, `train.py` entfernt veraltete Gewichte, prüft Verzeichnisse/doppelte Stems und schreibt Outputs atomar.
+
 ## [0.11.4] – 2026-12-29
 
 ### Behoben

@@ -14,7 +14,7 @@ test('adapter event handlers referenced in constructor are defined', () => {
 
 test('door safety guards are present', () => {
   assert.match(src, /isNightLockActive\s*\(/, 'night lock guard must exist');
-  assert.match(src, /minutes >= earliest\s*&&\s*minutes <= morningLatest/, 'morning rule must be bounded to its window');
+  assert.match(src, /minutes >= earliest\s*&&\s*minutes <= morningLatest \+ morningLatestGraceMin/, 'morning rule must be bounded to its window with grace');
   assert.match(src, /Automatisches Öffnen blockiert/, 'central automatic open guard must exist');
   assert.match(src, /_manualClosedDay === this\.todayKey\(\)/, 'manual close must pause automation for the day');
 });

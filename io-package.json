@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "huehnerkamera",
-    "version": "0.11.4",
+    "version": "0.11.5",
     "news": {
       "0.11.4": {
         "en": "Send \"Door closed, light off\" notifications only after the door state is actually closed and the light is off; attach a fresh closed-door camera snapshot instead of the open-door snapshot from the hold phase",
@@ -122,6 +122,10 @@
       "0.1.0": {
         "en": "Initial release: door trigger, snapshot, local ONNX counting, Telegram alerts, retry with light",
         "de": "Erstveröffentlichung: Tür-Trigger, Snapshot, lokale ONNX-Zählung, Telegram-Alarm, Retry mit Licht"
+      },
+      "0.11.5": {
+        "en": "Security/code-review fixes: bounded morning latest-open window with grace, atomic JSON/history/metrics writes, label cleanup on dataset pruning, auto-train loop guard and failure acknowledgement, validated model downloads (size limit, redirects, optional SHA-256, backup/rollback), hardened digest client (body limit, retries, SHA-256), persistent button-state reset, input validation, safer Omlet config writes and feeder watch handling, plus tool fixes and tests",
+        "de": "Sicherheits-/Code-Review-Fixes: begrenztes Morgen-Spätestens-Fenster mit Gnadenzeit, atomare JSON-/Historien-/Metrik-Writes, Label-Aufräumen beim Dataset-Pruning, Auto-Training-Schleifenschutz und Fehlversuch-Quittung, validierter Modell-Download (Größenlimit, Redirects, optional SHA-256, Backup/Rollback), gehärteter Digest-Client (Body-Limit, Retries, SHA-256), Zurücksetzen persistenter Button-States, Eingabevalidierung, sicherere Omlet-Konfig-Writes und Feeder-Watch, plus Tool-Fixes und Tests"
       }
     },
     "titleLang": {
@@ -247,7 +251,11 @@
     "notifyOnSuccess": false,
     "cameraEnabled": true,
     "omletAutodoorEnabled": false,
-    "omletFeederEnabled": false
+    "omletFeederEnabled": false,
+    "morningLatestGraceMin": 10,
+    "modelSha256": "",
+    "trainTimeoutMin": 720,
+    "trainSetupTimeoutMin": 60
   },
   "encryptedNative": [
     "cameraPassword",
